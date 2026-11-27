@@ -1,338 +1,306 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MATKA KING</title>
+<!DOCTYPE html>  <html lang="hi">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  <title>MATKA KING LIVE - Official Website</title>  
+<meta name="description" content="MATKA KING LIVE - Result Information Portal and Result History.">  <style>  
+*{box-sizing:border-box}  
+body{  
+ margin:0;  
+ font-family:Arial,sans-serif;  
+ background:#f2f3f5;  
+ color:#222;  
+}  
+header{  
+ background:#171717;  
+ color:white;  
+ text-align:center;  
+ padding:20px 10px;  
+ border-bottom:4px solid #e4b400;  
+}  
+.logo{  
+ font-size:29px;  
+ font-weight:bold;  
+ color:#ffd700;  
+}  
+header p{margin:7px 0 0;color:#ddd;font-size:13px}  
+  
+.notice{  
+ background:#fff5cf;  
+ padding:12px;  
+ text-align:center;  
+ color:#735900;  
+ font-size:13px;  
+}  
+.container{  
+ max-width:850px;  
+ margin:15px auto;  
+ padding:10px;  
+}  
+.section-title{  
+ background:#202020;  
+ color:white;  
+ padding:13px;  
+ text-align:center;  
+ border-radius:5px;  
+ font-weight:bold;  
+}  
+.market{  
+ background:white;  
+ margin-top:12px;  
+ padding:15px;  
+ border-radius:7px;  
+ border:1px solid #ddd;  
+ box-shadow:0 2px 5px #0000000d;  
+}  
+.market-name{  
+ font-size:18px;  
+ font-weight:bold;  
+ color:#222;  
+ text-align:center;  
+}  
+.market-result{  
+ display:flex;  
+ justify-content:space-around;  
+ text-align:center;  
+ margin-top:15px;  
+}  
+.result-label{  
+ font-size:12px;  
+ color:#777;  
+}  
+.result-number{  
+ font-size:25px;  
+ font-weight:bold;  
+ color:#16833c;  
+ margin-top:5px;  
+}  
+.time{  
+ text-align:center;  
+ color:#888;  
+ font-size:11px;  
+ margin-top:12px;  
+}  
+.history{  
+ margin-top:20px;  
+ background:white;  
+ padding:15px;  
+ border-radius:7px;  
+}  
+.history-item{  
+ padding:12px;  
+ border-bottom:1px solid #eee;  
+ font-size:14px;  
+}  
+button{  
+ border:0;  
+ border-radius:5px;  
+ padding:11px 15px;  
+ background:#d5a900;  
+ color:#111;  
+ font-weight:bold;  
+ cursor:pointer;  
+}  
+input,select{  
+ width:100%;  
+ padding:12px;  
+ margin:7px 0 12px;  
+ border:1px solid #ccc;  
+ border-radius:5px;  
+}  
+.admin{  
+ margin-top:20px;  
+ background:white;  
+ padding:15px;  
+ border-radius:7px;  
+}  
+#adminPanel{display:none}  
+.admin h3{margin-top:0}  
+footer{  
+ background:#171717;  
+ color:white;  
+ text-align:center;  
+ padding:20px;  
+ margin-top:25px;  
+ font-size:12px;  
+}  
+</style>  </head>  <body>  <header>  
+ <div class="logo">👑 MATKA KING LIVE</div>  
+ <p>RESULT INFORMATION PORTAL</p>  
+</header>  <div class="notice">  
+यह वेबसाइट केवल सामान्य सूचना प्रदर्शन के लिए है।  
+</div>  <div class="container">   <div class="section-title">DAILY RESULT INFORMATION</div>   <div id="marketList"></div>   <div class="history">  
+  <h3>📅 RESULT HISTORY</h3>  
+  <input type="date" id="historyDate">  
+  <button onclick="showHistory()">SEARCH</button>  
+  <div id="historyList">दिनांक चुनें।</div>  
+ </div>   <div class="admin">  
+  <h3>⚙️ ADMIN PANEL</h3>  
+  <button onclick="login()">ADMIN LOGIN</button>    <div id="adminPanel">     <hr>  <label>Market Name</label>
+<select id="marketName">
+<option>Milan Day</option>
+<option>Milan Night</option>
+<option>Kalyan</option>
+<option>Kalyan Night</option>
+<option>Time Bazar</option>
+<option>LAXMI DAY</option>
+<option>Main Bazar</option>
+</select>
 
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#f2f3f5;
- color:#222;
-}
-header{
- background:#171717;
- color:white;
- text-align:center;
- padding:20px 10px;
- border-bottom:4px solid #e4b400;
-}
-.logo{
- font-size:29px;
- font-weight:bold;
- color:#ffd700;
-}
-header p{margin:7px 0 0;color:#ddd;font-size:13px}
+<label>Date</label>
+<input type="date" id="resultDate">
 
-.notice{
- background:#fff5cf;
- padding:12px;
- text-align:center;
- color:#735900;
- font-size:13px;
-}
-.container{
- max-width:850px;
- margin:15px auto;
- padding:10px;
-}
-.section-title{
- background:#202020;
- color:white;
- padding:13px;
- text-align:center;
- border-radius:5px;
- font-weight:bold;
-}
-.market{
- background:white;
- margin-top:12px;
- padding:15px;
- border-radius:7px;
- border:1px solid #ddd;
- box-shadow:0 2px 5px #0000000d;
-}
-.market-name{
- font-size:18px;
- font-weight:bold;
- color:#222;
- text-align:center;
-}
-.market-result{
- display:flex;
- justify-content:space-around;
- text-align:center;
- margin-top:15px;
-}
-.result-label{
- font-size:12px;
- color:#777;
-}
-.result-number{
- font-size:25px;
- font-weight:bold;
- color:#16833c;
- margin-top:5px;
-}
-.time{
- text-align:center;
- color:#888;
- font-size:11px;
- margin-top:12px;
-}
-.history{
- margin-top:20px;
- background:white;
- padding:15px;
- border-radius:7px;
-}
-.history-item{
- padding:12px;
- border-bottom:1px solid #eee;
- font-size:14px;
-}
-button{
- border:0;
- border-radius:5px;
- padding:11px 15px;
- background:#d5a900;
- color:#111;
- font-weight:bold;
- cursor:pointer;
-}
-input,select{
- width:100%;
- padding:12px;
- margin:7px 0 12px;
- border:1px solid #ccc;
- border-radius:5px;
-}
-.admin{
- margin-top:20px;
- background:white;
- padding:15px;
- border-radius:7px;
-}
-#adminPanel{display:none}
-.admin h3{margin-top:0}
-footer{
- background:#171717;
- color:white;
- text-align:center;
- padding:20px;
- margin-top:25px;
- font-size:12px;
-}
-</style>
-</head>
+<label>Open Information</label>
+<input id="openResult" placeholder="Enter open information">
 
-<body>
+<label>Close Information</label>
+<input id="closeResult" placeholder="Enter close information">
 
-<header>
- <div class="logo">👑 MATKA KING</div>
- <p>RESULT INFORMATION PORTAL</p>
-</header>
+<button onclick="saveResult()">SAVE INFORMATION</button>
+<button onclick="logout()" style="background:#ddd">LOGOUT</button>
 
-<div class="notice">
-यह वेबसाइट केवल सामान्य सूचना प्रदर्शन के लिए है।
-</div>
-
-<div class="container">
-
- <div class="section-title">DAILY RESULT INFORMATION</div>
-
- <div id="marketList"></div>
-
- <div class="history">
-  <h3>📅 RESULT HISTORY</h3>
-  <input type="date" id="historyDate">
-  <button onclick="showHistory()">SEARCH</button>
-  <div id="historyList">दिनांक चुनें।</div>
- </div>
-
- <div class="admin">
-  <h3>⚙️ ADMIN PANEL</h3>
-  <button onclick="login()">ADMIN LOGIN</button>
-
-  <div id="adminPanel">
-
-   <hr>
-
-   <label>Market Name</label>
-   <select id="marketName">
-    <option>Milan Day</option>
-    <option>Milan Night</option>
-    <option>Kalyan</option>
-    <option>Kalyan Night</option>
-    <option>Time Bazar</option>
-    <option>Main Bazar</option>
-   </select>
-
-   <label>Date</label>
-   <input type="date" id="resultDate">
-
-   <label>Open Information</label>
-   <input id="openResult" placeholder="Enter open information">
-
-   <label>Close Information</label>
-   <input id="closeResult" placeholder="Enter close information">
-
-   <button onclick="saveResult()">SAVE INFORMATION</button>
-   <button onclick="logout()" style="background:#ddd">LOGOUT</button>
-
-  </div>
- </div>
-
-</div>
-
-<footer>
- © 2026 MATKA KING
-</footer>
-
-<script>
-const markets=[
- "Milan Day",
- "Milan Night",
- "Kalyan",
+  </div>  
+ </div>  </div>  <footer>  
+ © 2026 MATKA KING LIVE  
+</footer>  <script>  
+const markets=[  
+ "Milan Day",  
+ "Milan Night",  
+ "Kalyan",  
  "Kalyan Night",
- "Time Bazar",
- "Main Bazar"
-];
-
-const today=()=>{
- const d=new Date();
- return d.getFullYear()+"-"+
- String(d.getMonth()+1).padStart(2,"0")+"-"+
- String(d.getDate()).padStart(2,"0");
-};
-
-let data=JSON.parse(
- localStorage.getItem("matkaKingData")||"{}"
-);
-
-function saveDatabase(){
- localStorage.setItem(
-  "matkaKingData",JSON.stringify(data)
- );
-}
-
-function render(){
-
- const box=document.getElementById("marketList");
- box.innerHTML="";
-
- markets.forEach(name=>{
-
-  const key=today()+"_"+name;
-  const item=data[key]||{};
-
-  box.innerHTML+=`
-   <div class="market">
-    <div class="market-name">${name}</div>
-
-    <div class="market-result">
-     <div>
-      <div class="result-label">OPEN</div>
-      <div class="result-number">${safe(item.open)}</div>
-     </div>
-
-     <div>
-      <div class="result-label">CLOSE</div>
-      <div class="result-number">${safe(item.close)}</div>
-     </div>
-    </div>
-
-    <div class="time">
-     DATE: ${today()}
-    </div>
-   </div>
-  `;
- });
-}
-
-function safe(value){
- const el=document.createElement("span");
- el.textContent=value||"--";
- return el.innerHTML;
-}
-
-function login(){
-
- const pass=prompt("Enter admin password:");
-
- if(pass==="1234"){
-  document.getElementById("adminPanel").style.display="block";
-  alert("Admin panel opened");
- }else{
-  alert("Wrong password");
- }
-}
-
-function logout(){
- document.getElementById("adminPanel").style.display="none";
-}
-
-function saveResult(){
-
- const market=document.getElementById("marketName").value;
- const date=document.getElementById("resultDate").value;
- const open=document.getElementById("openResult").value.trim();
- const close=document.getElementById("closeResult").value.trim();
-
- if(!date||!open||!close){
-  alert("Please fill all information");
-  return;
- }
-
- data[date+"_"+market]={
-  open:open,
-  close:close
- };
-
- saveDatabase();
- render();
-
- alert("Information saved successfully!");
-}
-
-function showHistory(){
-
- const date=document.getElementById("historyDate").value;
- const box=document.getElementById("historyList");
-
- if(!date){
-  alert("Please select date");
-  return;
- }
-
- box.innerHTML="";
-
- markets.forEach(name=>{
-
-  const item=data[date+"_"+name];
-
-  if(item){
-   box.innerHTML+=`
-    <div class="history-item">
-     <b>${name}</b><br>
-     OPEN: ${safe(item.open)} |
-     CLOSE: ${safe(item.close)}
-    </div>
-   `;
-  }
- });
-
- if(!box.innerHTML){
-  box.textContent="No information found.";
- }
-}
-
-document.getElementById("resultDate").value=today();
-render();
-</script>
-
-</body>
+ "Laxmi Day",
+ "Time Bazar",  
+ "Main Bazar"  
+];  
+  
+const today=()=>{  
+ const d=new Date();  
+ return d.getFullYear()+"-"+  
+ String(d.getMonth()+1).padStart(2,"0")+"-"+  
+ String(d.getDate()).padStart(2,"0");  
+};  
+  
+let data=JSON.parse(  
+ localStorage.getItem("matkaKingData")||"{}"  
+);  
+  
+function saveDatabase(){  
+ localStorage.setItem(  
+  "matkaKingData",JSON.stringify(data)  
+ );  
+}  
+  
+function render(){  
+  
+ const box=document.getElementById("marketList");  
+ box.innerHTML="";  
+  
+ markets.forEach(name=>{  
+  
+  const key=today()+"_"+name;  
+  const item=data[key]||{};  
+  
+  box.innerHTML+=`  
+   <div class="market">  
+    <div class="market-name">${name}</div>  
+  
+    <div class="market-result">  
+     <div>  
+      <div class="result-label">OPEN</div>  
+      <div class="result-number">${safe(item.open)}</div>  
+     </div>  
+  
+     <div>  
+      <div class="result-label">CLOSE</div>  
+      <div class="result-number">${safe(item.close)}</div>  
+     </div>  
+    </div>  
+  
+    <div class="time">  
+     DATE: ${today()}  
+    </div>  
+   </div>  
+  `;  
+ });  
+}  
+  
+function safe(value){  
+ const el=document.createElement("span");  
+ el.textContent=value||"--";  
+ return el.innerHTML;  
+}  
+  
+function login(){  
+  
+ const pass=prompt("Enter admin password:");  
+  
+ if(pass==="1234"){  
+  document.getElementById("adminPanel").style.display="block";  
+  alert("Admin panel opened");  
+ }else{  
+  alert("Wrong password");  
+ }  
+}  
+  
+function logout(){  
+ document.getElementById("adminPanel").style.display="none";  
+}  
+  
+function saveResult(){  
+  
+ const market=document.getElementById("marketName").value;  
+ const date=document.getElementById("resultDate").value;  
+ const open=document.getElementById("openResult").value.trim();  
+ const close=document.getElementById("closeResult").value.trim();  
+  
+ if(!date||!open||!close){  
+  alert("Please fill all information");  
+  return;  
+ }  
+  
+ data[date+"_"+market]={  
+  open:open,  
+  close:close  
+ };  
+  
+ saveDatabase();  
+ render();  
+  
+ alert("Information saved successfully!");  
+}  
+  
+function showHistory(){  
+  
+ const date=document.getElementById("historyDate").value;  
+ const box=document.getElementById("historyList");  
+  
+ if(!date){  
+  alert("Please select date");  
+  return;  
+ }  
+  
+ box.innerHTML="";  
+  
+ markets.forEach(name=>{  
+  
+  const item=data[date+"_"+name];  
+  
+  if(item){  
+   box.innerHTML+=`  
+    <div class="history-item">  
+     <b>${name}</b><br>  
+     OPEN: ${safe(item.open)} |  
+     CLOSE: ${safe(item.close)}  
+    </div>  
+   `;  
+  }  
+ });  
+  
+ if(!box.innerHTML){  
+  box.textContent="No information found.";  
+ }  
+}  
+  
+document.getElementById("resultDate").value=today();  
+render();  
+</script>  </body>  
 </html>
