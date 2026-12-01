@@ -193,7 +193,6 @@ function marketResultHTML(r){
  return parts.length?parts.join("-"):"---";
 }
 
-/* Open panel ka ank: teen digits ka total, aakhri digit */
 function panelAnk(panel){
  const digits=String(panel??"").replace(/\D/g,"");
  if(digits.length!==3)return "";
@@ -201,7 +200,6 @@ function panelAnk(panel){
  return String(total%10);
 }
 
-/* Home card, VIEW CHART aur Live Updates ke liye ek hi result format */
 function liveMarketResultHTML(r,m){
  if(!r)return "---";
 
@@ -352,10 +350,10 @@ async function loadAdminSchedule(){
 
 /*
  Live Updates:
- - Open time ke pehle market nahi dikhega.
- - Open ke pehle 20 minute mein result nahi hai to LOADING dikhega.
+ - Market sirf OPEN TIME se CLOSE TIME tak dikhega.
+ - Is time mein result nahi aaya to LOADING dikhega.
  - Result aa gaya to LOADING ki jagah result dikhega.
- - Result aane ke baad bhi Live Updates mein result dikhta rahega.
+ - CLOSE TIME ke baad market Live Updates se hat jayega.
 */
 async function updateLoadingBanner(){
  const today=indiaDate();
@@ -366,15 +364,37 @@ async function updateLoadingBanner(){
   const sch=FIXED_MARKET_SCHEDULES[market]||{};
 
   try{
-   if(!sch.open_time)continue;
+   if(!sch.open_time||!sch.close_time)continue;
 
-   const match=String(sch.open_time).match(/^(\d{1,2}):(\d{2})/);
-   if(!match)continue;
+   const openMatch=String(sch.open_time).match(/^(\d{1,2}):(\d{2})/);
+   const closeMatch=String(sch.close_time).match(/^(\d{1,2}):(\d{2})/);
 
-   const openMinutes=Number(match[1])*60+Number(match[2]);
-   const elapsed=now-openMinutes;
+   if(!openMatch||!closeMatch)continue;
 
-   const r=await fetchMarketDate(market,today);
+   const openMinutes=Number(openMatch[1])*60+Number(openMatch[2]);
+   const closeMinutes=Number(closeMatch[1])*60+Number(closeMatch[2]);
+
+   const overnight=closeMinutes<openMinutes;
+
+   const isActive=overnight
+    ?(now>=openMinutes||now<=closeMinutes)
+    :(now>=openMinutes&&now<=closeMinutes);
+
+   if(!isActive)continue;
+
+   let resultDate=today;
+
+   if(overnight&&now<=closeMinutes){
+    const d=new Date(today+"T12:00:00");
+    d.setDate(d.getDate()-1);
+    resultDate=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+   }
+
+   const elapsed=overnight&&now<openMinutes
+    ?now+1440-openMinutes
+    :now-openMinutes;
+
+   const r=await fetchMarketDate(market,resultDate);
 
    const hasResult=!!r&&(
     String(r.open_result??"").trim()!==""||
@@ -382,23 +402,12 @@ async function updateLoadingBanner(){
     String(r.close_result??"").trim()!==""
    );
 
-   if(hasResult){
-    items.push({
-     market,
-     result:liveMarketResultHTML(r,market),
-     loading:false,
-     elapsed:elapsed
-    });
-    continue;
-   }
-
-   if(elapsed>=0&&elapsed<20){
-    items.push({
-     market,
-     loading:true,
-     elapsed:elapsed
-    });
-   }
+   items.push({
+    market,
+    result:hasResult?liveMarketResultHTML(r,market):"",
+    loading:!hasResult,
+    elapsed:elapsed
+   });
 
   }catch(e){
    console.warn("Live Updates:",market,e.message);
