@@ -147,5 +147,3 @@ export default async (request) => {
     );
   }
 };
-const supabaseUrl = process.env.SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
