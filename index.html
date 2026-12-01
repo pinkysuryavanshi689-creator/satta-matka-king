@@ -60,7 +60,56 @@ async function fetchLatestKalyan(){const rows=await fetchMarketRows("Kalyan",1);
 async function getMarketSchedule(m){return FIXED_MARKET_SCHEDULES[m]||{open_time:"",close_time:""}}
 async function loadMarketSchedules(){for(const m of markets)marketSchedules[m]=await getMarketSchedule(m);updateLoadingBanner()}
 async function loadAdminSchedule(){const s=FIXED_MARKET_SCHEDULES[$("recordMarket").value]||{};$("openTime").value=s.open_time||"";$("closeTime").value=s.close_time||""}
-async function updateLoadingBanner(){const today=indiaDate(),now=indiaMinutes(),loading=[];for(const market of markets){const sch=FIXED_MARKET_SCHEDULES[market]||{};if(!sch.open_time)continue;const match=String(sch.open_time).match(/^(\d{1,2}):(\d{2})/);if(!match)continue;const openMinutes=Number(match[1])*60+Number(match[2]),elapsed=now-openMinutes;if(elapsed<0||elapsed>=20)continue;try{const r=await fetchMarketDate(market,today);const hasOpen=!!(r&&r.open_result!==null&&r.open_result!==undefined&&String(r.open_result).trim()!=="");if(!hasOpen)loading.push({market,elapsed})}catch(e){console.warn("Loading status:",market,e.message)}}loading.sort((a,b)=>a.elapsed-b.elapsed);$("loadingMessages").innerHTML=loading.length?loading.map(x=>`<div class="loading-item">${x.market.toUpperCase()}<span class="loading-text">LOADING...</span></div>`).join(""):'<div class="live-empty">Abhi koi market loading mein nahi hai.</div>';$ ("loadingBanner").classList.remove("hidden")}
+  async function updateLoadingBanner(){
+  const today=indiaDate(),now=indiaMinutes(),items=[];
+
+  for(const market of markets){
+    const sch=FIXED_MARKET_SCHEDULES[market]||{};
+    try{
+      const r=await fetchMarketDate(market,today);
+
+      const hasResult=r&&(
+        String(r.open_result??"").trim()!==""||
+        String(r.jodi_result??"").trim()!==""||
+        String(r.close_result??"").trim()!==""
+      );
+
+      if(hasResult){
+        items.push({
+          market,
+          result:marketResultHTML(r)
+        });
+        continue;
+      }
+
+      if(!sch.open_time)continue;
+      const match=String(sch.open_time).match(/^(\d{1,2}):(\d{2})/);
+      if(!match)continue;
+
+      const openMinutes=Number(match[1])*60+Number(match[2]);
+      const elapsed=now-openMinutes;
+
+      if(elapsed>=0&&elapsed<20){
+        items.push({market,loading:true,elapsed});
+      }
+    }catch(e){
+      console.warn("Live Updates:",market,e.message);
+    }
+  }
+
+  items.sort((a,b)=>(a.elapsed??0)-(b.elapsed??0));
+
+  $("loadingMessages").innerHTML=items.length
+    ?items.map(x=>`
+      <div class="loading-item">
+        ${x.market.toUpperCase()}
+        <span class="loading-text">${x.loading?"LOADING...":x.result}</span>
+      </div>
+    `).join("")
+    :'<div class="live-empty">Abhi koi market loading mein nahi hai.</div>';
+
+  $("loadingBanner").classList.remove("hidden");
+}
 function renderMarkets(){const q=$("marketSearch").value.toLowerCase(),list=markets.filter(m=>m.toLowerCase().includes(q));$("marketList").innerHTML=list.map(m=>{const id=m.replaceAll(" ","-");return `<div class="market-card"><div class="market-name">${m.toUpperCase()}</div><div class="times"><div class="time-box"><div class="time-value" id="open-${id}">--</div><div class="time-label">OPEN TIME (IST)</div></div><div class="time-box"><div class="time-value" id="close-${id}">--</div><div class="time-label">CLOSE TIME (IST)</div></div></div><div class="numbers" id="numbers-${id}">--- - -- - ---</div><div class="chart-name">${marketDayLabel(m)}</div><button style="width:100%;margin-top:10px" onclick="openMarket('${m}')">VIEW CHART</button></div>`}).join("");list.forEach(loadMarketSummary)}
 async function loadMarketSummary(m){const id=m.replaceAll(" ","-"),o=$("open-"+id),c=$("close-"+id),n=$("numbers-"+id);if(!o||!c||!n)return;const sch=FIXED_MARKET_SCHEDULES[m]||{};o.textContent=formatISTTime(sch.open_time);c.textContent=formatISTTime(sch.close_time);try{const rows=await fetchMarketRows(m,1);if(!rows.length)return;const r=rows[0];n.innerHTML=liveMarketResultHTML(r,m)}catch(e){console.error(m+" load:",e);n.textContent="DB ERROR: "+(e.message||String(e));n.style.fontSize="13px";n.style.letterSpacing="0";n.style.color="#ff8b8b"}}
 function getWeekMonday(s){const d=new Date(s+"T12:00:00"),day=d.getDay();d.setDate(d.getDate()+(day===0?-6:1-day));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
