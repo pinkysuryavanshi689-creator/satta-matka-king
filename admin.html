@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SATTA MATKA KING - Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif;padding:15px}
+.container{max-width:500px;margin:35px auto;background:#192235;padding:22px;border-radius:14px}
+h2{text-align:center;color:#ffd45c;margin-top:5px}
+h3{color:#ffd45c}
+input{width:100%;padding:13px;margin:8px 0 15px;border:1px solid #46536b;border-radius:7px;background:#101522;color:white;font-size:16px}
+label{color:#ddd}
+button{width:100%;padding:13px;border:0;border-radius:7px;background:#e6b83f;color:#111;font-weight:bold;font-size:16px;cursor:pointer;margin:7px 0}
+.logout{background:#a83232;color:white}
+#adminBox{display:none}
+#message{text-align:center;margin-top:12px;line-height:1.5}
+.small{color:#aeb8ca;text-align:center;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="container">
+<h2>SATTA MATKA KING 👑</h2>
+<p class="small">Laxmi Day Admin Panel</p>
+
+<div id="loginBox">
+<h3>Admin Login</h3>
+
+<label>Email</label>
+<input type="email" id="email" placeholder="Admin Email">
+
+<label>Password</label>
+<input type="password" id="password" placeholder="Password">
+
+<button onclick="login()">LOGIN</button>
+</div>
+
+<div id="adminBox">
+<h3>Laxmi Day Record</h3>
+
+<label>Record Date</label>
+<input type="date" id="recordDate">
+
+<label>Open Panel</label>
+<input type="text" id="openPanel" placeholder="Example: 123">
+
+<label>Jodi</label>
+<input type="text" id="jodi" placeholder="Example: 45">
+
+<label>Close Panel</label>
+<input type="text" id="closePanel" placeholder="Example: 456">
+
+<button onclick="saveRecord()">SAVE / UPDATE RECORD</button>
+<button class="logout" onclick="logout()">LOGOUT</button>
+</div>
+
+<div id="message"></div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ugbzzervmhejpicaayjc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4i9IPiq-qDsEqsJI1AxtkQ_SFpROmAm";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const loginBox = document.getElementById("loginBox");
+const adminBox = document.getElementById("adminBox");
+const message = document.getElementById("message");
+
+function showMessage(text,color="#ffd45c"){
+  message.style.color=color;
+  message.textContent=text;
+}
+
+function setToday(){
+  const now = new Date();
+  const localDate = new Date(now.getTime()-now.getTimezoneOffset()*60000)
+    .toISOString().slice(0,10);
+  document.getElementById("recordDate").value=localDate;
+}
+
+async function checkLogin(){
+  const {data,error}=await db.auth.getSession();
+
+  if(error){
+    showMessage("Session check error: "+error.message,"#ff7777");
+    return;
+  }
+
+  if(data.session){
+    loginBox.style.display="none";
+    adminBox.style.display="block";
+  }else{
+    loginBox.style.display="block";
+    adminBox.style.display="none";
+  }
+}
+
+async function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+
+  if(!email || !password){
+    showMessage("Email aur password bharo","#ff7777");
+    return;
+  }
+
+  showMessage("Login ho raha hai...");
+
+  const {data,error}=await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    showMessage("Login Error: "+error.message,"#ff7777");
+    return;
+  }
+
+  loginBox.style.display="none";
+  adminBox.style.display="block";
+  showMessage("Admin login successful","#70e69a");
+}
+
+async function saveRecord(){
+  const date=document.getElementById("recordDate").value;
+  const open=document.getElementById("openPanel").value.trim();
+  const jodi=document.getElementById("jodi").value.trim();
+  const close=document.getElementById("closePanel").value.trim();
+
+  if(!date || !open || !jodi || !close){
+    showMessage("Sabhi details bharo","#ff7777");
+    return;
+  }
+
+  if(!/^\d{3}$/.test(open) || !/^\d{2}$/.test(jodi) || !/^\d{3}$/.test(close)){
+    showMessage("Open aur Close Panel 3 digit, Jodi 2 digit honi chahiye","#ff7777");
+    return;
+  }
+
+  const {data:sessionData}=await db.auth.getSession();
+
+  if(!sessionData.session){
+    showMessage("Pehle Admin Login karo","#ff7777");
+    return;
+  }
+
+  showMessage("Record save ho raha hai...");
+
+  const record={
+    record_date:date,
+    open_panel:open,
+    jodi:jodi,
+    close_panel:close
+  };
+
+  const {data:existing,error:checkError}=await db
+    .from("laxmi day")
+    .select("record_date")
+    .eq("record_date",date)
+    .limit(1);
+
+  if(checkError){
+    showMessage("Check Error: "+checkError.message,"#ff7777");
+    return;
+  }
+
+  let result;
+
+  if(existing && existing.length>0){
+    result=await db
+      .from("laxmi day")
+      .update(record)
+      .eq("record_date",date);
+  }else{
+    result=await db
+      .from("laxmi day")
+      .insert(record);
+  }
+
+  if(result.error){
+    showMessage("Save Error: "+result.error.message,"#ff7777");
+    return;
+  }
+
+  showMessage("Laxmi Day record successfully saved!","#70e69a");
+
+  document.getElementById("openPanel").value="";
+  document.getElementById("jodi").value="";
+  document.getElementById("closePanel").value="";
+}
+
+async function logout(){
+  const {error}=await db.auth.signOut();
+
+  if(error){
+    showMessage("Logout Error: "+error.message,"#ff7777");
+    return;
+  }
+
+  adminBox.style.display="none";
+  loginBox.style.display="block";
+  document.getElementById("password").value="";
+  showMessage("Logout successful");
+}
+
+setToday();
+checkLogin();
+</script>
+</body>
+</html>
