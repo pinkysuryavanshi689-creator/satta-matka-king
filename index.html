@@ -273,11 +273,38 @@ function normalizeRecord(r,m){
  return{id:r.id,result_date:r[c.date],open_result:r[c.open],jodi_result:r[c.jodi],close_result:r[c.close]};
 }
 
+const MARKET_CACHE_TTL=30000;
+function marketCacheKey(m,kind){return "smk_cache_"+kind+"_"+m;}
+function readMarketCache(m,kind){
+ try{
+  const raw=localStorage.getItem(marketCacheKey(m,kind));
+  if(!raw)return null;
+  const saved=JSON.parse(raw);
+  if(!saved||!Array.isArray(saved.rows)||Date.now()-saved.time>MARKET_CACHE_TTL)return null;
+  return saved.rows;
+ }catch(e){return null}
+}
+function writeMarketCache(m,kind,rows){
+ try{localStorage.setItem(marketCacheKey(m,kind),JSON.stringify({time:Date.now(),rows}))}catch(e){}
+}
+function clearMarketCache(m){
+ try{
+  const prefix="smk_cache_";
+  for(let i=localStorage.length-1;i>=0;i--){
+   const k=localStorage.key(i);
+   if(k&&k.startsWith(prefix)&&(!m||k.endsWith("_"+m)))localStorage.removeItem(k);
+  }
+ }catch(e){}
+}
 async function fetchMarketRows(m,limit=500){
+ const cached=readMarketCache(m,"rows_"+limit);
+ if(cached)return cached;
  const c=marketConfig(m);
  const {data,error}=await db.from(c.table).select("*").order(c.date,{ascending:false}).limit(limit);
  if(error)throw error;
- return(data||[]).map(r=>normalizeRecord(r,m));
+ const rows=(data||[]).map(r=>normalizeRecord(r,m));
+ writeMarketCache(m,"rows_"+limit,rows);
+ return rows;
 }
 
 async function fetchMarketDate(m,date){
@@ -409,14 +436,22 @@ function setAdminMessage(m,ok=true){
 }
 
 async function fetchAllKalyan(){
- const c=marketConfig("Kalyan"),all=[],size=1000;
- for(let from=0;from<30000;from+=size){
-  const {data,error}=await db.from(c.table).select("*").order(c.date,{ascending:false}).order("id",{ascending:false}).range(from,from+size-1);
-  if(error)throw error;
-  if(data?.length)all.push(...data.map(r=>normalizeRecord(r,"Kalyan")).filter(completeRecord));
-  if(!data||data.length<size)break;
- }
- return all;
+ const cached=readMarketCache("Kalyan","chart10m");
+ if(cached)return cached;
+ const c=marketConfig("Kalyan");
+ // User-requested chart window: latest 10 months only; old Supabase rows remain untouched.
+ const cutoffDate=new Date();
+ cutoffDate.setMonth(cutoffDate.getMonth()-10);
+ const cutoff=cutoffDate.getFullYear()+"-"+String(cutoffDate.getMonth()+1).padStart(2,"0")+"-"+String(cutoffDate.getDate()).padStart(2,"0");
+ const {data,error}=await db.from(c.table).select("*")
+  .gte(c.date,cutoff)
+  .order(c.date,{ascending:false})
+  .order("id",{ascending:false})
+  .limit(1000);
+ if(error)throw error;
+ const rows=(data||[]).map(r=>normalizeRecord(r,"Kalyan")).filter(completeRecord);
+ writeMarketCache("Kalyan","chart10m",rows);
+ return rows;
 }
 
 async function getMarketSchedule(m){
@@ -670,6 +705,7 @@ async function saveRecord(){
   ?await db.from(c.table).update(payload).eq("id",old[0].id)
   :await db.from(c.table).insert(payload);
  if(result.error){setAdminMessage(result.error.message,false);return}
+ clearMarketCache(market);
  setAdminMessage(market+" result saved successfully!",true);
  openMarket(market);
  renderMarkets();
@@ -722,6 +758,7 @@ async function importCSV(){
   if(res.error){setAdminMessage("CSV row "+(i+1)+": "+res.error.message,false);return}
   count++;
  }
+ clearMarketCache();
  setAdminMessage(count+" records imported; "+skipped+" rows skipped.",true);
  renderMarkets();
  updateLoadingBanner();
