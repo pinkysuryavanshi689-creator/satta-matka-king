@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -7,280 +6,127 @@
 <title>SATTA MATKA KING 👑</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
-header{text-align:center;background:#202c43;color:#ffd34e;padding:17px;font-size:22px;font-weight:bold}
-nav{display:flex;justify-content:center;gap:8px;background:#172033;padding:10px;flex-wrap:wrap}
-button{border:0;border-radius:6px;padding:11px 14px;background:#e8ad25;color:#171717;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6;cursor:wait}
-main{max-width:1000px;margin:auto;padding:10px}
-main>section{display:none}
-main>section:not(.hidden){display:block}
-.hidden{display:none!important}
-.card{background:#202c43;border:1px solid #35445f;border-radius:9px;padding:13px;margin:10px 0}
-.market-card{background:#202c43;border:1px solid #52617a;border-radius:9px;margin:12px 0;padding:14px;text-align:center}
-.market-name{font-size:19px;font-weight:bold;color:#ffd34e;margin-bottom:10px}
-.times{display:flex;justify-content:space-between;gap:10px;margin:8px 0}
-.time-box{background:#111a2b;border-radius:6px;padding:9px;flex:1}
-.time-value{font-size:19px;font-weight:bold;color:#ffd34e}
-.time-label{font-size:11px;color:#c4cddd;margin-top:4px}
-.numbers{font-size:25px;font-weight:bold;letter-spacing:1px;padding:12px 0;color:white}
-.chart-name{background:#293954;border-radius:6px;padding:10px;color:#ffd34e;font-weight:bold}
-input,select{width:100%;padding:11px;margin:6px 0;border-radius:6px;border:1px solid #71809a;background:#111a2b;color:white}
-label{display:block;margin-top:10px;font-size:13px;color:#c4cddd}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px 5px;border:1px solid #43516a;text-align:center}
-th{background:#293954;color:#ffd34e}
-.small{font-size:12px;color:#b9c5d8}
-.error{color:#ff8b8b}
-.success{color:#8ee6a0}
-.loading-banner{max-width:1000px;margin:10px auto;padding:0 10px}
-.loading-item{background:#293954;color:#ffd34e;padding:12px;margin:7px 0;border-radius:7px;text-align:center;font-weight:bold;font-size:17px;border:1px solid #52617a}
-.loading-text{color:white;display:block;margin-top:5px;animation:blink 1s infinite}
-.red-jodi{color:#ff3434!important}
-@keyframes blink{50%{opacity:.35}}
-
-.kalyan-heading{background:#087b43;color:white;text-align:center;padding:13px;font-size:20px;font-weight:bold;border-radius:7px;margin-bottom:10px}
-.kalyan-subtitle{text-align:center;color:#c7d7ce;font-size:12px;margin:8px}
-.kalyan-scroll{overflow-x:auto;border-radius:7px}
-.kalyan-table{min-width:650px;width:100%;border-collapse:collapse;background:#f5f5f5;color:#111}
-.kalyan-table th{background:#087b43;color:white;padding:11px 5px;border:1px solid #d0d0d0;font-size:13px}
-.kalyan-table td{border:1px solid #c9c9c9;padding:5px 3px;text-align:center;vertical-align:middle}
-.kalyan-table .week-cell{background:#e5eee8;color:#111;font-weight:bold;min-width:90px;font-size:11px}
-.kalyan-day{min-width:85px;height:91px;background:#fff}
-.kalyan-date{font-size:11px;color:#087b43;font-weight:bold;margin-bottom:5px}
-.kalyan-panel{font-size:16px;font-weight:bold;color:#111;line-height:1.35}
-.kalyan-jodi{font-size:17px;font-weight:bold;color:#087b43}
-.kalyan-empty{color:#aaa;font-size:12px}
-.kalyan-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.kalyan-filters select{flex:1;min-width:120px}
-.ist-note{text-align:center;color:#b9c5d8;font-size:11px;margin-top:7px}
-.status-line{font-size:12px;margin:8px 0;min-height:16px}
-hr{border:0;border-top:1px solid #43516a;margin:20px 0}
-
-/* KALYAN VIEW CHART: purana design, sirf compact mobile fit */
-#kalyanMarketChart .kalyan-scroll{overflow:hidden}
-#kalyanMarketChart .kalyan-table{min-width:0;width:100%;table-layout:fixed}
-#kalyanMarketChart .kalyan-table th{padding:6px 1px;font-size:10px}
-#kalyanMarketChart .kalyan-table .week-cell{min-width:0;width:48px;font-size:8px;padding:3px 1px;overflow-wrap:anywhere}
-#kalyanMarketChart .kalyan-day{min-width:0;height:72px;padding:2px 0}
-#kalyanMarketChart .kalyan-date{font-size:8px;margin-bottom:3px}
-#kalyanMarketChart .kalyan-panel{font-size:12px;line-height:1.25}
-#kalyanMarketChart .kalyan-jodi{font-size:12px}
-#kalyanMarketChart .kalyan-empty{font-size:9px}
-#kalyanMarketChart .kalyan-heading{font-size:17px;padding:9px}
-#kalyanMarketChart .kalyan-subtitle{font-size:10px}
-
-/* Baaki markets ka white weekly chart */
-.weekly-chart-wrap{width:100%;overflow:hidden;background:#fff}
-.weekly-chart{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;color:#111;font-size:10px}
-.weekly-chart th{background:#f0f0f0;color:#111;border:1px solid #bbb;padding:6px 1px;font-size:10px}
-.weekly-chart td{background:#fff;color:#111;border:1px solid #ccc;padding:3px 1px;text-align:center;vertical-align:middle}
-.week-date{width:62px;font-size:8px;font-weight:bold;line-height:1.35;overflow-wrap:anywhere}
-.day-cell{height:76px}
-.day-date{font-size:8px;color:#555;font-weight:bold;margin-bottom:3px}
-.panel-digits{font-size:12px;font-weight:bold;line-height:1.2;color:#111;letter-spacing:1px}
-.panel-jodi{font-size:12px;font-weight:bold;color:#111;margin:2px 0}
-.weekly-empty{font-size:9px;color:#999}
-.weekly-chart-heading{text-align:center;background:#fff;color:#111;padding:10px;font-size:17px;font-weight:bold}
-.weekly-subtitle{text-align:center;background:#fff;color:#555;font-size:11px;padding:0 0 8px}
-.weekly-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.weekly-filters select{flex:1;min-width:120px;background:#fff;color:#111;border:1px solid #bbb}
-.weekly-chart-status{background:#fff;color:#333;padding:10px;font-size:12px}
-
-.today-lucky{max-width:1000px;margin:12px auto;padding:0 10px}
-.lucky-card{background:linear-gradient(135deg,#263650,#172235);border:1px solid #d6a62d;border-radius:10px;padding:14px;text-align:center;box-shadow:0 3px 12px #0005}
-.lucky-title{color:#ffd34e;font-size:20px;font-weight:bold;margin-bottom:9px}
-.golden-title{color:#fff;font-weight:bold;font-size:16px}
-.lucky-date{color:#cbd5e1;font-size:13px;margin:5px 0 9px}
-.golden-number{color:#ffd34e;font-size:27px;font-weight:bold;letter-spacing:5px;padding:5px 0 12px}
-.live-updates{max-width:1000px;margin:10px auto 12px;padding:0 10px}
-.live-card{background:#202c43;border:1px solid #52617a;border-radius:9px;padding:13px;text-align:center}
-.live-title{color:#ffd34e;font-size:19px;font-weight:bold;margin-bottom:6px}
-.live-description{color:#d2d9e5;font-size:13px;margin-bottom:10px}
-.live-empty{color:#b9c5d8;font-size:12px;padding:5px}
-.live-updates .loading-banner{margin:0;padding:0}
-.matka-jodi-section{margin:14px 0}
-.matka-jodi-heading{background:#293954;color:#ffd34e;text-align:center;font-size:21px;font-weight:bold;padding:14px;border:1px solid #d6a62d;border-radius:9px;margin-bottom:12px}
-.panna-chart-grid,.all22-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
-.panna-card,.all22-card{background:#172235;border:1px solid #52617a;border-radius:8px;padding:10px;text-align:center}
-.panna-digit{font-size:19px;color:#ffd34e;font-weight:bold;margin-bottom:7px}
-.panna-values{font-size:13px;line-height:1.8;word-spacing:4px;color:#fff}
-.all22-card{grid-column:span 1}
-.all22-title{color:#ffd34e;font-weight:bold;font-size:15px;margin-bottom:8px}
-.all22-values{font-size:12px;line-height:1.8;word-break:normal;color:#fff}
-.chart-subheading{color:#ffd34e;text-align:center;font-weight:bold;margin:17px 0 10px;font-size:17px}
-.single-ank-toggle{cursor:pointer;border:1px solid #52617a;border-radius:8px;padding:12px;background:#172235;user-select:none}
-
-@media(max-width:500px){
- header{font-size:19px}
- .time-value{font-size:16px}
- #kalyanMarketChart .kalyan-table th{font-size:9px}
- #kalyanMarketChart .kalyan-table .week-cell{width:43px;font-size:7px}
- #kalyanMarketChart .kalyan-panel{font-size:11px}
- #kalyanMarketChart .kalyan-jodi{font-size:11px}
- .weekly-chart th{font-size:9px;padding:5px 0}
- .weekly-chart td{padding:2px 0}
- .week-date{width:48px;font-size:7px}
- .day-cell{height:70px}
- .panel-digits,.panel-jodi{font-size:10px}
-}
+*{box-sizing:border-box}body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}header{text-align:center;background:#202c43;color:#ffd34e;padding:17px;font-size:22px;font-weight:bold}nav{display:flex;justify-content:center;gap:8px;background:#172033;padding:10px;flex-wrap:wrap}button{border:0;border-radius:6px;padding:11px 14px;background:#e8ad25;color:#171717;font-weight:bold;cursor:pointer}button:disabled{opacity:.6;cursor:wait}main{max-width:1000px;margin:auto;padding:10px}main>section{display:none}main>section:not(.hidden){display:block}.hidden{display:none!important}.card{background:#202c43;border:1px solid #35445f;border-radius:9px;padding:13px;margin:10px 0}.market-card{background:#202c43;border:1px solid #52617a;border-radius:9px;margin:12px 0;padding:14px;text-align:center}.market-name{font-size:19px;font-weight:bold;color:#ffd34e;margin-bottom:10px}.times{display:flex;justify-content:space-between;gap:10px;margin:8px 0}.time-box{background:#111a2b;border-radius:6px;padding:9px;flex:1}.time-value{font-size:19px;font-weight:bold;color:#ffd34e}.time-label{font-size:11px;color:#c4cddd;margin-top:4px}.numbers{font-size:25px;font-weight:bold;letter-spacing:1px;padding:12px 0;color:white}.chart-name{background:#293954;border-radius:6px;padding:10px;color:#ffd34e;font-weight:bold}input,select{width:100%;padding:11px;margin:6px 0;border-radius:6px;border:1px solid #71809a;background:#111a2b;color:white}label{display:block;margin-top:10px;font-size:13px;color:#c4cddd}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 5px;border:1px solid #43516a;text-align:center}th{background:#293954;color:#ffd34e}.small{font-size:12px;color:#b9c5d8}.error{color:#ff8b8b}.success{color:#8ee6a0}.loading-banner{max-width:1000px;margin:10px auto;padding:0 10px}.loading-item{background:#293954;color:#ffd34e;padding:12px;margin:7px 0;border-radius:7px;text-align:center;font-weight:bold;font-size:17px;border:1px solid #52617a}.loading-text{color:white;display:block;margin-top:5px;animation:blink 1s infinite}.red-jodi{color:#ff3434!important}@keyframes blink{50%{opacity:.35}}.kalyan-heading{background:#087b43;color:white;text-align:center;padding:13px;font-size:20px;font-weight:bold;border-radius:7px;margin-bottom:10px}.kalyan-subtitle{text-align:center;color:#c7d7ce;font-size:12px;margin:8px}.kalyan-scroll{overflow-x:auto;border-radius:7px}.kalyan-table{min-width:650px;width:100%;border-collapse:collapse;background:#f5f5f5;color:#111}.kalyan-table th{background:#087b43;color:white;padding:11px 5px;border:1px solid #d0d0d0;font-size:13px}.kalyan-table td{border:1px solid #c9c9c9;padding:5px 3px;text-align:center;vertical-align:middle}.kalyan-table .week-cell{background:#e5eee8;color:#111;font-weight:bold;min-width:90px;font-size:11px}.kalyan-day{min-width:85px;height:91px;background:#fff}.kalyan-date{font-size:11px;color:#087b43;font-weight:bold;margin-bottom:5px}.kalyan-panel{font-size:16px;font-weight:bold;color:#111;line-height:1.35}.kalyan-jodi{font-size:17px;font-weight:bold;color:#087b43}.kalyan-empty{color:#aaa;font-size:12px}.kalyan-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.kalyan-filters select{flex:1;min-width:120px}.ist-note{text-align:center;color:#b9c5d8;font-size:11px;margin-top:7px}.status-line{font-size:12px;margin:8px 0;min-height:16px}hr{border:0;border-top:1px solid #43516a;margin:20px 0}@media(max-width:500px){header{font-size:19px}.time-value{font-size:16px}.kalyan-table{min-width:610px}}
+.today-lucky{max-width:1000px;margin:12px auto;padding:0 10px}.lucky-card{background:linear-gradient(135deg,#263650,#172235);border:1px solid #d6a62d;border-radius:10px;padding:14px;text-align:center;box-shadow:0 3px 12px #0005}.lucky-title{color:#ffd34e;font-size:20px;font-weight:bold;margin-bottom:9px}.golden-title{color:#fff;font-weight:bold;font-size:16px}.lucky-date{color:#cbd5e1;font-size:13px;margin:5px 0 9px}.golden-number{color:#ffd34e;font-size:27px;font-weight:bold;letter-spacing:5px;padding:5px 0 12px}
+.live-updates{max-width:1000px;margin:10px auto 12px;padding:0 10px}.live-card{background:#202c43;border:1px solid #52617a;border-radius:9px;padding:13px;text-align:center}.live-title{color:#ffd34e;font-size:19px;font-weight:bold;margin-bottom:6px}.live-description{color:#d2d9e5;font-size:13px;margin-bottom:10px}.live-empty{color:#b9c5d8;font-size:12px;padding:5px}.live-updates .loading-banner{margin:0;padding:0}
+.matka-jodi-section{margin:14px 0}.matka-jodi-heading{background:#293954;color:#ffd34e;text-align:center;font-size:21px;font-weight:bold;padding:14px;border:1px solid #d6a62d;border-radius:9px;margin-bottom:12px}.panna-chart-grid,.all22-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}.panna-card,.all22-card{background:#172235;border:1px solid #52617a;border-radius:8px;padding:10px;text-align:center}.panna-digit{font-size:19px;color:#ffd34e;font-weight:bold;margin-bottom:7px}.panna-values{font-size:13px;line-height:1.8;word-spacing:4px;color:#fff}.all22-card{grid-column:span 1}.all22-title{color:#ffd34e;font-weight:bold;font-size:15px;margin-bottom:8px}.all22-values{font-size:12px;line-height:1.8;word-break:normal;color:#fff}.chart-subheading{color:#ffd34e;text-align:center;font-weight:bold;margin:17px 0 10px;font-size:17px}.single-ank-toggle{cursor:pointer;border:1px solid #52617a;border-radius:8px;padding:12px;background:#172235;user-select:none}
 </style>
 </head>
 <body>
 <header>SATTA MATKA KING 👑</header>
 
-<div class="today-lucky">
- <div class="lucky-card">
-  <div class="lucky-title">Today Lucky Number</div>
-  <div class="golden-title">Golden Ank</div>
-  <div class="lucky-date" id="luckyDate"></div>
-  <div class="golden-number" id="goldenNumber">----</div>
- </div>
-</div>
+<div class="today-lucky"><div class="lucky-card"><div class="lucky-title">Today Lucky Number</div><div class="golden-title">Golden Ank</div><div class="lucky-date" id="luckyDate"></div><div class="golden-number" id="goldenNumber">----</div></div></div>
 
-<div class="live-updates">
- <div class="live-card">
-  <div class="live-title">Live Updates</div>
-  <div class="live-description">Fastest matka result will appear here wait and watch..</div>
-  <div id="loadingBanner" class="loading-banner">
-   <div id="loadingMessages"><div class="live-empty">Abhi koi market loading mein nahi hai.</div></div>
-  </div>
- </div>
-</div>
+<div class="live-updates"><div class="live-card"><div class="live-title">Live Updates</div><div class="live-description">Fastest matka result will appear here wait and watch..</div><div id="loadingBanner" class="loading-banner"><div id="loadingMessages"><div class="live-empty">Abhi koi market loading mein nahi hai.</div></div></div></div></div>
 
-<div class="live-updates">
- <div class="live-card">
-  <div class="live-title">क्या आप अपना बाज़ार वेबसाइट पर लाइव करवाना चाहते हैं?</div>
-  <div class="live-description">अपने बाज़ार का विज्ञापन, प्रचार या लाइव रिजल्ट हमारी वेबसाइट पर दिखवाने के लिए संपर्क करें।</div>
-  <div style="color:#ffd34e;font-weight:bold;margin:8px 0">वेबसाइट संचालक: Shubham</div>
-  <div class="live-description">अपने बाज़ार को 24 घंटे के अंदर वेबसाइट पर लाइव करवाने के लिए अभी WhatsApp पर संदेश भेजें।</div>
-  <a href="https://wa.me/919713929588" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#25D366;color:#071b0d;text-decoration:none;font-weight:bold;padding:11px 18px;border-radius:7px">WhatsApp पर मैसेज करें</a>
- </div>
-</div>
+<div class="live-updates"><div class="live-card"><div class="live-title">क्या आप अपना बाज़ार वेबसाइट पर लाइव करवाना चाहते हैं?</div><div class="live-description">अपने बाज़ार का विज्ञापन, प्रचार या लाइव रिजल्ट हमारी वेबसाइट पर दिखवाने के लिए संपर्क करें।</div><div style="color:#ffd34e;font-weight:bold;margin:8px 0">वेबसाइट संचालक: Shubham</div><div class="live-description">अपने बाज़ार को 24 घंटे के अंदर वेबसाइट पर लाइव करवाने के लिए अभी WhatsApp पर संदेश भेजें।</div><a href="https://wa.me/919713929588" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#25D366;color:#071b0d;text-decoration:none;font-weight:bold;padding:11px 18px;border-radius:7px">WhatsApp पर मैसेज करें</a></div></div>
 
 <main>
 <section id="home">
- <div class="card">
-  <h3>ALL MARKET</h3>
-  <input id="marketSearch" placeholder="Search market..." oninput="renderMarkets()">
-  <div id="marketList">Loading...</div>
- </div>
+<div class="card"><h3>ALL MARKET</h3><input id="marketSearch" placeholder="Search market..." oninput="renderMarkets()"><div id="marketList">Loading...</div></div>
 
- <div class="card matka-jodi-section">
-  <div class="matka-jodi-heading">Matka Jodi List</div>
-  <div class="chart-subheading single-ank-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="singleAnkChartContent" onclick="toggleSingleAnkChart()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSingleAnkChart()}">Single Ank Panna Chart <span id="singleAnkArrow">＋</span></div>
-  <div id="singleAnkChartContent" class="hidden">
-   <div class="panna-chart-grid">
-    <div class="panna-card"><div class="panna-digit">1</div><div class="panna-values">128 · 137 · 236 · 678<br>245 · 290 · 470 · 579</div></div>
-    <div class="panna-card"><div class="panna-digit">2</div><div class="panna-values">129 · 147 · 246 · 679<br>345 · 390 · 480 · 589</div></div>
-    <div class="panna-card"><div class="panna-digit">3</div><div class="panna-values">120 · 157 · 256 · 670<br>139 · 148 · 346 · 689</div></div>
-    <div class="panna-card"><div class="panna-digit">4</div><div class="panna-values">130 · 158 · 356 · 680<br>239 · 248 · 347 · 789</div></div>
-    <div class="panna-card"><div class="panna-digit">5</div><div class="panna-values">140 · 159 · 456 · 690<br>230 · 258 · 357 · 780</div></div>
-    <div class="panna-card"><div class="panna-digit">6</div><div class="panna-values">123 · 178 · 268 · 367<br>240 · 259 · 457 · 790</div></div>
-    <div class="panna-card"><div class="panna-digit">7</div><div class="panna-values">124 · 179 · 269 · 467<br>340 · 359 · 458 · 890</div></div>
-    <div class="panna-card"><div class="panna-digit">8</div><div class="panna-values">125 · 170 · 260 · 567<br>134 · 189 · 369 · 468</div></div>
-    <div class="panna-card"><div class="panna-digit">9</div><div class="panna-values">135 · 180 · 360 · 568<br>234 · 289 · 379 · 478</div></div>
-    <div class="panna-card"><div class="panna-digit">0</div><div class="panna-values">145 · 190 · 460 · 569<br>235 · 280 · 370 · 578</div></div>
-   </div>
-   <div class="chart-subheading">All 22 Satta Matka Card</div>
-   <div class="all22-grid">
-    <div class="all22-card"><div class="all22-title">777 !!-1-!! 100</div><div class="all22-values">128-137-146-236-245-290-380-470-489-560<br>678-579-119-155-227-335-344-399-588-669</div></div>
-    <div class="all22-card"><div class="all22-title">444 !!-2-!! 200</div><div class="all22-values">129-138-147-156-237-246-345-390-480-570<br>679-589-110-228-255-336-499-660-688-778</div></div>
-    <div class="all22-card"><div class="all22-title">111 !!-3-!! 300</div><div class="all22-values">120-139-148-157-238-247-256-346-490-580<br>670-689-166-229-337-355-445-599-779-788</div></div>
-    <div class="all22-card"><div class="all22-title">888 !!-4-!! 400</div><div class="all22-values">130-149-158-167-239-248-257-347-356-590<br>680-789-112-220-266-338-446-455-699-770</div></div>
-    <div class="all22-card"><div class="all22-title">555 !!-5-!! 500</div><div class="all22-values">140-159-168-230-249-258-267-348-357-456<br>690-780-113-122-177-339-366-447-799-889</div></div>
-    <div class="all22-card"><div class="all22-title">222 !!-6-!! 600</div><div class="all22-values">123-150-169-178-240-259-268-349-358-457<br>367-790-114-277-330-448-466-556-880-899</div></div>
-    <div class="all22-card"><div class="all22-title">999 !!-7-!! 700</div><div class="all22-values">124-160-179-250-269-278-340-359-368-458<br>467-890-115-133-188-223-377-449-557-566</div></div>
-    <div class="all22-card"><div class="all22-title">666 !!-8-!! 800</div><div class="all22-values">125-134-170-189-260-279-350-369-378-459<br>567-468-116-224-233-288-440-477-558-990</div></div>
-    <div class="all22-card"><div class="all22-title">333 !!-9-!! 900</div><div class="all22-values">126-135-180-234-270-289-360-379-450-469<br>117-478-568-144-199-225-388-559-577-667</div></div>
-    <div class="all22-card"><div class="all22-title">000 !!-0-!! 550</div><div class="all22-values">127-136-145-190-235-280-370-389-460-479<br>569-578-118-226-244-299-334-488-668-677</div></div>
-   </div>
-   <div class="small" style="text-align:center;margin-top:12px">Chart reference: DPBOSS All 22 Card Panna Penal Patti Chart</div>
-  </div>
- </div>
+<div class="card matka-jodi-section">
+<div class="matka-jodi-heading">Matka Jodi List</div>
+<div class="chart-subheading single-ank-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="singleAnkChartContent" onclick="toggleSingleAnkChart()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSingleAnkChart()}">Single Ank Panna Chart <span id="singleAnkArrow">＋</span></div>
+<div id="singleAnkChartContent" class="hidden">
+<div class="panna-chart-grid">
+<div class="panna-card"><div class="panna-digit">1</div><div class="panna-values">128 · 137 · 236 · 678<br>245 · 290 · 470 · 579</div></div>
+<div class="panna-card"><div class="panna-digit">2</div><div class="panna-values">129 · 147 · 246 · 679<br>345 · 390 · 480 · 589</div></div>
+<div class="panna-card"><div class="panna-digit">3</div><div class="panna-values">120 · 157 · 256 · 670<br>139 · 148 · 346 · 689</div></div>
+<div class="panna-card"><div class="panna-digit">4</div><div class="panna-values">130 · 158 · 356 · 680<br>239 · 248 · 347 · 789</div></div>
+<div class="panna-card"><div class="panna-digit">5</div><div class="panna-values">140 · 159 · 456 · 690<br>230 · 258 · 357 · 780</div></div>
+<div class="panna-card"><div class="panna-digit">6</div><div class="panna-values">123 · 178 · 268 · 367<br>240 · 259 · 457 · 790</div></div>
+<div class="panna-card"><div class="panna-digit">7</div><div class="panna-values">124 · 179 · 269 · 467<br>340 · 359 · 458 · 890</div></div>
+<div class="panna-card"><div class="panna-digit">8</div><div class="panna-values">125 · 170 · 260 · 567<br>134 · 189 · 369 · 468</div></div>
+<div class="panna-card"><div class="panna-digit">9</div><div class="panna-values">135 · 180 · 360 · 568<br>234 · 289 · 379 · 478</div></div>
+<div class="panna-card"><div class="panna-digit">0</div><div class="panna-values">145 · 190 · 460 · 569<br>235 · 280 · 370 · 578</div></div>
+</div>
+<div class="chart-subheading">All 22 Satta Matka Card</div>
+<div class="all22-grid">
+<div class="all22-card"><div class="all22-title">777 !!-1-!! 100</div><div class="all22-values">128-137-146-236-245-290-380-470-489-560<br>678-579-119-155-227-335-344-399-588-669</div></div>
+<div class="all22-card"><div class="all22-title">444 !!-2-!! 200</div><div class="all22-values">129-138-147-156-237-246-345-390-480-570<br>679-589-110-228-255-336-499-660-688-778</div></div>
+<div class="all22-card"><div class="all22-title">111 !!-3-!! 300</div><div class="all22-values">120-139-148-157-238-247-256-346-490-580<br>670-689-166-229-337-355-445-599-779-788</div></div>
+<div class="all22-card"><div class="all22-title">888 !!-4-!! 400</div><div class="all22-values">130-149-158-167-239-248-257-347-356-590<br>680-789-112-220-266-338-446-455-699-770</div></div>
+<div class="all22-card"><div class="all22-title">555 !!-5-!! 500</div><div class="all22-values">140-159-168-230-249-258-267-348-357-456<br>690-780-113-122-177-339-366-447-799-889</div></div>
+<div class="all22-card"><div class="all22-title">222 !!-6-!! 600</div><div class="all22-values">123-150-169-178-240-259-268-349-358-457<br>367-790-114-277-330-448-466-556-880-899</div></div>
+<div class="all22-card"><div class="all22-title">999 !!-7-!! 700</div><div class="all22-values">124-160-179-250-269-278-340-359-368-458<br>467-890-115-133-188-223-377-449-557-566</div></div>
+<div class="all22-card"><div class="all22-title">666 !!-8-!! 800</div><div class="all22-values">125-134-170-189-260-279-350-369-378-459<br>567-468-116-224-233-288-440-477-558-990</div></div>
+<div class="all22-card"><div class="all22-title">333 !!-9-!! 900</div><div class="all22-values">126-135-180-234-270-289-360-379-450-469<br>117-478-568-144-199-225-388-559-577-667</div></div>
+<div class="all22-card"><div class="all22-title">000 !!-0-!! 550</div><div class="all22-values">127-136-145-190-235-280-370-389-460-479<br>569-578-118-226-244-299-334-488-668-677</div></div>
+</div>
+<div class="small" style="text-align:center;margin-top:12px">Chart reference: DPBOSS All 22 Card Panna Penal Patti Chart</div>
+</div>
+</div>
 </section>
 
 <section id="marketPage" class="hidden">
- <button onclick="showPage('home')">← BACK</button>
- <div id="marketDetail"></div>
- <div class="card">
-  <h3 id="detailTitle">MARKET HISTORY</h3>
-  <div id="kalyanMarketHistory" class="hidden">
-   <div class="kalyan-filters">
-    <select id="marketYear" onchange="renderKalyanMarketHistory()"><option value="">All Years</option></select>
-    <select id="marketMonth" onchange="renderKalyanMarketHistory()">
-     <option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
-    </select>
-   </div>
-   <div id="kalyanMarketChart"></div>
-  </div>
-
-  <div id="weeklyMarketHistory" class="hidden">
-   <div class="weekly-filters">
-    <select id="weeklyMarketYear" onchange="renderMarketWeeklyHistory()"><option value="">All Years</option></select>
-    <select id="weeklyMarketMonth" onchange="renderMarketWeeklyHistory()">
-     <option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
-    </select>
-   </div>
-   <div id="weeklyMarketChart"></div>
-  </div>
-
-  <div id="normalMarketHistory" class="table-wrap">
-   <table><thead><tr><th>Date</th><th>Open</th><th>Jodi</th><th>Close</th></tr></thead><tbody id="detailRows"></tbody></table>
-  </div>
- </div>
+<button onclick="showPage('home')">← BACK</button>
+<div id="marketDetail"></div>
+<div class="card">
+<h3 id="detailTitle">MARKET HISTORY</h3>
+<div id="kalyanMarketHistory" class="hidden">
+<div class="kalyan-filters">
+<select id="marketYear" onchange="renderKalyanMarketHistory()"><option value="">All Years</option></select>
+<select id="marketMonth" onchange="renderKalyanMarketHistory()">
+<option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+</select>
+</div>
+<div id="kalyanMarketChart"></div>
+</div>
+<div id="normalMarketHistory" class="table-wrap">
+<table><thead><tr><th>Date</th><th>Open</th><th>Jodi</th><th>Close</th></tr></thead><tbody id="detailRows"></tbody></table>
+</div>
+</div>
 </section>
 
 <section id="history" class="hidden">
- <div class="card">
-  <h3>MARKET HISTORY</h3>
-  <select id="historyMarket" onchange="loadHistory()"></select>
-  <div id="kalyanGeneralHistory" class="hidden">
-   <div class="kalyan-filters">
-    <select id="historyYear" onchange="renderKalyanGeneralHistory()"><option value="">All Years</option></select>
-    <select id="historyMonth" onchange="renderKalyanGeneralHistory()">
-     <option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
-    </select>
-   </div>
-   <div id="kalyanGeneralChart"></div>
-  </div>
-  <div id="normalGeneralHistory" class="table-wrap">
-   <table><thead><tr><th>Date</th><th>Market</th><th>Open</th><th>Jodi</th><th>Close</th></tr></thead><tbody id="historyRows"></tbody></table>
-  </div>
- </div>
+<div class="card">
+<h3>MARKET HISTORY</h3>
+<select id="historyMarket" onchange="loadHistory()"></select>
+<div id="kalyanGeneralHistory" class="hidden">
+<div class="kalyan-filters">
+<select id="historyYear" onchange="renderKalyanGeneralHistory()"><option value="">All Years</option></select>
+<select id="historyMonth" onchange="renderKalyanGeneralHistory()">
+<option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
+</select>
+</div>
+<div id="kalyanGeneralChart"></div>
+</div>
+<div id="normalGeneralHistory" class="table-wrap">
+<table><thead><tr><th>Date</th><th>Market</th><th>Open</th><th>Jodi</th><th>Close</th></tr></thead><tbody id="historyRows"></tbody></table>
+</div>
+</div>
 </section>
 
 <section id="admin" class="hidden">
- <div class="card">
-  <h3>ADMIN LOGIN</h3>
-  <div id="loginBox">
-   <input id="email" type="email" placeholder="Admin Email">
-   <input id="password" type="password" placeholder="Password">
-   <button onclick="login()">LOGIN</button>
-  </div>
-  <div id="adminBox" class="hidden">
-   <p class="success">Admin Login Successful</p>
-   <button onclick="logout()">LOGOUT</button>
-   <h3>ADD / UPDATE RESULT</h3>
-   <select id="recordMarket" onchange="loadAdminSchedule()"></select>
-   <label>Date</label><input id="recordDate" type="date">
-   <label>Open Time (India IST)</label><input id="openTime" type="time">
-   <label>Close Time (India IST)</label><input id="closeTime" type="time">
-   <p class="small">Market ka fixed time automatically aayega.</p>
-   <label>Open Panel</label><input id="openResult" placeholder="Example: 145">
-   <label>Jodi</label><input id="jodiResult" placeholder="Example: 67">
-   <label>Close Panel</label><input id="closeResult" placeholder="Example: 123">
-   <button onclick="saveRecord()">SAVE RESULT</button>
-   <p id="adminMessage" class="status-line"></p>
-   <hr>
-   <h3>CSV IMPORT</h3>
-   <p class="small">Columns: market,result_date,open_result,jodi_result,close_result,open_time,close_time</p>
-   <input id="csvFile" type="file" accept=".csv">
-   <button onclick="importCSV()">IMPORT CSV</button>
-  </div>
- </div>
+<div class="card">
+<h3>ADMIN LOGIN</h3>
+<div id="loginBox">
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+</div>
+<div id="adminBox" class="hidden">
+<p class="success">Admin Login Successful</p>
+<button onclick="logout()">LOGOUT</button>
+<h3>ADD / UPDATE RESULT</h3>
+<select id="recordMarket" onchange="loadAdminSchedule()"></select>
+<label>Date</label><input id="recordDate" type="date">
+<label>Open Time (India IST)</label><input id="openTime" type="time">
+<label>Close Time (India IST)</label><input id="closeTime" type="time">
+<p class="small">Market ka fixed time automatically aayega.</p>
+<label>Open Panel</label><input id="openResult" placeholder="Example: 145">
+<label>Jodi</label><input id="jodiResult" placeholder="Example: 67">
+<label>Close Panel</label><input id="closeResult" placeholder="Example: 123">
+<button onclick="saveRecord()">SAVE RESULT</button>
+<p id="adminMessage" class="status-line"></p>
+<hr>
+<h3>CSV IMPORT</h3>
+<p class="small">Columns: market,result_date,open_result,jodi_result,close_result,open_time,close_time</p>
+<input id="csvFile" type="file" accept=".csv">
+<button onclick="importCSV()">IMPORT CSV</button>
+</div>
+</div>
 </section>
 </main>
 
@@ -289,40 +135,23 @@ const SUPABASE_URL="https://ugbzzervmhejpicaayjc.supabase.co";
 const SUPABASE_KEY="sb_publishable_4i9IPiq-qDsEqsJI1AxtkQ_SFpROmAm";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-/* Laxmi Day Night ko Kalyan aur SRIDEVI NIGHT ke beech rakha hai */
-const markets=[
- "SRIDEVI",
- "Laxmi Day",
- "Time Bazar",
- "Madhur Day",
- "Milan Day",
- "Rajdhani Day",
- "Kalyan",
- "Laxmi Day Night",
- "SRIDEVI NIGHT",
- "Madhur Night",
- "Milan Night",
- "Rajdhani Night",
- "MAIN BAZAR",
- "Kalyan Night"
-];
+const markets=["SRIDEVI","Laxmi Day","Time Bazar","Madhur Day","Milan Day","Rajdhani Day","Kalyan","SRIDEVI NIGHT","Madhur Night","Milan Night","Rajdhani Night","MAIN BAZAR","Kalyan Night"];
 
 const MARKET_TABLES={
- "SRIDEVI":{table:"sridevi"},
- "Laxmi Day":{table:"laxmi day"},
- "Time Bazar":{table:"time bazar"},
- "Madhur Day":{table:"madhur day"},
- "Milan Day":{table:"milan day"},
- "Rajdhani Day":{table:"rajdhani day"},
- "Kalyan":{table:"kalyan records",date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel"},
- "Laxmi Day Night":{table:"laxmi day night",date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel"},
- "SRIDEVI NIGHT":{table:"sridevi night"},
- "Madhur Night":{table:"madhur night"},
- "Milan Night":{table:"milan night"},
- "Rajdhani Night":{table:"rajdhani night"},
- "MAIN BAZAR":{table:"main bazar"},
- "Kalyan Night":{table:"kalyan night"},
- "Main Mumbai":{table:"main mumbai"}
+"SRIDEVI":{table:"sridevi"},
+"Laxmi Day":{table:"laxmi day"},
+"Time Bazar":{table:"time bazar"},
+"Madhur Day":{table:"madhur day"},
+"Milan Day":{table:"milan day"},
+"Rajdhani Day":{table:"rajdhani day"},
+"Kalyan":{table:"kalyan records",date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel"},
+"SRIDEVI NIGHT":{table:"sridevi night"},
+"Madhur Night":{table:"madhur night"},
+"Milan Night":{table:"milan night"},
+"Rajdhani Night":{table:"rajdhani night"},
+"MAIN BAZAR":{table:"main bazar"},
+"Kalyan Night":{table:"kalyan night"},
+"Main Mumbai":{table:"main mumbai"}
 };
 
 function marketConfig(m){
@@ -372,20 +201,30 @@ function panelAnk(panel){
 
 function liveMarketResultHTML(r,m){
  if(!r)return "---";
+
  const open=String(r.open_result??"").trim();
  const jodi=String(r.jodi_result??"").trim();
  const close=String(r.close_result??"").trim();
+
  if(!open&&!jodi&&!close)return "---";
+
  const parts=[];
+
  if(open){
-  parts.push(escapeHTML(open));
-  if(jodi)parts.push(jodiHTML(jodi));
-  else{
-   const ank=panelAnk(open);
-   if(ank)parts.push(escapeHTML(ank));
-  }
+   parts.push(escapeHTML(open));
+
+   if(jodi){
+     parts.push(jodiHTML(jodi));
+   }else{
+     const ank=panelAnk(open);
+     if(ank)parts.push(escapeHTML(ank));
+   }
  }
- if(close&&jodi)parts.push(escapeHTML(close));
+
+ if(close&&jodi){
+   parts.push(escapeHTML(close));
+ }
+
  return parts.length?parts.join("-"):"---";
 }
 
@@ -397,24 +236,23 @@ function jodiHTML(value){
 }
 
 const FIXED_MARKET_SCHEDULES={
- "Kalyan":{open_time:"15:45",close_time:"17:45"},
- "Kalyan Night":{open_time:"21:45",close_time:"23:45"},
- "Laxmi Day":{open_time:"12:00",close_time:"13:00"},
- "Laxmi Day Night":{open_time:"19:00",close_time:"20:00"},
- "Milan Day":{open_time:"15:05",close_time:"17:05"},
- "Milan Night":{open_time:"21:05",close_time:"23:05"},
- "Rajdhani Day":{open_time:"15:20",close_time:"17:20"},
- "Rajdhani Night":{open_time:"21:30",close_time:"23:40"},
- "Madhur Day":{open_time:"13:30",close_time:"14:30"},
- "Madhur Night":{open_time:"20:40",close_time:"22:40"},
- "Time Bazar":{open_time:"13:00",close_time:"14:00"},
- "SRIDEVI":{open_time:"11:35",close_time:"12:35"},
- "SRIDEVI NIGHT":{open_time:"19:10",close_time:"20:10"},
- "MAIN BAZAR":{open_time:"21:45",close_time:"00:10"}
+"Kalyan":{open_time:"15:45",close_time:"17:45"},
+"Kalyan Night":{open_time:"21:45",close_time:"23:45"},
+"Laxmi Day":{open_time:"12:00",close_time:"13:00"},
+"Milan Day":{open_time:"15:05",close_time:"17:05"},
+"Milan Night":{open_time:"21:05",close_time:"23:05"},
+"Rajdhani Day":{open_time:"15:20",close_time:"17:20"},
+"Rajdhani Night":{open_time:"21:30",close_time:"23:40"},
+"Madhur Day":{open_time:"13:30",close_time:"14:30"},
+"Madhur Night":{open_time:"20:40",close_time:"22:40"},
+"Time Bazar":{open_time:"13:00",close_time:"14:00"},
+"SRIDEVI":{open_time:"11:35",close_time:"12:35"},
+"SRIDEVI NIGHT":{open_time:"19:10",close_time:"20:10"},
+"MAIN BAZAR":{open_time:"21:45",close_time:"00:10"}
 };
 
 function marketDayLabel(m){
- if(["SRIDEVI","Laxmi Day","Madhur Day","SRIDEVI NIGHT","Laxmi Day Night"].includes(m))return "Daily";
+ if(["SRIDEVI","Laxmi Day","Madhur Day","SRIDEVI NIGHT"].includes(m))return "Daily";
  if(["Kalyan","Rajdhani Day","Milan Day","Time Bazar","Madhur Night","Milan Night","Rajdhani Night","Kalyan Night"].includes(m))return "Mon-Sat";
  if(m==="MAIN BAZAR")return "Mon-Fri";
  return "";
@@ -468,7 +306,7 @@ function toggleSingleAnkChart(){
 }
 
 function marketOptions(){
- const h=markets.map(m=>`<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
+ const h=markets.map(m=>`<option value="${m}">${m}</option>`).join("");
  $("recordMarket").innerHTML=h;
  $("historyMarket").innerHTML=h;
 }
@@ -509,7 +347,13 @@ async function loadAdminSchedule(){
  $("closeTime").value=s.close_time||"";
 }
 
-/* Live Updates: market ke open-close time ke beech result ya LOADING dikhega */
+/*
+ Live Updates:
+ - Market sirf OPEN TIME se CLOSE TIME tak dikhega.
+ - Is time mein result nahi aaya to LOADING dikhega.
+ - Result aa gaya to LOADING ki jagah result dikhega.
+ - CLOSE TIME ke baad market Live Updates se hat jayega.
+*/
 async function updateLoadingBanner(){
  const today=indiaDate();
  const now=indiaMinutes();
@@ -517,61 +361,98 @@ async function updateLoadingBanner(){
 
  for(const market of markets){
   const sch=FIXED_MARKET_SCHEDULES[market]||{};
+
   try{
    if(!sch.open_time||!sch.close_time)continue;
+
    const openMatch=String(sch.open_time).match(/^(\d{1,2}):(\d{2})/);
    const closeMatch=String(sch.close_time).match(/^(\d{1,2}):(\d{2})/);
+
    if(!openMatch||!closeMatch)continue;
+
    const openMinutes=Number(openMatch[1])*60+Number(openMatch[2]);
    const closeMinutes=Number(closeMatch[1])*60+Number(closeMatch[2]);
+
    const overnight=closeMinutes<openMinutes;
-   const isActive=overnight?(now>=openMinutes||now<=closeMinutes):(now>=openMinutes&&now<=closeMinutes);
+
+   const isActive=overnight
+    ?(now>=openMinutes||now<=closeMinutes)
+    :(now>=openMinutes&&now<=closeMinutes);
+
    if(!isActive)continue;
 
    let resultDate=today;
+
    if(overnight&&now<=closeMinutes){
     const d=new Date(today+"T12:00:00");
     d.setDate(d.getDate()-1);
     resultDate=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
    }
 
-   const elapsed=overnight&&now<openMinutes?now+1440-openMinutes:now-openMinutes;
+   const elapsed=overnight&&now<openMinutes
+    ?now+1440-openMinutes
+    :now-openMinutes;
+
    const r=await fetchMarketDate(market,resultDate);
+
    const hasResult=!!r&&(
     String(r.open_result??"").trim()!==""||
     String(r.jodi_result??"").trim()!==""||
     String(r.close_result??"").trim()!==""
    );
-   items.push({market,result:hasResult?liveMarketResultHTML(r,market):"",loading:!hasResult,elapsed});
+
+   items.push({
+    market,
+    result:hasResult?liveMarketResultHTML(r,market):"",
+    loading:!hasResult,
+    elapsed:elapsed
+   });
+
   }catch(e){
    console.warn("Live Updates:",market,e.message);
   }
  }
 
  items.sort((a,b)=>(a.elapsed??0)-(b.elapsed??0));
+
  $("loadingMessages").innerHTML=items.length
-  ?items.map(x=>`<div class="loading-item">${escapeHTML(x.market.toUpperCase())}<span class="loading-text">${x.loading?"LOADING...":x.result}</span></div>`).join("")
+  ?items.map(x=>`
+    <div class="loading-item">
+     ${escapeHTML(x.market.toUpperCase())}
+     <span class="loading-text">${x.loading?"LOADING...":x.result}</span>
+    </div>
+   `).join("")
   :'<div class="live-empty">Abhi koi market loading mein nahi hai.</div>';
+
  $("loadingBanner").classList.remove("hidden");
 }
 
 function renderMarkets(){
  const q=$("marketSearch").value.toLowerCase();
  const list=markets.filter(m=>m.toLowerCase().includes(q));
+
  $("marketList").innerHTML=list.map(m=>{
   const id=m.replaceAll(" ","-");
   return `
    <div class="market-card">
-    <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+    <div class="market-name">${m.toUpperCase()}</div>
     <div class="times">
-     <div class="time-box"><div class="time-value" id="open-${id}">--</div><div class="time-label">OPEN TIME (IST)</div></div>
-     <div class="time-box"><div class="time-value" id="close-${id}">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
+     <div class="time-box">
+      <div class="time-value" id="open-${id}">--</div>
+      <div class="time-label">OPEN TIME (IST)</div>
+     </div>
+     <div class="time-box">
+      <div class="time-value" id="close-${id}">--</div>
+      <div class="time-label">CLOSE TIME (IST)</div>
+     </div>
     </div>
     <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
     <div class="chart-name">${marketDayLabel(m)}</div>
     <button style="width:100%;margin-top:10px" onclick="openMarket('${m}')">VIEW CHART</button>
-   </div>`;
+   </div>
+  `;
  }).join("");
+
  list.forEach(loadMarketSummary);
 }
 
@@ -579,13 +460,19 @@ async function loadMarketSummary(m){
  const id=m.replaceAll(" ","-");
  const o=$("open-"+id),c=$("close-"+id),n=$("numbers-"+id);
  if(!o||!c||!n)return;
+
  const sch=FIXED_MARKET_SCHEDULES[m]||{};
  o.textContent=formatISTTime(sch.open_time);
  c.textContent=formatISTTime(sch.close_time);
+
  try{
   const rows=await fetchMarketRows(m,1);
-  if(!rows.length){n.textContent="---";return;}
-  n.innerHTML=liveMarketResultHTML(rows[0],m);
+  if(!rows.length){
+   n.textContent="---";
+   return;
+  }
+  const r=rows[0];
+  n.innerHTML=liveMarketResultHTML(r,m);
  }catch(e){
   console.error(m+" load:",e);
   n.textContent="DB ERROR: "+(e.message||String(e));
@@ -609,65 +496,38 @@ function addDays(s,n){
 
 function shortDate(s){return s.slice(8,10)+"/"+s.slice(5,7)}
 
-/* Kalyan ka purana chart design — general History ke liye pehle jaisa */
 function buildKalyanChart(records,id){
  const box=$(id);
  if(!records?.length){
   box.innerHTML="<p class='small'>No records found.</p>";
   return;
  }
- const weeks={};
- records.forEach(r=>{
-  if(!r.result_date)return;
-  const d=String(r.result_date).slice(0,10),w=getWeekMonday(d);
-  (weeks[w]??={})[d]=r;
- });
- const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
- let html=`<div class="kalyan-heading">KALYAN PANEL CHART</div>
- <div class="kalyan-subtitle">Weekly Record | Monday to Saturday</div>
- <div class="kalyan-scroll"><table class="kalyan-table">
- <thead><tr><th>WEEK</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th><th>SAT</th></tr></thead><tbody>`;
- keys.forEach(w=>{
-  html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,5))}</td>`;
-  for(let i=0;i<6;i++){
-   const d=addDays(w,i),r=weeks[w][d];
-   html+=r
-    ?`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-panel">${escapeHTML(r.open_result||"---")}</div><div class="kalyan-jodi">${jodiHTML(r.jodi_result||"--")}</div><div class="kalyan-panel">${escapeHTML(r.close_result||"---")}</div></td>`
-    :`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
-  }
-  html+="</tr>";
- });
- box.innerHTML=html+"</tbody></table></div>";
-}
 
-/* Kalyan VIEW CHART: wahi purana chart, compact mobile layout */
-function buildKalyanMarketChart(records,id){
- const box=$(id);
- if(!records?.length){
-  box.innerHTML="<p class='small'>No records found.</p>";
-  return;
- }
  const weeks={};
  records.forEach(r=>{
   if(!r.result_date)return;
   const d=String(r.result_date).slice(0,10),w=getWeekMonday(d);
   (weeks[w]??={})[d]=r;
  });
+
  const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
+
  let html=`<div class="kalyan-heading">KALYAN PANEL CHART</div>
  <div class="kalyan-subtitle">Weekly Record | Monday to Saturday</div>
  <div class="kalyan-scroll"><table class="kalyan-table">
  <thead><tr><th>WEEK</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th><th>SAT</th></tr></thead><tbody>`;
+
  keys.forEach(w=>{
   html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,5))}</td>`;
   for(let i=0;i<6;i++){
    const d=addDays(w,i),r=weeks[w][d];
    html+=r
-    ?`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-panel">${escapeHTML(r.open_result||"---")}</div><div class="kalyan-jodi">${escapeHTML(r.jodi_result||"--")}</div><div class="kalyan-panel">${escapeHTML(r.close_result||"---")}</div></td>`
+    ?`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-panel">${r.open_result||"---"}</div><div class="kalyan-jodi">${jodiHTML(r.jodi_result||"--")}</div><div class="kalyan-panel">${r.close_result||"---"}</div></td>`
     :`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
   }
   html+="</tr>";
  });
+
  box.innerHTML=html+"</tbody></table></div>";
 }
 
@@ -686,63 +546,13 @@ function filterKalyanRecords(records,yearId,monthId){
  });
 }
 
-/* Baaki sabhi markets ka white Monday-Sunday weekly chart */
-function buildWeeklyMarketChart(records,id){
- const box=$(id);
- if(!records?.length){
-  box.innerHTML="<div class='weekly-chart-status'>No records found.</div>";
-  return;
- }
-
- const weeks={};
- records.forEach(r=>{
-  if(!r.result_date)return;
-  const d=String(r.result_date).slice(0,10);
-  const w=getWeekMonday(d);
-  (weeks[w]??={})[d]=r;
- });
-
- const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
- let html=`<div class="weekly-chart-heading">${escapeHTML(activeMarket.toUpperCase())} PANEL CHART</div>
- <div class="weekly-subtitle">Weekly Record | Monday to Sunday</div>
- <div class="weekly-chart-wrap"><table class="weekly-chart">
- <thead><tr><th class="week-date">DATE</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th><th>SAT</th><th>SUN</th></tr></thead><tbody>`;
-
- keys.forEach(w=>{
-  html+=`<tr><td class="week-date">${dateText(w)}<br>TO<br>${dateText(addDays(w,6))}</td>`;
-  for(let i=0;i<7;i++){
-   const d=addDays(w,i),r=weeks[w][d];
-   if(r){
-    const open=String(r.open_result??"").trim();
-    const jodi=String(r.jodi_result??"").trim();
-    const close=String(r.close_result??"").trim();
-    html+=`<td class="day-cell">
-     <div class="day-date">${shortDate(d)}</div>
-     <div class="panel-digits">${open?escapeHTML(open):"---"}</div>
-     <div class="panel-jodi">${jodi?escapeHTML(jodi):"--"}</div>
-     <div class="panel-digits">${close?escapeHTML(close):"---"}</div>
-    </td>`;
-   }else{
-    html+=`<td class="day-cell"><div class="day-date">${shortDate(d)}</div><div class="weekly-empty">---</div></td>`;
-   }
-  }
-  html+="</tr>";
- });
- box.innerHTML=html+"</tbody></table></div>";
-}
-
-function renderMarketWeeklyHistory(){
- const filtered=filterKalyanRecords(marketRecords,"weeklyMarketYear","weeklyMarketMonth");
- buildWeeklyMarketChart(filtered,"weeklyMarketChart");
-}
-
 async function openMarket(m){
  activeMarket=m;
  showPage("marketPage");
 
  $("marketDetail").innerHTML=`
  <div class="market-card">
-  <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+  <div class="market-name">${m.toUpperCase()}</div>
   <div class="times">
    <div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME (IST)</div></div>
    <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
@@ -759,15 +569,18 @@ async function openMarket(m){
 
  if(m==="Kalyan"){
   $("normalMarketHistory").classList.add("hidden");
-  $("weeklyMarketHistory").classList.add("hidden");
   $("kalyanMarketHistory").classList.remove("hidden");
   $("kalyanMarketChart").innerHTML="<p class='small'>Kalyan records loading...</p>";
+
   try{
    marketRecords=await fetchAllKalyan();
-   if(marketRecords.length)$("detailNumbers").innerHTML=liveMarketResultHTML(marketRecords[0],m);
+   if(marketRecords.length){
+    const r=marketRecords[0];
+    $("detailNumbers").innerHTML=liveMarketResultHTML(r,m);
+   }
    fillYearFilter(marketRecords,"marketYear");
    $("marketMonth").value="";
-   buildKalyanMarketChart(filterKalyanRecords(marketRecords,"marketYear","marketMonth"),"kalyanMarketChart");
+   renderKalyanMarketHistory();
   }catch(e){
    $("kalyanMarketChart").innerHTML=`<p class="error">Kalyan data error: ${escapeHTML(e.message)}</p>`;
   }
@@ -775,23 +588,31 @@ async function openMarket(m){
  }
 
  $("kalyanMarketHistory").classList.add("hidden");
- $("normalMarketHistory").classList.add("hidden");
- $("weeklyMarketHistory").classList.remove("hidden");
- $("weeklyMarketChart").innerHTML="<p class='small'>Market records loading...</p>";
+ $("normalMarketHistory").classList.remove("hidden");
 
  try{
   marketRecords=await fetchMarketRows(m,500);
-  if(marketRecords.length)$("detailNumbers").innerHTML=liveMarketResultHTML(marketRecords[0],m);
-  fillYearFilter(marketRecords,"weeklyMarketYear");
-  $("weeklyMarketMonth").value="";
-  renderMarketWeeklyHistory();
+  if(marketRecords.length){
+   const r=marketRecords[0];
+   $("detailNumbers").innerHTML=liveMarketResultHTML(r,m);
+  }
+
+  $("detailRows").innerHTML=marketRecords.map(r=>`
+   <tr>
+    <td>${dateText(r.result_date)}</td>
+    <td>${escapeHTML(r.open_result||"-")}</td>
+    <td>${jodiHTML(r.jodi_result||"-")}</td>
+    <td>${escapeHTML(r.close_result||"-")}</td>
+   </tr>
+  `).join("")||"<tr><td colspan='4'>No records</td></tr>";
+
  }catch(error){
-  $("weeklyMarketChart").innerHTML=`<p class="error">Market data error: ${escapeHTML(error.message)}</p>`;
+  $("detailRows").innerHTML=`<tr><td colspan="4">${escapeHTML(error.message)}</td></tr>`;
  }
 }
 
 function renderKalyanMarketHistory(){
- buildKalyanMarketChart(filterKalyanRecords(marketRecords,"marketYear","marketMonth"),"kalyanMarketChart");
+ buildKalyanChart(filterKalyanRecords(marketRecords,"marketYear","marketMonth"),"kalyanMarketChart");
 }
 
 async function loadHistory(){
@@ -802,6 +623,7 @@ async function loadHistory(){
   $("normalGeneralHistory").classList.add("hidden");
   $("kalyanGeneralHistory").classList.remove("hidden");
   $("kalyanGeneralChart").innerHTML="<p class='small'>Kalyan records loading...</p>";
+
   try{
    historyRecords=await fetchAllKalyan();
    fillYearFilter(historyRecords,"historyYear");
@@ -815,6 +637,7 @@ async function loadHistory(){
 
  $("kalyanGeneralHistory").classList.add("hidden");
  $("normalGeneralHistory").classList.remove("hidden");
+
  try{
   historyRecords=await fetchMarketRows(m,500);
   $("historyRows").innerHTML=historyRecords.map(r=>`
@@ -876,6 +699,7 @@ async function saveRecord(){
  };
 
  const {data:old,error:findError}=await db.from(c.table).select("id").eq(c.date,date).limit(1);
+
  if(findError){
   setAdminMessage(findError.message,false);
   return;
@@ -899,16 +723,24 @@ async function saveRecord(){
 function parseCSVLine(line){
  const out=[];
  let value="",quoted=false;
+
  for(let i=0;i<line.length;i++){
   const c=line[i];
   if(c==='"'){
-   if(quoted&&line[i+1]==='"'){value+='"';i++;}
-   else quoted=!quoted;
+   if(quoted&&line[i+1]==='"'){
+    value+='"';
+    i++;
+   }else{
+    quoted=!quoted;
+   }
   }else if(c===","&&!quoted){
    out.push(value.trim());
    value="";
-  }else value+=c;
+  }else{
+   value+=c;
+  }
  }
+
  out.push(value.trim());
  return out;
 }
@@ -927,21 +759,25 @@ async function importCSV(){
  }
 
  const lines=(await file.text()).replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());
+
  if(lines.length<2){
   setAdminMessage("CSV mein data nahi hai",false);
   return;
  }
 
  const headers=parseCSVLine(lines[0]).map(x=>x.toLowerCase());
+
  if(!headers.includes("market")||(!headers.includes("result_date")&&!headers.includes("record_date"))){
   setAdminMessage("CSV mein market aur result_date/record_date columns zaroori hain",false);
   return;
  }
 
  let count=0,skipped=0;
+
  for(let i=1;i<lines.length;i++){
   const cols=parseCSVLine(lines[i]),obj={};
   headers.forEach((h,j)=>obj[h]=cols[j]||"");
+
   const market=obj.market,date=obj.result_date||obj.record_date;
 
   if(!markets.includes(market)||!date){
@@ -950,6 +786,7 @@ async function importCSV(){
   }
 
   const c=marketConfig(market);
+
   const payload={
    [c.date]:date,
    [c.open]:obj.open_result||obj.open_panel||null,
@@ -958,6 +795,7 @@ async function importCSV(){
   };
 
   const {data:old,error}=await db.from(c.table).select("id").eq(c.date,date).limit(1);
+
   if(error){
    setAdminMessage("CSV row "+(i+1)+": "+error.message,false);
    return;
@@ -971,6 +809,7 @@ async function importCSV(){
    setAdminMessage("CSV row "+(i+1)+": "+res.error.message,false);
    return;
   }
+
   count++;
  }
 
@@ -981,9 +820,12 @@ async function importCSV(){
 
 async function refreshActiveMarketResult(){
  if(!activeMarket||$("marketPage").classList.contains("hidden"))return;
+
  try{
   const rows=await fetchMarketRows(activeMarket,1);
-  if(rows.length&&$("detailNumbers"))$("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],activeMarket);
+  if(rows.length&&$("detailNumbers")){
+   $("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],activeMarket);
+  }
  }catch(e){
   console.warn("Active market refresh:",e);
  }
@@ -1001,6 +843,7 @@ async function start(){
  }
 
  const {data}=await db.auth.getSession();
+
  if(data.session){
   $("loginBox").classList.add("hidden");
   $("adminBox").classList.remove("hidden");
@@ -1010,6 +853,7 @@ async function start(){
 function luckyDateParts(){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
  const get=t=>parts.find(p=>p.type===t).value;
+
  return{
   iso:get("year")+"-"+get("month")+"-"+get("day"),
   display:new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"2-digit",weekday:"short"}).format(new Date())
@@ -1028,10 +872,14 @@ function luckyHash(date){
 function updateDailyGoldenAnk(){
  const today=luckyDateParts();
  let number=luckyHash(today.iso);
+
  const d=new Date(today.iso+"T12:00:00");
  d.setDate(d.getDate()-1);
+
  const yesterday=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+
  if(number===luckyHash(yesterday))number=(number+1)%10000;
+
  $("luckyDate").textContent="(Date: "+today.display+")";
  $("goldenNumber").textContent=String(number).padStart(4,"0").split("").join("-");
 }
