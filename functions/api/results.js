@@ -56,12 +56,22 @@ export async function onRequest({ request, env }) {
     return json({ ok: false, error: "Method not allowed" }, 405);
   }
 
+  // Worker security: only requests with the shared secret are allowed
+  if (!env.SYNC_TRIGGER_SECRET) {
+    return json({ ok: false, error: "SYNC_TRIGGER_SECRET missing" }, 500);
+  }
+
+  const authorization = request.headers.get("Authorization") || "";
+
+  if (authorization !== `Bearer ${env.SYNC_TRIGGER_SECRET}`) {
+    return json({ ok: false, error: "Unauthorized" }, 401);
+  }
+
   if (!env.MTK_API_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
     return json({ ok: false, error: "Cloudflare secrets missing" }, 500);
   }
 
   try {
-    // MTK API GET request
     const apiUrl = new URL(MTK_API_URL);
     apiUrl.searchParams.set("api_key", env.MTK_API_KEY);
 
@@ -111,7 +121,7 @@ export async function onRequest({ request, env }) {
 
       const table = MARKETS[market];
 
-      // Unapproved markets ignored
+      // Only the 12 approved markets are allowed
       if (!table) {
         skipped++;
         continue;
@@ -124,12 +134,11 @@ export async function onRequest({ request, env }) {
         continue;
       }
 
-      const isKalyan = market === "KALYAN";
+      const dateCol = "record_date";
+      const openCol = "open_panel";
+      const jodiCol = "jodi";
+      const closeCol = "close_panel";
 
-     const dateCol = "record_date";
-const openCol = "open_panel";
-const jodiCol = "jodi";
-const closeCol = "close_panel";
       const open = getValue(item, ["open", "open_panel", "open_result"]);
       const jodi = getValue(item, ["jodi", "jodi_result"]);
       const close = getValue(item, ["close", "close_panel", "close_result"]);
