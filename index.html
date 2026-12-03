@@ -265,9 +265,15 @@ const MARKET_TABLES={
 };
 
 function marketConfig(m){
- const c=MARKET_TABLES[m];
+ const c=CUSTOM_MARKET_META[m]||MARKET_TABLES[m];
  if(!c)throw new Error("Market table mapping missing: "+m);
- return{table:c.table,date:c.date||"record_date",open:c.open||"open_panel",jodi:c.jodi||"jodi",close:c.close||"close_panel"};
+ return{
+  table:c.table,
+  date:c.date||"record_date",
+  open:c.open||"open_panel",
+  jodi:c.jodi||"jodi",
+  close:c.close||"close_panel"
+ };
 }
 
 function normalizeRecord(r,m){
