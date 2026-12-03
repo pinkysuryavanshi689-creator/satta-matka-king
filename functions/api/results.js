@@ -126,11 +126,10 @@ export async function onRequest({ request, env }) {
 
       const isKalyan = market === "KALYAN";
 
-      const dateCol = isKalyan ? "record date" : "record_date";
-      const openCol = isKalyan ? "open panel" : "open_panel";
-      const jodiCol = "jodi";
-      const closeCol = isKalyan ? "close panel" : "close_panel";
-
+     const dateCol = isKalyan ? "record date" : "record_date";
+const openCol = "open_panel";
+const jodiCol = "jodi";
+const closeCol = "close_panel";
       const open = getValue(item, ["open", "open_panel", "open_result"]);
       const jodi = getValue(item, ["jodi", "jodi_result"]);
       const close = getValue(item, ["close", "close_panel", "close_result"]);
