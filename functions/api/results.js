@@ -69,9 +69,10 @@ export async function onRequest({ request, env }) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        api_key: env.MTK_API_KEY
-      })
-    });
+  api_key: env.MTK_API_KEY,
+  domain_key: env.MTK_DOMAIN_KEY,
+  domain: "satta-matka-king.pages.dev"
+})
 
     if (!apiResponse.ok) {
       return json({
