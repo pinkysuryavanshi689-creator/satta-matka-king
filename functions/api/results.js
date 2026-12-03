@@ -1,0 +1,218 @@
+
+const SUPABASE_URL = "https://ugbzzervmhejpicaayjc.supabase.co";
+const MTK_API_URL = "http://mtkresultapi.com/api/v1/results.php";
+
+// केवल approved markets
+const MARKETS = {
+  "SRIDEVI": "sridevi",
+  "TIME BAZAR": "time bazar",
+  "MADHUR DAY": "madhur day",
+  "MILAN DAY": "milan day",
+  "RAJDHANI DAY": "rajdhani day",
+  "KALYAN": "kalyan records",
+  "SRIDEVI NIGHT": "sridevi night",
+  "MADHUR NIGHT": "madhur night",
+  "MILAN NIGHT": "milan night",
+  "RAJDHANI NIGHT": "rajdhani night",
+  "MAIN BAZAR": "main bazar",
+  "KALYAN NIGHT": "kalyan night"
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+function getValue(item, keys) {
+  for (const key of keys) {
+    if (item[key] !== undefined && item[key] !== null) {
+      return String(item[key]);
+    }
+  }
+  return "";
+}
+
+async function supabaseFetch(table, env, query = "", options = {}) {
+  const url =
+    `${SUPABASE_URL}/rest/v1/${encodeURIComponent(table)}${query}`;
+
+  return fetch(url, {
+    ...options,
+    headers: {
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
+      ...options.headers
+    }
+  });
+}
+
+export async function onRequest({ request, env }) {
+  if (request.method !== "GET") {
+    return json({ ok: false, error: "Method not allowed" }, 405);
+  }
+
+  if (!env.MTK_API_KEY || !env.SUPABASE_SERVICE_ROLE_KEY) {
+    return json({ ok: false, error: "Cloudflare secrets missing" }, 500);
+  }
+
+  try {
+    // MTK API से डेटा प्राप्त करें
+    const apiResponse = await fetch(MTK_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        api_key: env.MTK_API_KEY
+      })
+    });
+
+    if (!apiResponse.ok) {
+      return json({
+        ok: false,
+        error: "MTK API request failed",
+        status: apiResponse.status
+      }, 502);
+    }
+
+    const payload = await apiResponse.json();
+    const results = payload?.results?.data;
+
+    if (!Array.isArray(results)) {
+      return json({
+        ok: false,
+        error: "MTK API response format is not valid"
+      }, 502);
+    }
+
+    let saved = 0;
+    let skipped = 0;
+    const errors = [];
+
+    for (const item of results) {
+      const market = String(
+        item.name || item.market || ""
+      ).trim().toUpperCase().replace(/\s+/g, " ");
+
+      // केवल exact approved market names
+      const table = MARKETS[market];
+
+      // Laxmi Day और बाकी unapproved markets ignore होंगे
+      if (!table) {
+        skipped++;
+        continue;
+      }
+
+      const date = String(item.date || "").slice(0, 10);
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        skipped++;
+        continue;
+      }
+
+      const isKalyan = market === "KALYAN";
+
+      const dateCol = isKalyan ? "record date" : "record_date";
+      const openCol = isKalyan ? "open panel" : "open_panel";
+      const jodiCol = "jodi";
+      const closeCol = isKalyan ? "close panel" : "close_panel";
+
+      const open = getValue(item, ["open", "open_panel", "open_result"]);
+      const jodi = getValue(item, ["jodi", "jodi_result"]);
+      const close = getValue(item, ["close", "close_panel", "close_result"]);
+
+      if (!open && !jodi && !close) {
+        skipped++;
+        continue;
+      }
+
+      try {
+        // उस तारीख का पुराना रिकॉर्ड खोजें
+        const filter =
+          `?select=id,${encodeURIComponent(openCol)},${jodiCol},${encodeURIComponent(closeCol)}` +
+          `&${encodeURIComponent(dateCol)}=eq.${encodeURIComponent(date)}&limit=1`;
+
+        const findResponse = await supabaseFetch(table, env, filter);
+
+        if (!findResponse.ok) {
+          throw new Error(await findResponse.text());
+        }
+
+        const existing = await findResponse.json();
+
+        // खाली API fields से पुराने नंबर मिटने नहीं देंगे
+        const record = {
+          [dateCol]: date
+        };
+
+        if (open) record[openCol] = open;
+        if (jodi) record[jodiCol] = jodi;
+        if (close) record[closeCol] = close;
+
+        let writeResponse;
+
+        if (existing.length > 0) {
+          writeResponse = await supabaseFetch(
+            table,
+            env,
+            `?id=eq.${encodeURIComponent(existing[0].id)}`,
+            {
+              method: "PATCH",
+              body: JSON.stringify(record),
+              headers: { Prefer: "return=minimal" }
+            }
+          );
+        } else {
+          // नए रिकॉर्ड में खाली fields भी text के रूप में रखेंगे
+          const newRecord = {
+            [dateCol]: date,
+            [openCol]: open,
+            [jodiCol]: jodi,
+            [closeCol]: close
+          };
+
+          writeResponse = await supabaseFetch(
+            table,
+            env,
+            "",
+            {
+              method: "POST",
+              body: JSON.stringify(newRecord),
+              headers: { Prefer: "return=minimal" }
+            }
+          );
+        }
+
+        if (!writeResponse.ok) {
+          throw new Error(await writeResponse.text());
+        }
+
+        saved++;
+      } catch (error) {
+        errors.push({
+          market,
+          message: String(error.message || error)
+        });
+      }
+    }
+
+    return json({
+      ok: errors.length === 0,
+      saved,
+      skipped,
+      errors
+    }, errors.length ? 207 : 200);
+
+  } catch (error) {
+    return json({
+      ok: false,
+      error: String(error.message || error)
+    }, 500);
+  }
+}
