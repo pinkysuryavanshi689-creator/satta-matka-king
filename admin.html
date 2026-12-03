@@ -4,39 +4,38 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SATTA MATKA KING - Admin</title>
+<title>SATTA MATKA KING - Laxmi Day Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;background:#101522;color:white;
-  font-family:Arial,sans-serif;padding:15px
+  margin:0;padding:15px;background:#101522;
+  color:white;font-family:Arial,sans-serif
 }
 .container{
-  max-width:500px;margin:35px auto;
-  background:#192235;padding:22px;border-radius:14px
+  max-width:500px;margin:35px auto;padding:22px;
+  background:#192235;border-radius:14px
 }
 h2{text-align:center;color:#ffd45c;margin-top:5px}
 h3{color:#ffd45c}
+label{color:#ddd}
 input{
   width:100%;padding:13px;margin:8px 0 15px;
   border:1px solid #46536b;border-radius:7px;
   background:#101522;color:white;font-size:16px
 }
-label{color:#ddd}
 button{
   width:100%;padding:13px;border:0;border-radius:7px;
   background:#e6b83f;color:#111;font-weight:bold;
   font-size:16px;cursor:pointer;margin:7px 0
 }
+button:disabled{opacity:.6;cursor:not-allowed}
 .logout{background:#a83232;color:white}
 #adminBox{display:none}
 #message{text-align:center;margin-top:12px;line-height:1.5}
-.small{color:#aeb8ca;text-align:center;font-size:13px}
-.note{
-  color:#aeb8ca;font-size:13px;line-height:1.5;
-  margin:0 0 12px
+.small,.note{
+  color:#aeb8ca;text-align:center;font-size:13px;line-height:1.5
 }
 </style>
 </head>
@@ -56,30 +55,33 @@ button{
   <label>Password</label>
   <input type="password" id="password" placeholder="Password">
 
-  <button onclick="login()">LOGIN</button>
+  <button id="loginButton" onclick="login()">LOGIN</button>
 </div>
 
 <div id="adminBox">
   <h3>Laxmi Day Record</h3>
 
   <p class="note">
-    जिस तारीख का रिकॉर्ड सेव है, उसी तारीख पर बाद में नंबर डालकर अपडेट कर सकते हो।
-    खाली फ़ील्ड के पुराने नंबर सुरक्षित रहेंगे।
+    एक तारीख का रिकॉर्ड कई बार अपडेट कर सकते हो।
+    खाली छोड़े गए नंबर पुराने रिकॉर्ड से सुरक्षित रहेंगे।
   </p>
 
   <label>Record Date</label>
   <input type="date" id="recordDate">
 
   <label>Open Panel</label>
-  <input type="text" id="openPanel" placeholder="Example: 220"
+  <input type="text" id="openPanel"
+         placeholder="Example: 220"
          inputmode="numeric" maxlength="3">
 
   <label>Jodi</label>
-  <input type="text" id="jodi" placeholder="Example: 4 or 46"
+  <input type="text" id="jodi"
+         placeholder="Example: 4 or 46"
          inputmode="numeric" maxlength="2">
 
   <label>Close Panel</label>
-  <input type="text" id="closePanel" placeholder="Example: 150"
+  <input type="text" id="closePanel"
+         placeholder="Example: 150"
          inputmode="numeric" maxlength="3">
 
   <button id="saveButton" onclick="saveRecord()">
@@ -102,151 +104,169 @@ const loginBox = document.getElementById("loginBox");
 const adminBox = document.getElementById("adminBox");
 const message = document.getElementById("message");
 const saveButton = document.getElementById("saveButton");
+const loginButton = document.getElementById("loginButton");
 
-function showMessage(text, color="#ffd45c"){
-  message.style.color = color;
-  message.textContent = text;
+function showMessage(text,color="#ffd45c"){
+  message.style.color=color;
+  message.textContent=text;
 }
 
 function setToday(){
   const now = new Date();
   const localDate = new Date(
-    now.getTime() - now.getTimezoneOffset() * 60000
+    now.getTime() - now.getTimezoneOffset()*60000
   ).toISOString().slice(0,10);
 
-  document.getElementById("recordDate").value = localDate;
+  document.getElementById("recordDate").value=localDate;
 }
 
 async function checkLogin(){
   const {data,error} = await db.auth.getSession();
 
   if(error){
-    showMessage("Session Error: " + error.message, "#ff7777");
+    showMessage("Session Error: "+error.message,"#ff7777");
     return;
   }
 
   if(data.session){
-    loginBox.style.display = "none";
-    adminBox.style.display = "block";
+    loginBox.style.display="none";
+    adminBox.style.display="block";
   }else{
-    loginBox.style.display = "block";
-    adminBox.style.display = "none";
+    loginBox.style.display="block";
+    adminBox.style.display="none";
   }
 }
 
 async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
 
   if(!email || !password){
-    showMessage("Email aur password bharo", "#ff7777");
+    showMessage("Email aur password bharo","#ff7777");
     return;
   }
 
+  loginButton.disabled=true;
   showMessage("Login ho raha hai...");
 
-  const {error} = await db.auth.signInWithPassword({
-    email,
-    password
-  });
+  try{
+    const {error}=await db.auth.signInWithPassword({
+      email,
+      password
+    });
 
-  if(error){
-    showMessage("Login Error: " + error.message, "#ff7777");
-    return;
+    if(error){
+      showMessage("Login Error: "+error.message,"#ff7777");
+      return;
+    }
+
+    loginBox.style.display="none";
+    adminBox.style.display="block";
+    showMessage("Admin login successful","#70e69a");
+
+  }catch(error){
+    showMessage("Error: "+error.message,"#ff7777");
+  }finally{
+    loginButton.disabled=false;
   }
-
-  loginBox.style.display = "none";
-  adminBox.style.display = "block";
-  showMessage("Admin login successful", "#70e69a");
 }
 
 async function saveRecord(){
-  const date = document.getElementById("recordDate").value;
-  const open = document.getElementById("openPanel").value.trim();
-  const jodi = document.getElementById("jodi").value.trim();
-  const close = document.getElementById("closePanel").value.trim();
+  const date=document.getElementById("recordDate").value;
+  const open=document.getElementById("openPanel").value.trim();
+  const jodi=document.getElementById("jodi").value.trim();
+  const close=document.getElementById("closePanel").value.trim();
 
   if(!date){
-    showMessage("Record Date bharo", "#ff7777");
+    showMessage("Record Date bharo","#ff7777");
     return;
   }
 
   if(!open && !jodi && !close){
-    showMessage("Kam se kam ek result number bharo", "#ff7777");
+    showMessage("Kam se kam ek result number bharo","#ff7777");
     return;
   }
 
   if(open && !/^\d{3}$/.test(open)){
-    showMessage("Open Panel 3 digit hona chahiye", "#ff7777");
+    showMessage("Open Panel 3 digit hona chahiye","#ff7777");
     return;
   }
 
   if(jodi && !/^\d{1,2}$/.test(jodi)){
-    showMessage("Jodi 1 ya 2 digit honi chahiye", "#ff7777");
+    showMessage("Jodi 1 ya 2 digit honi chahiye","#ff7777");
     return;
   }
 
   if(close && !/^\d{3}$/.test(close)){
-    showMessage("Close Panel 3 digit hona chahiye", "#ff7777");
+    showMessage("Close Panel 3 digit hona chahiye","#ff7777");
     return;
   }
 
-  const {data:sessionData,error:sessionError} =
-    await db.auth.getSession();
-
-  if(sessionError || !sessionData.session){
-    showMessage("Pehle Admin Login karo", "#ff7777");
-    return;
-  }
-
-  saveButton.disabled = true;
-  saveButton.textContent = "SAVING...";
+  saveButton.disabled=true;
+  saveButton.textContent="SAVING...";
 
   try{
-    showMessage("Record save ho raha hai...");
+    const {data:sessionData,error:sessionError} =
+      await db.auth.getSession();
 
-    const {data:existing,error:checkError} = await db
-      .from("laxmi day")
-      .select("record_date,open_panel,jodi,close_panel")
-      .eq("record_date",date)
-      .limit(1)
-      .maybeSingle();
-
-    if(checkError){
-      showMessage("Check Error: " + checkError.message, "#ff7777");
+    if(sessionError || !sessionData.session){
+      showMessage("Pehle Admin Login karo","#ff7777");
       return;
     }
 
-    // Pehle se saved values ko preserve karo.
-    const record = {
-      record_date: date,
-      open_panel: open || existing?.open_panel || "",
-      jodi: jodi || existing?.jodi || "",
-      close_panel: close || existing?.close_panel || ""
+    showMessage("Record check ho raha hai...");
+
+    // Same date ka existing record check karo.
+    const {data:rows,error:checkError}=await db
+      .from("laxmi day")
+      .select("record_date,open_panel,jodi,close_panel")
+      .eq("record_date",date)
+      .limit(1);
+
+    if(checkError){
+      showMessage("Check Error: "+checkError.message,"#ff7777");
+      return;
+    }
+
+    const existing = rows && rows.length ? rows[0] : null;
+
+    // Blank field hone par purana number preserve hoga.
+    const record={
+      record_date:date,
+      open_panel:open || existing?.open_panel || "",
+      jodi:jodi || existing?.jodi || "",
+      close_panel:close || existing?.close_panel || ""
     };
+
+    showMessage("Record save ho raha hai...");
 
     let result;
 
     if(existing){
-      result = await db
+      // Usi date ki row update hogi.
+      result=await db
         .from("laxmi day")
-        .update(record)
+        .update({
+          open_panel:record.open_panel,
+          jodi:record.jodi,
+          close_panel:record.close_panel
+        })
         .eq("record_date",date);
     }else{
-      result = await db
+      // Nayi date hone par hi nayi row banegi.
+      result=await db
         .from("laxmi day")
         .insert(record);
     }
 
     if(result.error){
-      showMessage("Save Error: " + result.error.message, "#ff7777");
+      showMessage("Save Error: "+result.error.message,"#ff7777");
       return;
     }
 
-    // Saved values screen par bhi dikhte rahenge.
-    document.getElementById("openPanel").value = record.open_panel;
-    document.getElementById("jodi").value = record.jodi;
-    document.getElementById("closePanel").value = record.close_panel;
+    document.getElementById("openPanel").value=record.open_panel;
+    document.getElementById("jodi").value=record.jodi;
+    document.getElementById("closePanel").value=record.close_panel;
 
     showMessage(
       "Laxmi Day record successfully saved! ✓",
@@ -254,24 +274,24 @@ async function saveRecord(){
     );
 
   }catch(error){
-    showMessage("Error: " + error.message, "#ff7777");
+    showMessage("Error: "+error.message,"#ff7777");
   }finally{
-    saveButton.disabled = false;
-    saveButton.textContent = "SAVE / UPDATE RECORD";
+    saveButton.disabled=false;
+    saveButton.textContent="SAVE / UPDATE RECORD";
   }
 }
 
 async function logout(){
-  const {error} = await db.auth.signOut();
+  const {error}=await db.auth.signOut();
 
   if(error){
-    showMessage("Logout Error: " + error.message, "#ff7777");
+    showMessage("Logout Error: "+error.message,"#ff7777");
     return;
   }
 
-  adminBox.style.display = "none";
-  loginBox.style.display = "block";
-  document.getElementById("password").value = "";
+  adminBox.style.display="none";
+  loginBox.style.display="block";
+  document.getElementById("password").value="";
   showMessage("Logout successful");
 }
 
