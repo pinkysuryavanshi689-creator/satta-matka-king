@@ -2,7 +2,6 @@
 const SUPABASE_URL = "https://ugbzzervmhejpicaayjc.supabase.co";
 const MTK_API_URL = "http://mtkresultapi.com/api/v1/results.php";
 
-// केवल approved markets
 const MARKETS = {
   "SRIDEVI": "sridevi",
   "TIME BAZAR": "time bazar",
@@ -62,23 +61,31 @@ export async function onRequest({ request, env }) {
   }
 
   try {
-    // MTK API से डेटा प्राप्त करें
-    const apiResponse = await fetch(MTK_API_URL, {
-      method: "POST",
+    // MTK API GET request
+    const apiUrl = new URL(MTK_API_URL);
+    apiUrl.searchParams.set("api_key", env.MTK_API_KEY);
+
+    if (env.MTK_DOMAIN_KEY) {
+      apiUrl.searchParams.set("domain_key", env.MTK_DOMAIN_KEY);
+    }
+
+    const apiResponse = await fetch(apiUrl.toString(), {
+      method: "GET",
       headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-  api_key: env.MTK_API_KEY,
-  domain_key: env.MTK_DOMAIN_KEY,
-  domain: "satta-matka-king.pages.dev"
-})
+        "Accept": "application/json",
+        "Origin": "https://satta-matka-king.pages.dev",
+        "Referer": "https://satta-matka-king.pages.dev/"
+      }
+    });
 
     if (!apiResponse.ok) {
+      const errorText = await apiResponse.text();
+
       return json({
         ok: false,
         error: "MTK API request failed",
-        status: apiResponse.status
+        status: apiResponse.status,
+        details: errorText.slice(0, 500)
       }, 502);
     }
 
@@ -88,7 +95,8 @@ export async function onRequest({ request, env }) {
     if (!Array.isArray(results)) {
       return json({
         ok: false,
-        error: "MTK API response format is not valid"
+        error: "MTK API response format is not valid",
+        response: payload
       }, 502);
     }
 
@@ -101,10 +109,9 @@ export async function onRequest({ request, env }) {
         item.name || item.market || ""
       ).trim().toUpperCase().replace(/\s+/g, " ");
 
-      // केवल exact approved market names
       const table = MARKETS[market];
 
-      // Laxmi Day और बाकी unapproved markets ignore होंगे
+      // Unapproved markets ignored
       if (!table) {
         skipped++;
         continue;
@@ -134,7 +141,6 @@ export async function onRequest({ request, env }) {
       }
 
       try {
-        // उस तारीख का पुराना रिकॉर्ड खोजें
         const filter =
           `?select=id,${encodeURIComponent(openCol)},${jodiCol},${encodeURIComponent(closeCol)}` +
           `&${encodeURIComponent(dateCol)}=eq.${encodeURIComponent(date)}&limit=1`;
@@ -147,7 +153,6 @@ export async function onRequest({ request, env }) {
 
         const existing = await findResponse.json();
 
-        // खाली API fields से पुराने नंबर मिटने नहीं देंगे
         const record = {
           [dateCol]: date
         };
@@ -170,7 +175,6 @@ export async function onRequest({ request, env }) {
             }
           );
         } else {
-          // नए रिकॉर्ड में खाली fields भी text के रूप में रखेंगे
           const newRecord = {
             [dateCol]: date,
             [openCol]: open,
