@@ -243,7 +243,9 @@ const SUPABASE_URL="https://ugbzzervmhejpicaayjc.supabase.co";
 const SUPABASE_KEY="sb_publishable_4i9IPiq-qDsEqsJI1AxtkQ_SFpROmAm";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const markets=["SRIDEVI","Laxmi Day","Time Bazar","Madhur Day","Milan Day","Rajdhani Day","Kalyan","SRIDEVI NIGHT","Madhur Night","Milan Night","Rajdhani Night","MAIN BAZAR","Kalyan Night"];
+const DEFAULT_MARKETS=["SRIDEVI","Laxmi Day","Time Bazar","Madhur Day","Milan Day","Rajdhani Day","Kalyan","SRIDEVI NIGHT","Madhur Night","Milan Night","Rajdhani Night","MAIN BAZAR","Kalyan Night"];
+let markets=DEFAULT_MARKETS.slice();
+let CUSTOM_MARKET_META={};
 
 const MARKET_TABLES={
  "SRIDEVI":{table:"sridevi"},
@@ -372,10 +374,33 @@ const FIXED_MARKET_SCHEDULES={
 };
 
 function marketDayLabel(m){
+ if(CUSTOM_MARKET_META[m]?.schedule)return CUSTOM_MARKET_META[m].schedule;
  if(["SRIDEVI","Laxmi Day","Madhur Day","SRIDEVI NIGHT"].includes(m))return "Daily";
  if(["Kalyan","Rajdhani Day","Milan Day","Time Bazar","Madhur Night","Milan Night","Rajdhani Night","Kalyan Night"].includes(m))return "Mon-Sat";
  if(m==="MAIN BAZAR")return "Mon-Fri";
  return "";
+}
+
+async function loadPublicMarketConfig(){
+ const {data,error}=await db.from("site_markets")
+  .select("name,table_name,open_time,close_time,schedule,after_market,active")
+  .eq("active",true).order("created_at",{ascending:true});
+ if(error){console.warn("Custom market list unavailable; using approved markets only:",error.message);return false;}
+ const custom=(data||[]).filter(x=>x.name&&x.table_name);
+ CUSTOM_MARKET_META={};
+ for(const x of custom){
+  CUSTOM_MARKET_META[x.name]={table:x.table_name,date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel",schedule:x.schedule||"Daily"};
+  FIXED_MARKET_SCHEDULES[x.name]={open_time:x.open_time||"",close_time:x.close_time||""};
+ }
+ const ordered=DEFAULT_MARKETS.slice();
+ for(const x of custom){
+  if(ordered.includes(x.name))continue;
+  const anchor=x.after_market;
+  const at=anchor?ordered.lastIndexOf(anchor):-1;
+  if(at>=0)ordered.splice(at+1,0,x.name);else ordered.push(x.name);
+ }
+ markets=ordered;
+ return true;
 }
 
 let activeMarket="",marketRecords=[],historyRecords=[],marketSchedules={};
@@ -773,6 +798,7 @@ async function refreshActiveMarketResult(){
 }
 
 async function start(){
+ try{await loadPublicMarketConfig()}catch(e){console.warn("Custom market setup:",e)}
  marketOptions();
  $("recordDate").value=indiaDate();
  renderMarkets();
@@ -813,7 +839,9 @@ function updateDailyGoldenAnk(){
 updateDailyGoldenAnk();
 start();
 
-setInterval(()=>{
+setInterval(async()=>{
+ const before=markets.join("|");
+ try{await loadPublicMarketConfig();if(before!==markets.join("|")){marketOptions();renderMarkets();await loadMarketSchedules();}}catch(e){console.warn("Custom market refresh:",e)}
  updateLoadingBanner();
  markets.forEach(loadMarketSummary);
  refreshActiveMarketResult();
