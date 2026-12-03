@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://satta-matka-king.pages.dev/sitemap.xml
