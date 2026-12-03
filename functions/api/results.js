@@ -126,7 +126,7 @@ export async function onRequest({ request, env }) {
 
       const isKalyan = market === "KALYAN";
 
-     const dateCol = isKalyan ? "record date" : "record_date";
+     const dateCol = "record_date";
 const openCol = "open_panel";
 const jodiCol = "jodi";
 const closeCol = "close_panel";
