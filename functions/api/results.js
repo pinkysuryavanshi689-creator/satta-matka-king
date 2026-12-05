@@ -40,12 +40,13 @@ const MARKETS = {
     jodi: "jodi",
     close: "close_panel"
   },
-  "kalyan": {
-    table: "kalyan records",
-    date: "record date",
-    open: "open panel",
-    jodi: "jodi",
-    close: "close panel"
+"kalyan": {
+  table: "kalyan records",
+  date: "record_date",
+  open: "open_panel",
+  jodi: "jodi",
+  close: "close_panel"
+},
   },
   "sridevi-night": {
     table: "sridevi night",
