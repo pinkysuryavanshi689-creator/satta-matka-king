@@ -227,6 +227,7 @@ export async function onRequest({ request, env }) {
       }
 
       const date = String(item.resultDate || "").slice(0, 10);
+      if (date !== "2026-12-05") continue;
 
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         skipped++;
