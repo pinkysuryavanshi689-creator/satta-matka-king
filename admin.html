@@ -1,6 +1,6 @@
-```html
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,26 +8,52 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080f20;color:#fff;font-family:Arial,sans-serif;padding:20px}
-.container{max-width:430px;margin:35px auto;background:#111c32;padding:22px;border-radius:14px;border:1px solid #34415b}
+body{
+  margin:0;padding:16px;background:#080f20;color:#fff;
+  font-family:Arial,sans-serif;min-height:100vh
+}
+.container{
+  width:100%;max-width:480px;margin:25px auto;
+  background:#111c32;padding:22px;border-radius:14px;
+  border:1px solid #34415b
+}
 h2{text-align:center;color:#ffd45a;margin-top:5px}
-input,button{width:100%;padding:14px;margin:9px 0;border-radius:8px;font-size:16px}
-input{background:#080f20;color:white;border:1px solid #53617b}
-button{background:#e9b936;color:#111;font-weight:bold;border:0;cursor:pointer}
+h3{text-align:center}
+label{display:block;margin-top:16px;font-weight:bold}
+input,textarea,button{
+  width:100%;padding:15px;margin:9px 0;
+  border-radius:8px;font-size:17px
+}
+input,textarea{
+  background:#080f20;color:white;border:1px solid #53617b
+}
+textarea{min-height:130px;resize:vertical;line-height:1.5}
+button{
+  background:#e9b936;color:#111;font-weight:bold;
+  border:0;cursor:pointer;min-height:52px
+}
 button:disabled{opacity:.5}
 .hidden{display:none}
-.note{font-size:13px;color:#c3cde0;line-height:1.6}
+.note{font-size:14px;color:#c3cde0;line-height:1.6}
 #message{padding:10px;border-radius:7px;margin-top:12px;line-height:1.5}
 .success{background:#123d2c;color:#8ff0b5}
 .error{background:#4a2025;color:#ffb7b7}
-.result{font-size:19px;color:#ffd45a;text-align:center;margin:15px 0;font-weight:bold}
+.result{
+  font-size:18px;color:#ffd45a;text-align:center;
+  margin:15px 0;font-weight:bold;overflow-wrap:anywhere
+}
+@media(max-width:480px){
+  body{padding:10px}
+  .container{margin:10px auto;padding:17px}
+  input,textarea,button{font-size:17px}
+}
 </style>
 </head>
 <body>
 
 <div class="container">
   <h2>👑 SATTA MATKA KING</h2>
-  <h3 style="text-align:center">LAXMI DAY ADMIN</h3>
+  <h3>LAXMI DAY ADMIN</h3>
 
   <div id="loginBox">
     <input type="email" id="email" placeholder="Admin Email">
@@ -36,21 +62,23 @@ button:disabled{opacity:.5}
   </div>
 
   <div id="adminBox" class="hidden">
-    <p class="note">Date select karo aur Result box mein entry daalo.</p>
+    <p class="note">
+      तारीख चुनो और नीचे एक ही बॉक्स में अपनी पूरी जानकारी लिखो।
+      Open Ank, Open Panel, Jodi, Close, HOLIDAY या कोई भी टेक्स्ट।
+      कोई खास फॉर्मेट जरूरी नहीं है।
+    </p>
 
     <label>Select Date</label>
     <input type="date" id="recordDate">
 
-    <label>Result</label>
-    <input type="text" id="resultInput" placeholder="Example: 980-7" autocomplete="off">
+    <label>Result / पूरी जानकारी</label>
+    <textarea id="resultInput"
+      placeholder="Example: Open Ank: 5&#10;Open Panel: 123&#10;Jodi: 45&#10;HOLIDAY"
+      autocomplete="off"></textarea>
 
     <p class="note">
-      <b>Entry examples:</b><br>
-      980-7 = Open Panel 980 + Jodi ka pehla digit 7<br>
-      5-230 = Jodi ka doosra digit 5 + Close Panel 230<br>
-      980-75-230 = Complete result ek saath<br>
-      980 = Sirf Open Panel<br>
-      -230 = Sirf Close Panel
+      जो लिखोगे वही सेव होगा। अधूरी जानकारी भी सेव कर सकते हो।
+      बाद में उसी तारीख पर नई जानकारी लिखकर अपडेट कर सकते हो।
     </p>
 
     <button id="saveButton" onclick="saveRecord()">SAVE RESULT</button>
@@ -65,7 +93,7 @@ button:disabled{opacity:.5}
 <script>
 const SUPABASE_URL = "https://ugbzzervmhejpicaayjc.supabase.co";
 
-// Yahan apni purani admin.html wali Supabase publishable key paste karo.
+// अपनी पुरानी असली Supabase publishable key यहाँ रखें।
 const SUPABASE_KEY = "PASTE_YOUR_EXISTING_SUPABASE_PUBLISHABLE_KEY";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -78,13 +106,13 @@ const saveButton = document.getElementById("saveButton");
 
 function localDate(){
   const d = new Date();
-  const offset = d.getTimezoneOffset();
-  return new Date(d.getTime() - offset * 60000).toISOString().slice(0,10);
+  return new Date(d.getTime() - d.getTimezoneOffset()*60000)
+    .toISOString().slice(0,10);
 }
 
 dateInput.value = localDate();
 
-function showMessage(message, type){
+function showMessage(message,type){
   messageBox.textContent = message;
   messageBox.className = type;
 }
@@ -94,86 +122,40 @@ async function login(){
   const password = document.getElementById("password").value;
 
   if(!email || !password){
-    showMessage("Email aur password bharo.", "error");
+    showMessage("Email aur password bharo.","error");
     return;
   }
 
-  const {error} = await db.auth.signInWithPassword({email,password});
+  try{
+    const {error} = await db.auth.signInWithPassword({email,password});
+    if(error) throw error;
 
-  if(error){
-    showMessage(error.message, "error");
-    return;
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("adminBox").classList.remove("hidden");
+    showMessage("Login successful.","success");
+  }catch(error){
+    showMessage("Login nahi hua: "+error.message,"error");
   }
-
-  document.getElementById("loginBox").classList.add("hidden");
-  document.getElementById("adminBox").classList.remove("hidden");
-  showMessage("Login successful.", "success");
 }
 
 async function logout(){
   await db.auth.signOut();
   document.getElementById("adminBox").classList.add("hidden");
   document.getElementById("loginBox").classList.remove("hidden");
-  showMessage("Logout ho gaya.", "success");
-}
-
-/*
-  Supported formats:
-  980-7       = first entry
-  5-230       = second entry
-  980-75-230  = complete result
-  980         = open only
-  -230        = close only
-*/
-function parseResult(value){
-  const v = value.replace(/\s/g,"");
-
-  let m;
-
-  if((m = v.match(/^(\d{3})-(\d)-(\d{3})$/))){
-    return {type:"full",open:m[1],first:m[2],second:m[3-1],close:m[3]};
-  }
-
-  if((m = v.match(/^(\d{3})-(\d{2})-(\d{3})$/))){
-    return {type:"full",open:m[1],jodi:m[2],close:m[3]};
-  }
-
-  if((m = v.match(/^(\d{3})-(\d)$/))){
-    return {type:"first",open:m[1],digit:m[2]};
-  }
-
-  if((m = v.match(/^(\d)-(\d{3})$/))){
-    return {type:"second",digit:m[1],close:m[2]};
-  }
-
-  if((m = v.match(/^(\d{3})$/))){
-    return {type:"open",open:m[1]};
-  }
-
-  if((m = v.match(/^-(\d{3})$/))){
-    return {type:"close",close:m[1]};
-  }
-
-  return null;
-}
-
-function makePreview(open,jodi,close){
-  if(!open && !jodi && !close) return "";
-  return `${open || "---"}-${jodi || "--"}-${close || "---"}`;
+  showMessage("Logout ho gaya.","success");
 }
 
 async function saveRecord(){
   const date = dateInput.value;
-  const raw = resultInput.value.trim();
-  const parsed = parseResult(raw);
+  const raw = resultInput.value;
 
   if(!date){
-    showMessage("Date select karo.", "error");
+    showMessage("Date select karo.","error");
     return;
   }
 
-  if(!parsed){
-    showMessage("Format galat hai. Example: 980-7 ya 5-230", "error");
+  if(!raw.trim()){
+    showMessage("Result box mein kuch likho.","error");
     return;
   }
 
@@ -183,88 +165,42 @@ async function saveRecord(){
   try{
     const {data:existingRows,error:fetchError} = await db
       .from("laxmi day")
-      .select("record_date,open_panel,jodi,close_panel")
+      .select("id")
       .eq("record_date",date)
       .limit(1);
 
     if(fetchError) throw fetchError;
 
-    const existing = existingRows && existingRows.length ? existingRows[0] : null;
-
-    let open = existing?.open_panel || "";
-    let jodi = existing?.jodi || "";
-    let close = existing?.close_panel || "";
-
-    if(parsed.type === "full"){
-      open = parsed.open;
-      jodi = parsed.jodi;
-      close = parsed.close;
-    }
-
-    if(parsed.type === "first"){
-      open = parsed.open;
-
-      // Pehli Jodi digit ko save karo.
-      // Dobara wahi first entry dene par doosra digit safe rahega.
-      if(jodi.length === 2 && jodi[0] === parsed.digit){
-        jodi = jodi;
-      }else{
-        jodi = parsed.digit;
-      }
-    }
-
-    if(parsed.type === "second"){
-      // Doosra digit pehle digit ke saath jodo.
-      if(jodi.length === 1){
-        jodi = jodi + parsed.digit;
-      }else if(jodi.length === 2){
-        // Save dobara karne par digit duplicate nahi hoga.
-        // Complete Jodi mein doosra digit update hoga.
-        jodi = jodi[0] + parsed.digit;
-      }
-      close = parsed.close;
-    }
-
-    if(parsed.type === "open"){
-      open = parsed.open;
-    }
-
-    if(parsed.type === "close"){
-      close = parsed.close;
-    }
-
     const record = {
       record_date:date,
-      open_panel:open || null,
-      jodi:jodi || null,
-      close_panel:close || null
+      result_text:raw
     };
 
     let saveError;
 
-    if(existing){
-      const result = await db
+    if(existingRows && existingRows.length){
+      const {error} = await db
         .from("laxmi day")
-        .update(record)
-        .eq("record_date",date);
+        .update({result_text:raw})
+        .eq("id",existingRows[0].id);
 
-      saveError = result.error;
+      saveError = error;
     }else{
-      const result = await db
+      const {error} = await db
         .from("laxmi day")
         .insert(record);
 
-      saveError = result.error;
+      saveError = error;
     }
 
     if(saveError) throw saveError;
 
-    preview.textContent = makePreview(open,jodi,close);
-    showMessage("Result successfully save ho gaya! " + preview.textContent, "success");
+    preview.textContent = raw;
+    showMessage("Result successfully save ho gaya!","success");
     resultInput.value = "";
 
   }catch(error){
-    showMessage("Save nahi hua: " + error.message, "error");
+    showMessage("Save nahi hua: "+error.message,"error");
   }finally{
     saveButton.disabled = false;
     saveButton.textContent = "SAVE RESULT";
@@ -275,9 +211,8 @@ resultInput.addEventListener("input",()=>{
   preview.textContent = resultInput.value;
 });
 
-// Agar pehle se login session hai to admin khol do.
-db.auth.getSession().then(({data})=>{
-  if(data.session){
+db.auth.getSession().then(({data,error})=>{
+  if(!error && data.session){
     document.getElementById("loginBox").classList.add("hidden");
     document.getElementById("adminBox").classList.remove("hidden");
   }
@@ -285,4 +220,3 @@ db.auth.getSession().then(({data})=>{
 </script>
 </body>
 </html>
-```
