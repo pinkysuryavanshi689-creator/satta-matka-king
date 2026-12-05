@@ -1,20 +1,94 @@
 
 const SUPABASE_URL = "https://ugbzzervmhejpicaayjc.supabase.co";
-const MTK_API_URL = "http://mtkresultapi.com/api/v1/results.php";
+const API_URL = "https://sattamatkaapi.live/api/results/board";
 
+// केवल 12 approved markets.
+// Laxmi Day और Laxmi Day Night इसमें शामिल नहीं हैं.
 const MARKETS = {
-  "SRIDEVI": "sridevi",
-  "TIME BAZAR": "time bazar",
-  "MADHUR DAY": "madhur day",
-  "MILAN DAY": "milan day",
-  "RAJDHANI DAY": "rajdhani day",
-  "KALYAN": "kalyan records",
-  "SRIDEVI NIGHT": "sridevi night",
-  "MADHUR NIGHT": "madhur night",
-  "MILAN NIGHT": "milan night",
-  "RAJDHANI NIGHT": "rajdhani night",
-  "MAIN BAZAR": "main bazar",
-  "KALYAN NIGHT": "kalyan night"
+  "sridevi": {
+    table: "sridevi",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "time-bazar": {
+    table: "time bazar",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "madhur-day": {
+    table: "madhur day",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "milan-day": {
+    table: "milan day",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "rajdhani-day": {
+    table: "rajdhani day",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "kalyan": {
+    table: "kalyan records",
+    date: "record date",
+    open: "open panel",
+    jodi: "jodi",
+    close: "close panel"
+  },
+  "sridevi-night": {
+    table: "sridevi night",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "madhur-night": {
+    table: "madhur night",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "milan-night": {
+    table: "milan night",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "rajdhani-night": {
+    table: "rajdhani night",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "main-bazar": {
+    table: "main bazar",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  },
+  "kalyan-night": {
+    table: "kalyan night",
+    date: "record_date",
+    open: "open_panel",
+    jodi: "jodi",
+    close: "close_panel"
+  }
 };
 
 function json(data, status = 200) {
@@ -27,13 +101,36 @@ function json(data, status = 200) {
   });
 }
 
-function getValue(item, keys) {
-  for (const key of keys) {
-    if (item[key] !== undefined && item[key] !== null) {
-      return String(item[key]);
-    }
+function cleanValue(value, type) {
+  if (value === undefined || value === null) return "";
+
+  const valueText = String(value).trim();
+
+  if (!valueText || /^[*-]+$/.test(valueText)) return "";
+
+  if (type === "jodi") {
+    return /^\d{1,2}\*?$/.test(valueText) ? valueText : "";
   }
-  return "";
+
+  return /^\d{3}$/.test(valueText) ? valueText : "";
+}
+
+function isTrue(value) {
+  return value === true || value === "true" || value === 1;
+}
+
+function shouldReplace(oldValue, newValue) {
+  const oldText = String(oldValue ?? "").trim();
+  const newText = String(newValue ?? "").trim();
+
+  if (!newText) return false;
+  if (!oldText || /^[*-]+$/.test(oldText)) return true;
+
+  // Partial jodi जैसे 4* को final jodi जैसे 45 से बदलने दें.
+  if (oldText.includes("*") && !newText.includes("*")) return true;
+
+  // पहले से मौजूद पूरा result सुरक्षित रखें.
+  return false;
 }
 
 async function supabaseFetch(table, env, query = "", options = {}) {
@@ -46,6 +143,7 @@ async function supabaseFetch(table, env, query = "", options = {}) {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
       "Content-Type": "application/json",
+      Accept: "application/json",
       ...options.headers
     }
   });
@@ -56,7 +154,6 @@ export async function onRequest({ request, env }) {
     return json({ ok: false, error: "Method not allowed" }, 405);
   }
 
-  // Worker security: only requests with the shared secret are allowed
   if (!env.SYNC_TRIGGER_SECRET) {
     return json({ ok: false, error: "SYNC_TRIGGER_SECRET missing" }, 500);
   }
@@ -71,89 +168,111 @@ export async function onRequest({ request, env }) {
     return json({ ok: false, error: "Cloudflare secrets missing" }, 500);
   }
 
+  // Default = TEST ONLY. Database writes require ?mode=sync.
+  const url = new URL(request.url);
+  const dryRun = url.searchParams.get("mode") !== "sync";
+
   try {
-    const apiUrl = new URL(MTK_API_URL);
-    apiUrl.searchParams.set("api_key", env.MTK_API_KEY);
-
-    if (env.MTK_DOMAIN_KEY) {
-      apiUrl.searchParams.set("domain_key", env.MTK_DOMAIN_KEY);
-    }
-
-    const apiResponse = await fetch(apiUrl.toString(), {
+    const apiResponse = await fetch(API_URL, {
       method: "GET",
       headers: {
-        "Accept": "application/json",
-        "Origin": "https://satta-matka-king.pages.dev",
-        "Referer": "https://satta-matka-king.pages.dev/"
+        Authorization: `Bearer ${env.MTK_API_KEY}`,
+        Accept: "application/json"
       }
     });
 
     if (!apiResponse.ok) {
-      const errorText = await apiResponse.text();
+      const details = await apiResponse.text();
 
       return json({
         ok: false,
-        error: "MTK API request failed",
+        error: "SattaMatkaAPI request failed",
         status: apiResponse.status,
-        details: errorText.slice(0, 500)
+        details: details.slice(0, 400)
       }, 502);
     }
 
     const payload = await apiResponse.json();
-    const results = payload?.results?.data;
+    const rows = payload?.data;
 
-    if (!Array.isArray(results)) {
+    if (!Array.isArray(rows)) {
       return json({
         ok: false,
-        error: "MTK API response format is not valid",
-        response: payload
+        error: "Invalid API response",
+        receivedKeys: Object.keys(payload || {})
       }, 502);
     }
 
+    let matched = 0;
     let saved = 0;
     let skipped = 0;
+    const preview = [];
     const errors = [];
 
-    for (const item of results) {
-      const market = String(
-        item.name || item.market || ""
-      ).trim().toUpperCase().replace(/\s+/g, " ");
+    for (const item of rows) {
+      const slug = String(item.slug || "").trim().toLowerCase();
+      const config = MARKETS[slug];
 
-      const table = MARKETS[market];
-
-      // Only the 12 approved markets are allowed
-      if (!table) {
+      // Unknown and unapproved markets are ignored.
+      if (!config) {
         skipped++;
         continue;
       }
 
-      const date = String(item.date || "").slice(0, 10);
+      matched++;
+
+      if (isTrue(item.holiday) || isTrue(item.offToday)) {
+        skipped++;
+        continue;
+      }
+
+      const date = String(item.resultDate || "").slice(0, 10);
 
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
         skipped++;
         continue;
       }
 
-      const dateCol = "record_date";
-      const openCol = "open_panel";
-      const jodiCol = "jodi";
-      const closeCol = "close_panel";
+      const incoming = {
+        [config.open]: cleanValue(item.openPana, "pana"),
+        [config.jodi]: cleanValue(item.jodi, "jodi"),
+        [config.close]: cleanValue(item.closePana, "pana")
+      };
 
-      const open = getValue(item, ["open", "open_panel", "open_result"]);
-      const jodi = getValue(item, ["jodi", "jodi_result"]);
-      const close = getValue(item, ["close", "close_panel", "close_result"]);
+      const hasResult = Object.values(incoming).some(Boolean);
 
-      if (!open && !jodi && !close) {
+      if (!hasResult) {
         skipped++;
         continue;
       }
 
-      try {
-        const filter =
-          `?select=id,${encodeURIComponent(openCol)},${jodiCol},${encodeURIComponent(closeCol)}` +
-          `&${encodeURIComponent(dateCol)}=eq.${encodeURIComponent(date)}&limit=1`;
+      preview.push({
+        market: slug,
+        date,
+        status: item.status || "unknown",
+        openAvailable: Boolean(incoming[config.open]),
+        jodiAvailable: Boolean(incoming[config.jodi]),
+        closeAvailable: Boolean(incoming[config.close])
+      });
 
-        const findResponse = await supabaseFetch(table, env, filter);
+      // Test mode never reads or writes Supabase.
+      if (dryRun) continue;
+
+      try {
+        const params = new URLSearchParams();
+
+        params.set(
+          "select",
+          `id,${config.open},${config.jodi},${config.close}`
+        );
+        params.set(config.date, `eq.${date}`);
+        params.set("limit", "1");
+
+        const findResponse = await supabaseFetch(
+          config.table,
+          env,
+          `?${params.toString()}`
+        );
 
         if (!findResponse.ok) {
           throw new Error(await findResponse.text());
@@ -161,55 +280,67 @@ export async function onRequest({ request, env }) {
 
         const existing = await findResponse.json();
 
-        const record = {
-          [dateCol]: date
-        };
-
-        if (open) record[openCol] = open;
-        if (jodi) record[jodiCol] = jodi;
-        if (close) record[closeCol] = close;
-
-        let writeResponse;
-
         if (existing.length > 0) {
-          writeResponse = await supabaseFetch(
-            table,
+          const old = existing[0];
+          const update = {};
+
+          for (const column of [
+            config.open,
+            config.jodi,
+            config.close
+          ]) {
+            if (shouldReplace(old[column], incoming[column])) {
+              update[column] = incoming[column];
+            }
+          }
+
+          if (Object.keys(update).length === 0) {
+            skipped++;
+            continue;
+          }
+
+          const writeResponse = await supabaseFetch(
+            config.table,
             env,
-            `?id=eq.${encodeURIComponent(existing[0].id)}`,
+            `?id=eq.${encodeURIComponent(old.id)}`,
             {
               method: "PATCH",
-              body: JSON.stringify(record),
+              body: JSON.stringify(update),
               headers: { Prefer: "return=minimal" }
             }
           );
+
+          if (!writeResponse.ok) {
+            throw new Error(await writeResponse.text());
+          }
         } else {
-          const newRecord = {
-            [dateCol]: date,
-            [openCol]: open,
-            [jodiCol]: jodi,
-            [closeCol]: close
+          const record = {
+            [config.date]: date,
+            ...Object.fromEntries(
+              Object.entries(incoming).filter(([, value]) => Boolean(value))
+            )
           };
 
-          writeResponse = await supabaseFetch(
-            table,
+          const writeResponse = await supabaseFetch(
+            config.table,
             env,
             "",
             {
               method: "POST",
-              body: JSON.stringify(newRecord),
+              body: JSON.stringify(record),
               headers: { Prefer: "return=minimal" }
             }
           );
-        }
 
-        if (!writeResponse.ok) {
-          throw new Error(await writeResponse.text());
+          if (!writeResponse.ok) {
+            throw new Error(await writeResponse.text());
+          }
         }
 
         saved++;
       } catch (error) {
         errors.push({
-          market,
+          market: slug,
           message: String(error.message || error)
         });
       }
@@ -217,8 +348,14 @@ export async function onRequest({ request, env }) {
 
     return json({
       ok: errors.length === 0,
+      mode: dryRun ? "TEST ONLY - NO DATABASE WRITES" : "SYNC",
+      apiStatus: apiResponse.status,
+      apiDate: payload.date || null,
+      received: rows.length,
+      approvedMarketsFound: matched,
       saved,
       skipped,
+      preview,
       errors
     }, errors.length ? 207 : 200);
 
