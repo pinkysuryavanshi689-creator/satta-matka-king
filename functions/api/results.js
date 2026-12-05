@@ -203,12 +203,19 @@ if (!Array.isArray(rows)) {
   }, 502);
 }
 
-const milanDebug = rows.filter(item =>
-  item.slug === "milan-day" &&
-  String(item.resultDate || "").slice(0, 10) === "2026-12-05"
-);
+const approvedApiDebug = rows
+  .filter(item => MARKETS[String(item.slug || "").trim().toLowerCase()])
+  .map(item => ({
+    market: item.slug,
+    date: item.resultDate,
+    fields: Object.keys(item),
+    apiData: item
+  }));
 
-console.log("MILAN API DATA:", JSON.stringify(milanDebug));
+console.log(
+  "ALL 12 MARKETS API DATA:",
+  JSON.stringify(approvedApiDebug)
+);
 
     let matched = 0;
     let saved = 0;
