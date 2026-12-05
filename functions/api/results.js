@@ -195,13 +195,20 @@ export async function onRequest({ request, env }) {
     const payload = await apiResponse.json();
     const rows = payload?.data;
 
-    if (!Array.isArray(rows)) {
-      return json({
-        ok: false,
-        error: "Invalid API response",
-        receivedKeys: Object.keys(payload || {})
-      }, 502);
-    }
+if (!Array.isArray(rows)) {
+  return json({
+    ok: false,
+    error: "Invalid API response",
+    receivedKeys: Object.keys(payload || {})
+  }, 502);
+}
+
+const milanDebug = rows.filter(item =>
+  item.slug === "milan-day" &&
+  String(item.resultDate || "").slice(0, 10) === "2026-12-05"
+);
+
+console.log("MILAN API DATA:", JSON.stringify(milanDebug));
 
     let matched = 0;
     let saved = 0;
