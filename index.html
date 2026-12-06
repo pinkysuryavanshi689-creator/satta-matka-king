@@ -605,13 +605,13 @@ function buildKalyanChart(records,id,market="KALYAN"){
  });
  const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
  let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
- <div class="kalyan-subtitle">Weekly Record | Monday to Saturday</div>
+ <div class="kalyan-subtitle">Weekly Record | Monday to Friday</div>
  <div class="kalyan-scroll"><table class="kalyan-table">
- <colgroup><col style="width:12%"><col span="6" style="width:14.66%"></colgroup>
- <thead><tr><th>WEEK</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th><th>SAT</th></tr></thead><tbody>`;
+ <colgroup><col style="width:12%"><col span="5" style="width:17.6%"></colgroup>
+ <thead><tr><th>WEEK</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th></tr></thead><tbody>`;
  keys.forEach(w=>{
-  html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,5))}</td>`;
-  for(let i=0;i<6;i++){
+  html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,4))}</td>`;
+  for(let i=0;i<5;i++){
    const d=addDays(w,i),r=weeks[w][d];
    if(r){
     html+=`<td class="kalyan-day">
