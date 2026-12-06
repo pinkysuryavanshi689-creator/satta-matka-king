@@ -603,30 +603,37 @@ function buildKalyanChart(records,id,market="KALYAN"){
   const d=String(r.result_date).slice(0,10),w=getWeekMonday(d);
   (weeks[w]??={})[d]=r;
  });
- const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
- let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
- <div class="kalyan-subtitle">Weekly Record | Monday to Friday</div>
- <div class="kalyan-scroll"><table class="kalyan-table">
- <colgroup><col style="width:12%"><col span="5" style="width:17.6%"></colgroup>
- <thead><tr><th>WEEK</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th></tr></thead><tbody>`;
- keys.forEach(w=>{
-  html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,4))}</td>`;
-  for(let i=0;i<5;i++){
-   const d=addDays(w,i),r=weeks[w][d];
-   if(r){
-    html+=`<td class="kalyan-day">
-     <div class="kalyan-date">${shortDate(d)}</div>
-     <div class="kalyan-panel">${escapeHTML(r.open_result||"---")}</div>
-     <div class="kalyan-jodi">${jodiHTML(r.jodi_result||"--")}</div>
-     <div class="kalyan-panel">${escapeHTML(r.close_result||"---")}</div>
-    </td>`;
-   }else{
-    html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
-   }
+ 
+const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
+
+const dayCount = market.toUpperCase().includes("KALYAN NIGHT") ? 5 : 6;
+const dayNames = ["MON","TUE","WED","THU","FRI","SAT"].slice(0,dayCount);
+
+let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
+<div class="kalyan-subtitle">Weekly Record | Monday to ${dayCount===5?"Friday":"Saturday"}</div>
+<div class="kalyan-scroll"><table class="kalyan-table">
+<colgroup><col style="width:12%"><col span="${dayCount}" style="width:${88/dayCount}%"></colgroup>
+<thead><tr><th>WEEK</th>${dayNames.map(day=>`<th>${day}</th>`).join("")}</tr></thead><tbody>`;
+
+keys.forEach(w=>{
+ html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,dayCount-1))}</td>`;
+ for(let i=0;i<dayCount;i++){
+  const d=addDays(w,i),r=weeks[w][d];
+  if(r){
+   html+=`<td class="kalyan-day">
+    <div class="kalyan-date">${shortDate(d)}</div>
+    <div class="kalyan-panel">${escapeHTML(r.open_result||"---")}</div>
+    <div class="kalyan-jodi">${jodiHTML(r.jodi_result||"--")}</div>
+    <div class="kalyan-panel">${escapeHTML(r.close_result||"---")}</div>
+   </td>`;
+  }else{
+   html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
   }
-  html+="</tr>";
- });
- box.innerHTML=html+"</tbody></table></div>";
+ }
+ html+="</tr>";
+});
+box.innerHTML=html+"</tbody></table></div>";
+
 }
 
 function fillYearFilter(records,id){
