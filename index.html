@@ -384,7 +384,7 @@ const FIXED_MARKET_SCHEDULES={
 function marketDayLabel(m){
  if(CUSTOM_MARKET_META[m]?.schedule)return CUSTOM_MARKET_META[m].schedule;
  if(["SRIDEVI","Laxmi Day","Madhur Day","SRIDEVI NIGHT"].includes(m))return "Daily";
- if(m==="Kalyan Night")return "Mon-Fri"; if(["Kalyan","Rajdhani Day","Milan Day","Time Bazar","Madhur Night","Milan Night","Rajdhani Night"].includes(m))return "Mon-Sat";
+ if(["Kalyan Night","Rajdhani Night"].includes(m))return "Mon-Fri"; if(["Kalyan","Rajdhani Day","Milan Day","Time Bazar","Madhur Night","Milan Night"].includes(m))return "Mon-Sat";
  if(m==="MAIN BAZAR")return "Mon-Fri";
  return "";
 }
@@ -606,7 +606,7 @@ function buildKalyanChart(records,id,market="KALYAN"){
  
 const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
 
-const dayCount = market.toUpperCase().includes("KALYAN NIGHT") ? 5 : 6;
+const dayCount = ["KALYAN NIGHT","RAJDHANI NIGHT"].includes(market.toUpperCase()) ? 5 : 6;
 const dayNames = ["MON","TUE","WED","THU","FRI","SAT"].slice(0,dayCount);
 
 let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
