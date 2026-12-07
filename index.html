@@ -613,7 +613,34 @@ const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
 
 const dayCount = ["KALYAN NIGHT","RAJDHANI NIGHT"].includes(market.toUpperCase()) ? 5 : 6;
 const dayNames = ["MON","TUE","WED","THU","FRI","SAT"].slice(0,dayCount);
+if(["LAXMI DAY NIGHT","NEO BAZAR"].includes(market.toUpperCase())){
 
+ let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
+ <div class="kalyan-subtitle">Weekly Record | Monday to ${dayCount===5?"Friday":"Saturday"}</div>
+ <div class="kalyan-scroll"><table class="kalyan-table">
+ <thead>
+ <tr><th rowspan="2">WEEK</th>
+ ${dayNames.map(day=>`<th colspan="4">${day}</th>`).join("")}</tr>
+ <tr>${dayNames.map(()=>`<th>DATE</th><th>OPEN</th><th>JODI</th><th>CLOSE</th>`).join("")}</tr>
+ </thead><tbody>`;
+
+ keys.forEach(w=>{
+  html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,dayCount-1))}</td>`;
+
+  for(let i=0;i<dayCount;i++){
+   const d=addDays(w,i),r=weeks[w][d];
+
+   html+=`<td class="kalyan-date">${shortDate(d)}</td>
+   <td class="kalyan-panel">${r?escapeHTML(r.open_result||"---"):"---"}</td>
+   <td class="kalyan-jodi">${r?jodiHTML(r.jodi_result||"--"):"--"}</td>
+   <td class="kalyan-panel">${r?escapeHTML(r.close_result||"---"):"---"}</td>`;
+  }
+  html+="</tr>";
+ });
+
+ box.innerHTML=html+"</tbody></table></div>";
+ return;
+}
 let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
 <div class="kalyan-subtitle">Weekly Record | Monday to ${dayCount===5?"Friday":"Saturday"}</div>
 <div class="kalyan-scroll"><table class="kalyan-table">
