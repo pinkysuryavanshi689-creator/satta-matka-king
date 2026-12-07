@@ -5,13 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laxmi Day Result Today | Laxmi Day Chart & History – SATTA MATKA KING</title>
-
 <meta name="description" content="Laxmi Day result, Laxmi Day chart, previous results and historical records. Visit SATTA MATKA KING for Laxmi Day updates and market history.">
-
 <meta name="keywords" content="Laxmi Day, Laxmi Day Result, Laxmi Day Chart, Laxmi Day History, Laxmi Day Today Result, Satta Matka King">
-
 <meta name="robots" content="index, follow">
-
 <link rel="canonical" href="https://satta-matka-king.pages.dev/">
 <script async src="https://sattamatkaapi.live/sma.js" data-sma-verify="sma-b33e332581d7a80804092054"></script>
 
@@ -97,7 +93,6 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
  .kalyan-day{height:65px}
  .kalyan-heading{font-size:17px}
 }
-
 .floating-controls{position:fixed;right:14px;bottom:18px;z-index:9999;display:flex;flex-direction:column;gap:9px}
 .floating-controls button{width:46px;height:46px;padding:0;border-radius:50%;font-size:22px;box-shadow:0 3px 12px #0008;opacity:.92}
 </style>
@@ -128,6 +123,7 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
  <button id="refreshButton" type="button" title="Refresh results" aria-label="Refresh results" onclick="manualRefresh()">↻</button>
  <button type="button" title="Back to top" aria-label="Back to top" onclick="scrollToTop()">↑</button>
 </div>
+
 <main>
 <section id="home">
  <div class="card"><h3>ALL MARKET</h3>
@@ -223,6 +219,7 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
 const SUPABASE_URL="https://ugbzzervmhejpicaayjc.supabase.co";
 const SUPABASE_KEY="sb_publishable_4i9IPiq-qDsEqsJI1AxtkQ_SFpROmAm";
 let db=null;
+
 const supabaseReady=new Promise((resolve,reject)=>{
  if(window.supabase){resolve(window.supabase);return}
  const script=document.createElement("script");
@@ -257,51 +254,82 @@ const MARKET_TABLES={
 };
 
 function marketConfig(m){
- // These two approved markets always use their own dedicated Supabase tables.
  const c=(m==="Laxmi Day Night"||m==="Neo Bazar")?MARKET_TABLES[m]:(CUSTOM_MARKET_META[m]||MARKET_TABLES[m]);
  if(!c)throw new Error("Market table mapping missing: "+m);
  return{table:c.table,date:c.date||"record_date",open:c.open||"open_panel",jodi:c.jodi||"jodi",close:c.close||"close_panel"};
 }
+
 function normalizeRecord(r,m){
  const c=marketConfig(m);
  return{id:r.id,result_date:r[c.date],open_result:r[c.open],jodi_result:r[c.jodi],close_result:r[c.close]};
 }
+
 const MARKET_CACHE_TTL=30000;
-function marketCacheKey(m,kind){return "smk_cache_"+kind+"_"+m;}
+function marketCacheKey(m,kind){return "smk_cache_"+kind+"_"+m}
 function readMarketCache(m,kind){
- try{const raw=localStorage.getItem(marketCacheKey(m,kind));if(!raw)return null;const saved=JSON.parse(raw);if(!saved||!Array.isArray(saved.rows)||Date.now()-saved.time>MARKET_CACHE_TTL)return null;return saved.rows}catch(e){return null}
+ try{
+  const raw=localStorage.getItem(marketCacheKey(m,kind));
+  if(!raw)return null;
+  const saved=JSON.parse(raw);
+  if(!saved||!Array.isArray(saved.rows)||Date.now()-saved.time>MARKET_CACHE_TTL)return null;
+  return saved.rows;
+ }catch(e){return null}
 }
-function writeMarketCache(m,kind,rows){try{localStorage.setItem(marketCacheKey(m,kind),JSON.stringify({time:Date.now(),rows}))}catch(e){}}
+function writeMarketCache(m,kind,rows){
+ try{localStorage.setItem(marketCacheKey(m,kind),JSON.stringify({time:Date.now(),rows}))}catch(e){}
+}
 function clearMarketCache(m){
- try{const prefix="smk_cache_";for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith(prefix)&&(!m||k.endsWith("_"+m)))localStorage.removeItem(k)}}catch(e){}
+ try{
+  const prefix="smk_cache_";
+  for(let i=localStorage.length-1;i>=0;i--){
+   const k=localStorage.key(i);
+   if(k&&k.startsWith(prefix)&&(!m||k.endsWith("_"+m)))localStorage.removeItem(k);
+  }
+ }catch(e){}
 }
+
 async function fetchMarketRows(m,limit=500){
- const cached=readMarketCache(m,"rows_"+limit);if(cached)return cached;
+ const cached=readMarketCache(m,"rows_"+limit);
+ if(cached)return cached;
  const c=marketConfig(m);
  const {data,error}=await db.from(c.table).select("*").order(c.date,{ascending:false}).limit(limit);
  if(error)throw error;
- const rows=(data||[]).map(r=>normalizeRecord(r,m));writeMarketCache(m,"rows_"+limit,rows);return rows;
+ const rows=(data||[]).map(r=>normalizeRecord(r,m));
+ writeMarketCache(m,"rows_"+limit,rows);
+ return rows;
 }
+
 async function fetchMarketDate(m,date){
  const c=marketConfig(m);
  const {data,error}=await db.from(c.table).select("*").eq(c.date,date).order("id",{ascending:false}).limit(1);
- if(error)throw error;return data?.length?normalizeRecord(data[0],m):null;
+ if(error)throw error;
+ return data?.length?normalizeRecord(data[0],m):null;
 }
-function completeRecord(r){return !!r&&/^\d{3}$/.test(String(r.open_result||""))&&/^\d{2}$/.test(String(r.jodi_result||""))&&/^\d{3}$/.test(String(r.close_result||""))}
-function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-const RED_JODIS=new Set(["11","22","33","44","55","66","77","88","99","00","16","50","94","83","72","38","61","27"]);
-function jodiHTML(value){const v=String(value??"-");return RED_JODIS.has(v)?`<span class="red-jodi">${escapeHTML(v)}</span>`:escapeHTML(v)}
 
-/* Normalize the split trailing zero seen in some imported panel rows:
-   150 / 6 / 190-0 should display as 150-60-190. */
+function completeRecord(r){
+ return !!r&&/^\d{3}$/.test(String(r.open_result||""))&&/^\d{2}$/.test(String(r.jodi_result||""))&&/^\d{3}$/.test(String(r.close_result||""));
+}
+
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+const RED_JODIS=new Set(["11","22","33","44","55","66","77","88","99","00","16","50","94","83","72","38","61","27"]);
+function jodiHTML(value){
+ const v=String(value??"-");
+ return RED_JODIS.has(v)?`<span class="red-jodi">${escapeHTML(v)}</span>`:escapeHTML(v);
+}
+
+/* Existing split trailing-zero display normalization. */
 function displayResultValues(r){
  let open=String(r?.open_result??"").trim();
  let jodi=String(r?.jodi_result??"").trim();
  let close=String(r?.close_result??"").trim();
  const splitClose=close.match(/^(\d{3})-0$/);
- if(/^\d$/.test(jodi)&&splitClose){jodi=jodi+"0";close=splitClose[1];}
+ if(/^\d$/.test(jodi)&&splitClose){jodi=jodi+"0";close=splitClose[1]}
  return{open,jodi,close};
 }
+
 function liveMarketResultHTML(r,m){
  if(!r)return "---";
  const {open,jodi,close}=displayResultValues(r);
@@ -310,6 +338,52 @@ function liveMarketResultHTML(r,m){
  if(jodi)parts.push(jodiHTML(jodi));
  if(close)parts.push(escapeHTML(close));
  return parts.length?parts.join("-"):"---";
+}
+
+/* Live Updates result cache: one active request per market/date. */
+const LIVE_EVENT_CACHE=new Map();
+
+function liveEventResultText(record,event){
+ if(!record)return "";
+ const {open,jodi,close}=displayResultValues(record);
+
+ if(event==="OPEN"){
+  if(!open||!jodi)return "";
+  return open+"-"+jodi.charAt(0);
+ }
+
+ if(event==="CLOSE"){
+  if(!open||!jodi||!close)return "";
+  return open+"-"+jodi+"-"+close;
+ }
+
+ return "";
+}
+
+async function getLiveEventResult(market,date){
+ const key=market+"_"+date;
+ const old=LIVE_EVENT_CACHE.get(key);
+
+ if(old?.loading)return old.loading;
+ if(old&&Date.now()-old.time<5000)return old.record;
+
+ const entry={time:old?.time||0,record:old?.record||null,loading:null};
+
+ const loading=(async()=>{
+  try{
+   const record=await fetchMarketDate(market,date);
+   LIVE_EVENT_CACHE.set(key,{time:Date.now(),record,loading:null});
+   return record;
+  }catch(e){
+   console.warn("Live event result fetch:",market,e);
+   LIVE_EVENT_CACHE.set(key,{time:Date.now(),record:null,loading:null});
+   return null;
+  }
+ })();
+
+ entry.loading=loading;
+ LIVE_EVENT_CACHE.set(key,entry);
+ return loading;
 }
 
 const FIXED_MARKET_SCHEDULES={
@@ -329,6 +403,7 @@ const FIXED_MARKET_SCHEDULES={
  "Laxmi Day Night":{open_time:"19:00",close_time:"20:00"},
  "Neo Bazar":{open_time:"21:15",close_time:"23:15"}
 };
+
 function marketDayLabel(m){
  if(CUSTOM_MARKET_META[m]?.schedule)return CUSTOM_MARKET_META[m].schedule;
  if(["SRIDEVI","Laxmi Day","Madhur Day","SRIDEVI NIGHT","Laxmi Day Night","Neo Bazar"].includes(m))return "Daily";
@@ -337,253 +412,642 @@ function marketDayLabel(m){
  if(m==="MAIN BAZAR")return "Mon-Fri";
  return "";
 }
+
 async function loadPublicMarketConfig(){
  const {data,error}=await db.from("site_markets").select("name,table_name,open_time,close_time,schedule,after_market,active").eq("active",true).order("created_at",{ascending:true});
- if(error){console.warn("Custom market list unavailable; using approved markets only:",error.message);return false}
- const custom=(data||[]).filter(x=>x.name&&x.table_name);CUSTOM_MARKET_META={};
+ if(error){
+  console.warn("Custom market list unavailable; using approved markets only:",error.message);
+  return false;
+ }
+
+ const custom=(data||[]).filter(x=>x.name&&x.table_name);
+ CUSTOM_MARKET_META={};
+
  for(const x of custom){
   const name=String(x.name).trim();
-  // Keep the dedicated table mapping for Laxmi Day Night and Neo Bazar;
-  // site_markets metadata may update their schedule, but must not redirect their chart.
   if(name!=="Laxmi Day Night"&&name!=="Neo Bazar"){
    CUSTOM_MARKET_META[name]={table:x.table_name,date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel",schedule:x.schedule||""};
   }
   if(FIXED_MARKET_SCHEDULES[name]){
-   FIXED_MARKET_SCHEDULES[name]={open_time:x.open_time||FIXED_MARKET_SCHEDULES[name].open_time||"",close_time:x.close_time||FIXED_MARKET_SCHEDULES[name].close_time||""};
+   FIXED_MARKET_SCHEDULES[name]={
+    open_time:x.open_time||FIXED_MARKET_SCHEDULES[name].open_time||"",
+    close_time:x.close_time||FIXED_MARKET_SCHEDULES[name].close_time||""
+   };
   }
  }
- // Deduplicate names without changing the first approved occurrence/order.
+
  const ordered=[],seen=new Set();
- for(const name of DEFAULT_MARKETS){const key=String(name).trim().toLowerCase();if(!seen.has(key)){seen.add(key);ordered.push(String(name).trim())}}
- for(const x of custom){const name=String(x.name).trim(),key=name.toLowerCase();if(seen.has(key))continue;const at=x.after_market?ordered.findIndex(v=>v.toLowerCase()===String(x.after_market).trim().toLowerCase()):-1;if(at>=0)ordered.splice(at+1,0,name);else ordered.push(name);seen.add(key)}
- markets=ordered;return true;
+ for(const name of DEFAULT_MARKETS){
+  const key=String(name).trim().toLowerCase();
+  if(!seen.has(key)){seen.add(key);ordered.push(String(name).trim())}
+ }
+
+ for(const x of custom){
+  const name=String(x.name).trim(),key=name.toLowerCase();
+  if(seen.has(key))continue;
+  const at=x.after_market?ordered.findIndex(v=>v.toLowerCase()===String(x.after_market).trim().toLowerCase()):-1;
+  if(at>=0)ordered.splice(at+1,0,name);
+  else ordered.push(name);
+  seen.add(key);
+ }
+
+ markets=ordered;
+ return true;
 }
 
 let activeMarket="",marketRecords=[],historyRecords=[],marketSchedules={};
+
 function $(id){return document.getElementById(id)}
+
 function indiaDate(){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
- const get=t=>parts.find(p=>p.type===t).value;return get("year")+"-"+get("month")+"-"+get("day");
+ const get=t=>parts.find(p=>p.type===t).value;
+ return get("year")+"-"+get("month")+"-"+get("day");
 }
+
 function indiaMinutes(){
  const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
  return Number(p.find(x=>x.type==="hour").value)*60+Number(p.find(x=>x.type==="minute").value);
 }
+
 function formatISTTime(value){
- if(!value)return "--";const m=String(value).match(/^(\d{1,2}):(\d{2})/);if(!m)return value+" IST";
- let h=Number(m[1]);const p=h>=12?"PM":"AM";h=h%12||12;return String(h).padStart(2,"0")+":"+m[2]+" "+p+" IST";
+ if(!value)return "--";
+ const m=String(value).match(/^(\d{1,2}):(\d{2})/);
+ if(!m)return value+" IST";
+ let h=Number(m[1]);
+ const p=h>=12?"PM":"AM";
+ h=h%12||12;
+ return String(h).padStart(2,"0")+":"+m[2]+" "+p+" IST";
 }
-function dateText(s){if(!s)return "-";const p=String(s).slice(0,10).split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s}
+
+function dateText(s){
+ if(!s)return "-";
+ const p=String(s).slice(0,10).split("-");
+ return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s;
+}
+
 function showPage(id){
- ["home","marketPage","history","admin"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");if(id==="history")loadHistory();
+ ["home","marketPage","history","admin"].forEach(x=>$(x).classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ if(id==="history")loadHistory();
 }
+
 function toggleSingleAnkChart(){
- const content=$("singleAnkChartContent"),heading=document.querySelector(".single-ank-toggle"),arrow=$("singleAnkArrow");
- const willOpen=content.classList.contains("hidden");content.classList.toggle("hidden",!willOpen);heading.setAttribute("aria-expanded",String(willOpen));arrow.textContent=willOpen?"－":"＋";
+ const content=$("singleAnkChartContent");
+ const heading=document.querySelector(".single-ank-toggle");
+ const arrow=$("singleAnkArrow");
+ const willOpen=content.classList.contains("hidden");
+ content.classList.toggle("hidden",!willOpen);
+ heading.setAttribute("aria-expanded",String(willOpen));
+ arrow.textContent=willOpen?"－":"＋";
 }
+
 function marketOptions(){
  const h=markets.map(m=>`<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
- $("recordMarket").innerHTML=h;$("historyMarket").innerHTML=h;
+ $("recordMarket").innerHTML=h;
+ $("historyMarket").innerHTML=h;
 }
-function setAdminMessage(m,ok=true){$("adminMessage").textContent=m;$("adminMessage").className="status-line "+(ok?"success":"error")}
+
+function setAdminMessage(m,ok=true){
+ $("adminMessage").textContent=m;
+ $("adminMessage").className="status-line "+(ok?"success":"error");
+}
+
 async function fetchAllKalyan(){
- const cached=readMarketCache("Kalyan","chart10m");if(cached)return cached;
- const c=marketConfig("Kalyan"),cutoffDate=new Date();cutoffDate.setMonth(cutoffDate.getMonth()-10);
+ const cached=readMarketCache("Kalyan","chart10m");
+ if(cached)return cached;
+
+ const c=marketConfig("Kalyan");
+ const cutoffDate=new Date();
+ cutoffDate.setMonth(cutoffDate.getMonth()-10);
  const cutoff=cutoffDate.getFullYear()+"-"+String(cutoffDate.getMonth()+1).padStart(2,"0")+"-"+String(cutoffDate.getDate()).padStart(2,"0");
+
  const {data,error}=await db.from(c.table).select("*").gte(c.date,cutoff).order(c.date,{ascending:false}).order("id",{ascending:false}).limit(1000);
- if(error)throw error;const rows=(data||[]).map(r=>normalizeRecord(r,"Kalyan")).filter(completeRecord);writeMarketCache("Kalyan","chart10m",rows);return rows;
+ if(error)throw error;
+
+ const rows=(data||[]).map(r=>normalizeRecord(r,"Kalyan")).filter(completeRecord);
+ writeMarketCache("Kalyan","chart10m",rows);
+ return rows;
 }
-async function getMarketSchedule(m){return FIXED_MARKET_SCHEDULES[m]||{open_time:"",close_time:""}}
-async function loadMarketSchedules(){for(const m of markets)marketSchedules[m]=await getMarketSchedule(m);updateLoadingBanner()}
+
+async function getMarketSchedule(m){
+ return FIXED_MARKET_SCHEDULES[m]||{open_time:"",close_time:""};
+}
+
+async function loadMarketSchedules(){
+ for(const m of markets)marketSchedules[m]=await getMarketSchedule(m);
+ updateLoadingBanner();
+}
+
 async function loadAdminSchedule(){
- const s=FIXED_MARKET_SCHEDULES[$("recordMarket").value]||{};$("openTime").value=s.open_time||"";$("closeTime").value=s.close_time||"";
+ const s=FIXED_MARKET_SCHEDULES[$("recordMarket").value]||{};
+ $("openTime").value=s.open_time||"";
+ $("closeTime").value=s.close_time||"";
 }
+
+/* Live Updates: keeps the original 20-minute display window. */
 function updateLoadingBanner(){
- const now=indiaMinutes(),items=[];
- const parseTime=value=>{const m=String(value||"").match(/^(\d{1,2}):(\d{2})/);if(!m)return null;const h=Number(m[1]),mi=Number(m[2]);return h<=23&&mi<=59?h*60+mi:null};
+ const now=indiaMinutes();
+ const today=indiaDate();
+ const items=[];
+
+ const parseTime=value=>{
+  const m=String(value||"").match(/^(\d{1,2}):(\d{2})/);
+  if(!m)return null;
+  const h=Number(m[1]),mi=Number(m[2]);
+  return h<=23&&mi<=59?h*60+mi:null;
+ };
+
  for(const market of markets){
   const sch=FIXED_MARKET_SCHEDULES[market]||{};
-  const openAt=parseTime(sch.open_time),closeAt=parseTime(sch.close_time);
-  // A market without a valid configured time is intentionally omitted.
+  const openAt=parseTime(sch.open_time);
+  const closeAt=parseTime(sch.close_time);
+
   if(openAt===null||closeAt===null)continue;
+
   for(const event of [{label:"OPEN",at:openAt},{label:"CLOSE",at:closeAt}]){
    const elapsed=(now-event.at+1440)%1440;
-   // Show only from the scheduled minute through the next 19 minutes.
    if(elapsed>=0&&elapsed<20){
     items.push({market,label:event.label,time:event.at,elapsed});
    }
   }
  }
+
  items.sort((a,b)=>a.elapsed-b.elapsed||a.market.localeCompare(b.market));
+
  const target=$("loadingMessages");
- if(target)target.innerHTML=items.length?items.map(x=>`<div class="loading-item">${escapeHTML(x.market.toUpperCase())} <span class="loading-text">${x.label} · LOADING...</span></div>`).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
- const banner=$("loadingBanner");if(banner)banner.classList.remove("hidden");
+
+ if(target){
+  target.innerHTML=items.length?items.map(x=>{
+   const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
+   const result=cached?.record?liveEventResultText(cached.record,x.label):"";
+
+   return `<div class="loading-item">${escapeHTML(x.market.toUpperCase())}
+    <span class="loading-text">${result
+     ?escapeHTML(x.label)+" RESULT · "+escapeHTML(result)
+     :escapeHTML(x.label)+" · LOADING..."}</span>
+   </div>`;
+  }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
+ }
+
+ const banner=$("loadingBanner");
+ if(banner)banner.classList.remove("hidden");
+
+ /* Fetch the result without blocking the 1-second timing check. */
+ if(db){
+  items.forEach(x=>{
+   const key=x.market+"_"+today;
+   const cached=LIVE_EVENT_CACHE.get(key);
+
+   if(cached?.loading)return;
+   if(cached&&Date.now()-cached.time<5000)return;
+
+   getLiveEventResult(x.market,today).then(()=>{
+    updateLoadingBanner();
+   });
+  });
+ }
 }
 
 function renderMarkets(){
- const q=$("marketSearch").value.toLowerCase(),list=markets.filter(m=>m.toLowerCase().includes(q));
+ const q=$("marketSearch").value.toLowerCase();
+ const list=markets.filter(m=>m.toLowerCase().includes(q));
+
  $("marketList").innerHTML=list.map(m=>{
   const id=m.replaceAll(" ","-");
-  return `<div class="market-card"><div class="market-name">${escapeHTML(m.toUpperCase())}</div>
-   <div class="times"><div class="time-box"><div class="time-value" id="open-${id}">--</div><div class="time-label">OPEN TIME (IST)</div></div>
-   <div class="time-box"><div class="time-value" id="close-${id}">--</div><div class="time-label">CLOSE TIME (IST)</div></div></div>
-   <div class="numbers" id="numbers-${id}">--- - -- - ---</div><div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
-   <button style="width:100%;margin-top:10px" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button></div>`;
+  return `<div class="market-card">
+   <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+   <div class="times">
+    <div class="time-box"><div class="time-value" id="open-${id}">--</div><div class="time-label">OPEN TIME (IST)</div></div>
+    <div class="time-box"><div class="time-value" id="close-${id}">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
+   </div>
+   <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
+   <div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
+   <button style="width:100%;margin-top:10px" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
+  </div>`;
  }).join("");
+
  list.forEach(loadMarketSummary);
 }
+
 async function loadMarketSummary(m){
- const id=m.replaceAll(" ","-"),o=$("open-"+id),c=$("close-"+id),n=$("numbers-"+id);if(!o||!c||!n)return;
- const sch=FIXED_MARKET_SCHEDULES[m]||{};o.textContent=formatISTTime(sch.open_time);c.textContent=formatISTTime(sch.close_time);
- try{const rows=await fetchMarketRows(m,1);if(!rows.length){n.textContent="---";return}n.innerHTML=liveMarketResultHTML(rows[0],m)}
- catch(e){console.error(m+" load:",e);n.textContent="DB ERROR: "+(e.message||String(e));n.style.fontSize="13px";n.style.letterSpacing="0";n.style.color="#ff8b8b"}
+ const id=m.replaceAll(" ","-");
+ const o=$("open-"+id),c=$("close-"+id),n=$("numbers-"+id);
+ if(!o||!c||!n)return;
+
+ const sch=FIXED_MARKET_SCHEDULES[m]||{};
+ o.textContent=formatISTTime(sch.open_time);
+ c.textContent=formatISTTime(sch.close_time);
+
+ try{
+  const rows=await fetchMarketRows(m,1);
+  if(!rows.length){n.textContent="---";return}
+  n.innerHTML=liveMarketResultHTML(rows[0],m);
+ }catch(e){
+  console.error(m+" load:",e);
+  n.textContent="DB ERROR: "+(e.message||String(e));
+  n.style.fontSize="13px";
+  n.style.letterSpacing="0";
+  n.style.color="#ff8b8b";
+ }
 }
-function getWeekMonday(s){const d=new Date(s+"T12:00:00"),day=d.getDay();d.setDate(d.getDate()+(day===0?-6:1-day));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
-function addDays(s,n){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+function getWeekMonday(s){
+ const d=new Date(s+"T12:00:00"),day=d.getDay();
+ d.setDate(d.getDate()+(day===0?-6:1-day));
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
+function addDays(s,n){
+ const d=new Date(s+"T12:00:00");
+ d.setDate(d.getDate()+n);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+
 function shortDate(s){return s.slice(8,10)+"/"+s.slice(5,7)}
 
-/* Shared weekly panel chart for every market, including the two new markets. */
 function buildKalyanChart(records,id,market="KALYAN"){
- const box=$(id);if(!box)return;
- if(!records?.length){box.innerHTML="<p class='small'>No records found.</p>";return}
+ const box=$(id);
+ if(!box)return;
+
+ if(!records?.length){
+  box.innerHTML="<p class='small'>No records found.</p>";
+  return;
+ }
+
  const weeks={};
- records.forEach(r=>{if(!r.result_date)return;const d=String(r.result_date).slice(0,10),w=getWeekMonday(d);(weeks[w]??={})[d]=r});
+ records.forEach(r=>{
+  if(!r.result_date)return;
+  const d=String(r.result_date).slice(0,10),w=getWeekMonday(d);
+  (weeks[w]??={})[d]=r;
+ });
+
  const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
  const dayCount=["KALYAN NIGHT","RAJDHANI NIGHT"].includes(market.toUpperCase())?5:6;
  const dayNames=["MON","TUE","WED","THU","FRI","SAT"].slice(0,dayCount);
+
  let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
  <div class="kalyan-subtitle">Weekly Record | Monday to ${dayCount===5?"Friday":"Saturday"}</div>
  <div class="kalyan-scroll"><table class="kalyan-table">
  <colgroup><col style="width:12%"><col span="${dayCount}" style="width:${88/dayCount}%"></colgroup>
  <thead><tr><th>WEEK</th>${dayNames.map(day=>`<th>${day}</th>`).join("")}</tr></thead><tbody>`;
+
  keys.forEach(w=>{
   html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,dayCount-1))}</td>`;
+
   for(let i=0;i<dayCount;i++){
    const d=addDays(w,i),r=weeks[w][d];
+
    if(r){
     const values=displayResultValues(r);
-    html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div>
+    html+=`<td class="kalyan-day">
+     <div class="kalyan-date">${shortDate(d)}</div>
      <div class="kalyan-panel">${escapeHTML(values.open||"---")}</div>
      <div class="kalyan-jodi">${jodiHTML(values.jodi||"--")}</div>
-     <div class="kalyan-panel">${escapeHTML(values.close||"---")}</div></td>`;
-   }else html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
+     <div class="kalyan-panel">${escapeHTML(values.close||"---")}</div>
+    </td>`;
+   }else{
+    html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
+   }
   }
+
   html+="</tr>";
  });
+
  box.innerHTML=html+"</tbody></table></div>";
 }
+
 function fillYearFilter(records,id){
  const years=[...new Set(records.filter(r=>r.result_date).map(r=>String(r.result_date).slice(0,4)))].sort((a,b)=>b.localeCompare(a));
- const sel=$(id),old=sel.value;sel.innerHTML='<option value="">All Years</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join("");if(years.includes(old))sel.value=old;
-}
-function filterKalyanRecords(records,yearId,monthId){
- const y=$(yearId).value,m=$(monthId).value;
- return records.filter(r=>{const d=String(r.result_date||"").slice(0,10);return(!y||d.slice(0,4)===y)&&(!m||d.slice(5,7)===m)});
-}
-async function loadRecordsForMarket(m){if(m==="Kalyan")return await fetchAllKalyan();return await fetchMarketRows(m,1000)}
-async function openMarket(m){
- activeMarket=m;showPage("marketPage");
- $("marketDetail").innerHTML=`<div class="market-card"><div class="market-name">${escapeHTML(m.toUpperCase())}</div>
-  <div class="times"><div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME (IST)</div></div>
-  <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME (IST)</div></div></div>
-  <div class="numbers" id="detailNumbers">--- - -- - ---</div><div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
-  <div class="ist-note">All times shown in Indian Standard Time (IST)</div></div>`;
- const s=FIXED_MARKET_SCHEDULES[m]||{};$("detailOpen").textContent=formatISTTime(s.open_time);$("detailClose").textContent=formatISTTime(s.close_time);
- $("detailTitle").textContent=m.toUpperCase()+" HISTORY";$("kalyanMarketHistory").classList.remove("hidden");$("normalMarketHistory").classList.add("hidden");
- $("kalyanMarketChart").innerHTML="<p class='small'>"+escapeHTML(m)+" records loading...</p>";
- try{
-  marketRecords=await loadRecordsForMarket(m);marketRecords=marketRecords.filter(r=>r.result_date);
-  if(marketRecords.length)$("detailNumbers").innerHTML=liveMarketResultHTML(marketRecords[0],m);
-  fillYearFilter(marketRecords,"marketYear");$("marketMonth").value="";renderKalyanMarketHistory();
- }catch(e){$("kalyanMarketChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`}
-}
-function renderKalyanMarketHistory(){buildKalyanChart(filterKalyanRecords(marketRecords,"marketYear","marketMonth"),"kalyanMarketChart",activeMarket||"MARKET")}
-async function loadHistory(){
- const m=$("historyMarket").value;if(!m)return;
- $("kalyanGeneralHistory").classList.remove("hidden");$("normalGeneralHistory").classList.add("hidden");$("kalyanGeneralChart").innerHTML="<p class='small'>"+escapeHTML(m)+" records loading...</p>";
- try{historyRecords=await loadRecordsForMarket(m);fillYearFilter(historyRecords,"historyYear");$("historyMonth").value="";renderKalyanGeneralHistory()}
- catch(e){$("kalyanGeneralChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`}
-}
-function renderKalyanGeneralHistory(){const m=$("historyMarket").value||"MARKET";buildKalyanChart(filterKalyanRecords(historyRecords,"historyYear","historyMonth"),"kalyanGeneralChart",m)}
-async function login(){
- const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error){alert("Login failed: "+error.message);return}$("loginBox").classList.add("hidden");$("adminBox").classList.remove("hidden");loadAdminSchedule();
-}
-async function logout(){await db.auth.signOut();$("loginBox").classList.remove("hidden");$("adminBox").classList.add("hidden")}
-async function saveRecord(){
- const market=$("recordMarket").value,date=$("recordDate").value;if(!date){setAdminMessage("Date select karein",false);return}
- const open=$("openResult").value.trim(),jodi=$("jodiResult").value.trim(),close=$("closeResult").value.trim(),c=marketConfig(market);
- const payload={[c.date]:date,[c.open]:open||null,[c.jodi]:jodi||null,[c.close]:close||null};
- const {data:old,error:findError}=await db.from(c.table).select("id").eq(c.date,date).limit(1);
- if(findError){setAdminMessage(findError.message,false);return}
- const result=old?.length?await db.from(c.table).update(payload).eq("id",old[0].id):await db.from(c.table).insert(payload);
- if(result.error){setAdminMessage(result.error.message,false);return}
- clearMarketCache(market);setAdminMessage(market+" result saved successfully!",true);openMarket(market);renderMarkets();updateLoadingBanner();
-}
-function parseCSVLine(line){
- const out=[];let value="",quoted=false;
- for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++}else quoted=!quoted}else if(c===","&&!quoted){out.push(value.trim());value=""}else value+=c}
- out.push(value.trim());return out;
-}
-async function importCSV(){
- const file=$("csvFile").files[0];if(!file){setAdminMessage("CSV file select karein",false);return}
- const {data:auth}=await db.auth.getSession();if(!auth.session){setAdminMessage("Admin login karein",false);return}
- const lines=(await file.text()).replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());if(lines.length<2){setAdminMessage("CSV mein data nahi hai",false);return}
- const headers=parseCSVLine(lines[0]).map(x=>x.toLowerCase());
- if(!headers.includes("market")||(!headers.includes("result_date")&&!headers.includes("record_date"))){setAdminMessage("CSV mein market aur result_date/record_date columns zaroori hain",false);return}
- let count=0,skipped=0;
- for(let i=1;i<lines.length;i++){
-  const cols=parseCSVLine(lines[i]),obj={};headers.forEach((h,j)=>obj[h]=cols[j]||"");
-  const market=obj.market,date=obj.result_date||obj.record_date;if(!markets.includes(market)||!date){skipped++;continue}
-  const c=marketConfig(market),payload={[c.date]:date,[c.open]:obj.open_result||obj.open_panel||null,[c.jodi]:obj.jodi_result||obj.jodi||null,[c.close]:obj.close_result||obj.close_panel||null};
-  const {data:old,error}=await db.from(c.table).select("id").eq(c.date,date).limit(1);
-  if(error){setAdminMessage("CSV row "+(i+1)+": "+error.message,false);return}
-  const res=old?.length?await db.from(c.table).update(payload).eq("id",old[0].id):await db.from(c.table).insert(payload);
-  if(res.error){setAdminMessage("CSV row "+(i+1)+": "+res.error.message,false);return}count++;
- }
- clearMarketCache();setAdminMessage(count+" records imported; "+skipped+" rows skipped.",true);renderMarkets();updateLoadingBanner();
-}
-async function refreshActiveMarketResult(){
- if(!activeMarket||$("marketPage").classList.contains("hidden"))return;
- try{const rows=await fetchMarketRows(activeMarket,1);if(rows.length&&$("detailNumbers"))$("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],activeMarket)}catch(e){console.warn("Active market refresh:",e)}
+ const sel=$(id),old=sel.value;
+ sel.innerHTML='<option value="">All Years</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join("");
+ if(years.includes(old))sel.value=old;
 }
 
-let manualRefreshRunning=false;
-async function manualRefresh(){
- if(manualRefreshRunning||!db)return;
- manualRefreshRunning=true;
+function filterKalyanRecords(records,yearId,monthId){
+ const y=$(yearId).value,m=$(monthId).value;
+ return records.filter(r=>{
+  const d=String(r.result_date||"").slice(0,10);
+  return(!y||d.slice(0,4)===y)&&(!m||d.slice(5,7)===m);
+ });
+}
+
+async function loadRecordsForMarket(m){
+ if(m==="Kalyan")return await fetchAllKalyan();
+ return await fetchMarketRows(m,1000);
+}
+
+async function openMarket(m){
+ activeMarket=m;
+ showPage("marketPage");
+
+ $("marketDetail").innerHTML=`<div class="market-card">
+  <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+  <div class="times">
+   <div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME (IST)</div></div>
+   <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
+  </div>
+  <div class="numbers" id="detailNumbers">--- - -- - ---</div>
+  <div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
+  <div class="ist-note">All times shown in Indian Standard Time (IST)</div>
+ </div>`;
+
+ const s=FIXED_MARKET_SCHEDULES[m]||{};
+ $("detailOpen").textContent=formatISTTime(s.open_time);
+ $("detailClose").textContent=formatISTTime(s.close_time);
+
+ $("detailTitle").textContent=m.toUpperCase()+" HISTORY";
+ $("kalyanMarketHistory").classList.remove("hidden");
+ $("normalMarketHistory").classList.add("hidden");
+ $("kalyanMarketChart").innerHTML="<p class='small'>"+escapeHTML(m)+" records loading...</p>";
+
  try{
-  clearMarketCache();
-  await Promise.all(markets.map(async market=>{
-   try{const rows=await fetchMarketRows(market,1);const id=market.replaceAll(" ","-"),n=$("numbers-"+id);if(n)n.innerHTML=rows.length?liveMarketResultHTML(rows[0],market):"---";}catch(e){console.warn("Background refresh:",market,e)}
-  }));
-  await refreshActiveMarketResult();
- }finally{
-  manualRefreshRunning=false;
+  marketRecords=await loadRecordsForMarket(m);
+  marketRecords=marketRecords.filter(r=>r.result_date);
+
+  if(marketRecords.length)$("detailNumbers").innerHTML=liveMarketResultHTML(marketRecords[0],m);
+
+  fillYearFilter(marketRecords,"marketYear");
+  $("marketMonth").value="";
+  renderKalyanMarketHistory();
+ }catch(e){
+  $("kalyanMarketChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`;
  }
 }
-function scrollToTop(){window.scrollTo({top:0,behavior:"smooth"})}
+
+function renderKalyanMarketHistory(){
+ buildKalyanChart(filterKalyanRecords(marketRecords,"marketYear","marketMonth"),"kalyanMarketChart",activeMarket||"MARKET");
+}
+
+async function loadHistory(){
+ const m=$("historyMarket").value;
+ if(!m)return;
+
+ $("kalyanGeneralHistory").classList.remove("hidden");
+ $("normalGeneralHistory").classList.add("hidden");
+ $("kalyanGeneralChart").innerHTML="<p class='small'>"+escapeHTML(m)+" records loading...</p>";
+
+ try{
+  historyRecords=await loadRecordsForMarket(m);
+  fillYearFilter(historyRecords,"historyYear");
+  $("historyMonth").value="";
+  renderKalyanGeneralHistory();
+ }catch(e){
+  $("kalyanGeneralChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`;
+ }
+}
+
+function renderKalyanGeneralHistory(){
+ const m=$("historyMarket").value||"MARKET";
+ buildKalyanChart(filterKalyanRecords(historyRecords,"historyYear","historyMonth"),"kalyanGeneralChart",m);
+}
+
+async function login(){
+ const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+ if(error){alert("Login failed: "+error.message);return}
+ $("loginBox").classList.add("hidden");
+ $("adminBox").classList.remove("hidden");
+ loadAdminSchedule();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ $("loginBox").classList.remove("hidden");
+ $("adminBox").classList.add("hidden");
+}
+
+async function saveRecord(){
+ const market=$("recordMarket").value,date=$("recordDate").value;
+ if(!date){setAdminMessage("Date select karein",false);return}
+
+ const open=$("openResult").value.trim();
+ const jodi=$("jodiResult").value.trim();
+ const close=$("closeResult").value.trim();
+ const c=marketConfig(market);
+
+ const payload={
+  [c.date]:date,
+  [c.open]:open||null,
+  [c.jodi]:jodi||null,
+  [c.close]:close||null
+ };
+
+ const {data:old,error:findError}=await db.from(c.table).select("id").eq(c.date,date).limit(1);
+ if(findError){setAdminMessage(findError.message,false);return}
+
+ const result=old?.length
+  ?await db.from(c.table).update(payload).eq("id",old[0].id)
+  :await db.from(c.table).insert(payload);
+
+ if(result.error){setAdminMessage(result.error.message,false);return}
+
+ clearMarketCache(market);
+ LIVE_EVENT_CACHE.delete(market+"_"+date);
+ setAdminMessage(market+" result saved successfully!",true);
+ openMarket(market);
+ renderMarkets();
+ updateLoadingBanner();
+}
+
+function parseCSVLine(line){
+ const out=[];
+ let value="",quoted=false;
+
+ for(let i=0;i<line.length;i++){
+  const c=line[i];
+  if(c==='"'){
+   if(quoted&&line[i+1]==='"'){value+='"';i++}
+   else quoted=!quoted;
+  }else if(c===","&&!quoted){
+   out.push(value.trim());
+   value="";
+  }else value+=c;
+ }
+
+ out.push(value.trim());
+ return out;
+}
+
+async function importCSV(){
+ const file=$("csvFile").files[0];
+ if(!file){setAdminMessage("CSV file select karein",false);return}
+
+ const {data:auth}=await db.auth.getSession();
+ if(!auth.session){setAdminMessage("Admin login karein",false);return}
+
+ const lines=(await file.text()).replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());
+ if(lines.length<2){setAdminMessage("CSV mein data nahi hai",false);return}
+
+ const headers=parseCSVLine(lines[0]).map(x=>x.toLowerCase());
+ if(!headers.includes("market")||(!headers.includes("result_date")&&!headers.includes("record_date"))){
+  setAdminMessage("CSV mein market aur result_date/record_date columns zaroori hain",false);
+  return;
+ }
+
+ let count=0,skipped=0;
+
+ for(let i=1;i<lines.length;i++){
+  const cols=parseCSVLine(lines[i]),obj={};
+  headers.forEach((h,j)=>obj[h]=cols[j]||"");
+
+  const market=obj.market,date=obj.result_date||obj.record_date;
+  if(!markets.includes(market)||!date){skipped++;continue}
+
+  const c=marketConfig(market);
+  const payload={
+   [c.date]:date,
+   [c.open]:obj.open_result||obj.open_panel||null,
+   [c.jodi]:obj.jodi_result||obj.jodi||null,
+   [c.close]:obj.close_result||obj.close_panel||null
+  };
+
+  const {data:old,error}=await db.from(c.table).select("id").eq(c.date,date).limit(1);
+  if(error){setAdminMessage("CSV row "+(i+1)+": "+error.message,false);return}
+
+  const res=old?.length
+   ?await db.from(c.table).update(payload).eq("id",old[0].id)
+   :await db.from(c.table).insert(payload);
+
+  if(res.error){setAdminMessage("CSV row "+(i+1)+": "+res.error.message,false);return}
+
+  LIVE_EVENT_CACHE.delete(market+"_"+date);
+  count++;
+ }
+
+ clearMarketCache();
+ LIVE_EVENT_CACHE.clear();
+ setAdminMessage(count+" records imported; "+skipped+" rows skipped.",true);
+ renderMarkets();
+ updateLoadingBanner();
+}
+
+async function refreshActiveMarketResult(){
+ if(!activeMarket||$("marketPage").classList.contains("hidden"))return;
+
+ try{
+  const rows=await fetchMarketRows(activeMarket,1);
+  if(rows.length&&$("detailNumbers")){
+   $("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],activeMarket);
+  }
+ }catch(e){
+  console.warn("Active market refresh:",e);
+ }
+}
+
+/*
+ * Manual refresh:
+ * No click lock and no debounce.
+ * Every button click starts its own refresh request.
+ * Ten clicks can start ten separate refreshes.
+ */
+async function manualRefresh(){
+ if(!db)return;
+
+ clearMarketCache();
+ LIVE_EVENT_CACHE.clear();
+
+ const refreshButton=$("refreshButton");
+ if(refreshButton){
+  refreshButton.style.transform="rotate(180deg)";
+  setTimeout(()=>{refreshButton.style.transform=""},180);
+ }
+
+ await Promise.all(markets.map(async market=>{
+  try{
+   const rows=await fetchMarketRows(market,1);
+   const id=market.replaceAll(" ","-");
+   const n=$("numbers-"+id);
+   if(n)n.innerHTML=rows.length?liveMarketResultHTML(rows[0],market):"---";
+  }catch(e){
+   console.warn("Manual refresh:",market,e);
+  }
+ }));
+
+ await refreshActiveMarketResult();
+ updateLoadingBanner();
+}
+
+function scrollToTop(){
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
 async function start(){
- try{const supabaseLib=await supabaseReady;db=supabaseLib.createClient(SUPABASE_URL,SUPABASE_KEY)}catch(e){console.error("Supabase startup:",e);return}
- try{await loadPublicMarketConfig()}catch(e){console.warn("Custom market setup:",e)}
- marketOptions();$("recordDate").value=indiaDate();renderMarkets();
- try{await loadMarketSchedules()}catch(e){console.error(e)}
- const {data}=await db.auth.getSession();if(data.session){$("loginBox").classList.add("hidden");$("adminBox").classList.remove("hidden")}
+ try{
+  const supabaseLib=await supabaseReady;
+  db=supabaseLib.createClient(SUPABASE_URL,SUPABASE_KEY);
+ }catch(e){
+  console.error("Supabase startup:",e);
+  return;
+ }
+
+ try{await loadPublicMarketConfig()}
+ catch(e){console.warn("Custom market setup:",e)}
+
+ marketOptions();
+ $("recordDate").value=indiaDate();
+ renderMarkets();
+
+ try{await loadMarketSchedules()}
+ catch(e){console.error(e)}
+
+ const {data}=await db.auth.getSession();
+ if(data.session){
+  $("loginBox").classList.add("hidden");
+  $("adminBox").classList.remove("hidden");
+ }
 }
+
 function luckyDateParts(){
- const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),get=t=>parts.find(p=>p.type===t).value;
- return{iso:get("year")+"-"+get("month")+"-"+get("day"),display:new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"2-digit",weekday:"short"}).format(new Date())};
+ const parts=new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Asia/Kolkata",
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit"
+ }).formatToParts(new Date());
+
+ const get=t=>parts.find(p=>p.type===t).value;
+
+ return{
+  iso:get("year")+"-"+get("month")+"-"+get("day"),
+  display:new Intl.DateTimeFormat("en-GB",{
+   timeZone:"Asia/Kolkata",
+   day:"2-digit",
+   month:"2-digit",
+   year:"2-digit",
+   weekday:"short"
+  }).format(new Date())
+ };
 }
-function luckyHash(date){let h=2166136261;for(let i=0;i<date.length;i++){h^=date.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)%10000}
+
+function luckyHash(date){
+ let h=2166136261;
+ for(let i=0;i<date.length;i++){
+  h^=date.charCodeAt(i);
+  h=Math.imul(h,16777619);
+ }
+ return(h>>>0)%10000;
+}
+
 function updateDailyGoldenAnk(){
- const today=luckyDateParts();let number=luckyHash(today.iso);const d=new Date(today.iso+"T12:00:00");d.setDate(d.getDate()-1);
+ const today=luckyDateParts();
+ let number=luckyHash(today.iso);
+ const d=new Date(today.iso+"T12:00:00");
+ d.setDate(d.getDate()-1);
+
  const yesterday=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
  if(number===luckyHash(yesterday))number=(number+1)%10000;
- $("luckyDate").textContent="(Date: "+today.display+")";$("goldenNumber").textContent=String(number).padStart(4,"0").split("").join("-");
+
+ $("luckyDate").textContent="(Date: "+today.display+")";
+ $("goldenNumber").textContent=String(number).padStart(4,"0").split("").join("-");
 }
-updateDailyGoldenAnk();start();
-// Automatic 30-second data refresh removed. Use the manual Refresh button when needed.
+
+updateDailyGoldenAnk();
+start();
+
+/* Live Updates timing check runs every second. */
 setInterval(updateLoadingBanner,1000);
+
+/* No automatic 30-second data refresh. Refresh happens on every manual button click. */
 </script>
 </body>
 </html>
