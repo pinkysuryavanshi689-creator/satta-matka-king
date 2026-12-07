@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -232,7 +233,8 @@ const MARKET_TABLES={
 };
 
 function marketConfig(m){
- const c=CUSTOM_MARKET_META[m]||MARKET_TABLES[m];
+ // These two approved markets always use their own dedicated Supabase tables.
+ const c=(m==="Laxmi Day Night"||m==="Neo Bazar")?MARKET_TABLES[m]:(CUSTOM_MARKET_META[m]||MARKET_TABLES[m]);
  if(!c)throw new Error("Market table mapping missing: "+m);
  return{table:c.table,date:c.date||"record_date",open:c.open||"open_panel",jodi:c.jodi||"jodi",close:c.close||"close_panel"};
 }
@@ -266,10 +268,19 @@ function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;",
 const RED_JODIS=new Set(["11","22","33","44","55","66","77","88","99","00","16","50","94","83","72","38","61","27"]);
 function jodiHTML(value){const v=String(value??"-");return RED_JODIS.has(v)?`<span class="red-jodi">${escapeHTML(v)}</span>`:escapeHTML(v)}
 
-/* Display the exact values saved in Supabase; do not calculate or insert an ank. */
+/* Normalize the split trailing zero seen in some imported panel rows:
+   150 / 6 / 190-0 should display as 150-60-190. */
+function displayResultValues(r){
+ let open=String(r?.open_result??"").trim();
+ let jodi=String(r?.jodi_result??"").trim();
+ let close=String(r?.close_result??"").trim();
+ const splitClose=close.match(/^(\d{3})-0$/);
+ if(/^\d$/.test(jodi)&&splitClose){jodi=jodi+"0";close=splitClose[1];}
+ return{open,jodi,close};
+}
 function liveMarketResultHTML(r,m){
  if(!r)return "---";
- const open=String(r.open_result??"").trim(),jodi=String(r.jodi_result??"").trim(),close=String(r.close_result??"").trim();
+ const {open,jodi,close}=displayResultValues(r);
  const parts=[];
  if(open)parts.push(escapeHTML(open));
  if(jodi)parts.push(jodiHTML(jodi));
@@ -307,11 +318,20 @@ async function loadPublicMarketConfig(){
  if(error){console.warn("Custom market list unavailable; using approved markets only:",error.message);return false}
  const custom=(data||[]).filter(x=>x.name&&x.table_name);CUSTOM_MARKET_META={};
  for(const x of custom){
-  CUSTOM_MARKET_META[x.name]={table:x.table_name,date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel",schedule:x.schedule||""};
-  FIXED_MARKET_SCHEDULES[x.name]={open_time:x.open_time||FIXED_MARKET_SCHEDULES[x.name]?.open_time||"",close_time:x.close_time||FIXED_MARKET_SCHEDULES[x.name]?.close_time||""};
+  const name=String(x.name).trim();
+  // Keep the dedicated table mapping for Laxmi Day Night and Neo Bazar;
+  // site_markets metadata may update their schedule, but must not redirect their chart.
+  if(name!=="Laxmi Day Night"&&name!=="Neo Bazar"){
+   CUSTOM_MARKET_META[name]={table:x.table_name,date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel",schedule:x.schedule||""};
+  }
+  if(FIXED_MARKET_SCHEDULES[name]){
+   FIXED_MARKET_SCHEDULES[name]={open_time:x.open_time||FIXED_MARKET_SCHEDULES[name].open_time||"",close_time:x.close_time||FIXED_MARKET_SCHEDULES[name].close_time||""};
+  }
  }
- const ordered=DEFAULT_MARKETS.slice();
- for(const x of custom){if(ordered.includes(x.name))continue;const at=x.after_market?ordered.lastIndexOf(x.after_market):-1;if(at>=0)ordered.splice(at+1,0,x.name);else ordered.push(x.name)}
+ // Deduplicate names without changing the first approved occurrence/order.
+ const ordered=[],seen=new Set();
+ for(const name of DEFAULT_MARKETS){const key=String(name).trim().toLowerCase();if(!seen.has(key)){seen.add(key);ordered.push(String(name).trim())}}
+ for(const x of custom){const name=String(x.name).trim(),key=name.toLowerCase();if(seen.has(key))continue;const at=x.after_market?ordered.findIndex(v=>v.toLowerCase()===String(x.after_market).trim().toLowerCase()):-1;if(at>=0)ordered.splice(at+1,0,name);else ordered.push(name);seen.add(key)}
  markets=ordered;return true;
 }
 
@@ -414,10 +434,11 @@ function buildKalyanChart(records,id,market="KALYAN"){
   for(let i=0;i<dayCount;i++){
    const d=addDays(w,i),r=weeks[w][d];
    if(r){
+    const values=displayResultValues(r);
     html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div>
-     <div class="kalyan-panel">${escapeHTML(r.open_result||"---")}</div>
-     <div class="kalyan-jodi">${jodiHTML(r.jodi_result||"--")}</div>
-     <div class="kalyan-panel">${escapeHTML(r.close_result||"---")}</div></td>`;
+     <div class="kalyan-panel">${escapeHTML(values.open||"---")}</div>
+     <div class="kalyan-jodi">${jodiHTML(values.jodi||"--")}</div>
+     <div class="kalyan-panel">${escapeHTML(values.close||"---")}</div></td>`;
    }else html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
   }
   html+="</tr>";
@@ -432,7 +453,7 @@ function filterKalyanRecords(records,yearId,monthId){
  const y=$(yearId).value,m=$(monthId).value;
  return records.filter(r=>{const d=String(r.result_date||"").slice(0,10);return(!y||d.slice(0,4)===y)&&(!m||d.slice(5,7)===m)});
 }
-async function loadRecordsForMarket(m){if(m==="Kalyan")return await fetchAllKalyan();return await fetchMarketRows(m,500)}
+async function loadRecordsForMarket(m){if(m==="Kalyan")return await fetchAllKalyan();return await fetchMarketRows(m,1000)}
 async function openMarket(m){
  activeMarket=m;showPage("marketPage");
  $("marketDetail").innerHTML=`<div class="market-card"><div class="market-name">${escapeHTML(m.toUpperCase())}</div>
