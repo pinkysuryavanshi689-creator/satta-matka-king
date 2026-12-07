@@ -331,7 +331,7 @@ const FIXED_MARKET_SCHEDULES={
 };
 function marketDayLabel(m){
  if(CUSTOM_MARKET_META[m]?.schedule)return CUSTOM_MARKET_META[m].schedule;
- if(["SRIDEVI","Laxmi Day","Madhur Day","SRIDEVI NIGHT"].includes(m))return "Daily";
+ if(["SRIDEVI","Laxmi Day","Madhur Day","SRIDEVI NIGHT","Laxmi Day Night","Neo Bazar"].includes(m))return "Daily";
  if(["Kalyan Night","Rajdhani Night"].includes(m))return "Mon-Fri";
  if(["Kalyan","Rajdhani Day","Milan Day","Time Bazar","Madhur Night","Milan Night"].includes(m))return "Mon-Sat";
  if(m==="MAIN BAZAR")return "Mon-Fri";
