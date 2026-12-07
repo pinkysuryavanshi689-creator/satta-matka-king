@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="hi">
- <script async src="https://sattamatkaapi.live/sma.js" data-sma-verify="sma-b33e332581d7a80804092054"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SATTA MATKA KING 👑</title>
+<script async src="https://sattamatkaapi.live/sma.js" data-sma-verify="sma-b33e332581d7a80804092054"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
@@ -41,8 +40,6 @@ th{background:#293954;color:#ffd34e}
 .loading-text{color:white;display:block;margin-top:5px;animation:blink 1s infinite}
 .red-jodi{color:#ff3434!important}
 @keyframes blink{50%{opacity:.35}}
-
-/* SAME WEEKLY PANEL CHART FOR ALL MARKETS */
 .kalyan-heading{background:#087b43;color:white;text-align:center;padding:12px 5px;font-size:19px;font-weight:bold;border-radius:7px;margin-bottom:7px}
 .kalyan-subtitle{text-align:center;color:#c7d7ce;font-size:11px;margin:7px 0}
 .kalyan-scroll{width:100%;overflow:hidden;border-radius:7px}
@@ -60,7 +57,6 @@ th{background:#293954;color:#ffd34e}
 .ist-note{text-align:center;color:#b9c5d8;font-size:11px;margin-top:7px}
 .status-line{font-size:12px;margin:8px 0;min-height:16px}
 hr{border:0;border-top:1px solid #43516a;margin:20px 0}
-
 .today-lucky{max-width:1000px;margin:12px auto;padding:0 10px}
 .lucky-card{background:linear-gradient(135deg,#263650,#172235);border:1px solid #d6a62d;border-radius:10px;padding:14px;text-align:center;box-shadow:0 3px 12px #0005}
 .lucky-title{color:#ffd34e;font-size:20px;font-weight:bold;margin-bottom:9px}
@@ -97,43 +93,31 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
 <body>
 <header>SATTA MATKA KING 👑</header>
 
-<div class="today-lucky">
- <div class="lucky-card">
-  <div class="lucky-title">Today Lucky Number</div>
-  <div class="golden-title">Golden Ank</div>
-  <div class="lucky-date" id="luckyDate"></div>
-  <div class="golden-number" id="goldenNumber">----</div>
- </div>
-</div>
+<div class="today-lucky"><div class="lucky-card">
+ <div class="lucky-title">Today Lucky Number</div><div class="golden-title">Golden Ank</div>
+ <div class="lucky-date" id="luckyDate"></div><div class="golden-number" id="goldenNumber">----</div>
+</div></div>
 
-<div class="live-updates">
- <div class="live-card">
-  <div class="live-title">Live Updates</div>
-  <div class="live-description">Fastest matka result will appear here wait and watch..</div>
-  <div id="loadingBanner" class="loading-banner">
-   <div id="loadingMessages"><div class="live-empty">Abhi koi market loading mein nahi hai.</div></div>
-  </div>
- </div>
-</div>
+<div class="live-updates"><div class="live-card">
+ <div class="live-title">Live Updates</div>
+ <div class="live-description">Fastest matka result will appear here wait and watch..</div>
+ <div id="loadingBanner" class="loading-banner"><div id="loadingMessages"><div class="live-empty">Abhi koi market loading mein nahi hai.</div></div></div>
+</div></div>
 
-<div class="live-updates">
- <div class="live-card">
-  <div class="live-title">क्या आप अपना बाज़ार वेबसाइट पर लाइव करवाना चाहते हैं?</div>
-  <div class="live-description">अपने बाज़ार का विज्ञापन, प्रचार या लाइव रिजल्ट हमारी वेबसाइट पर दिखवाने के लिए संपर्क करें।</div>
-  <div style="color:#ffd34e;font-weight:bold;margin:8px 0">वेबसाइट संचालक: 𝓢</div>
-  <div class="live-description">अपने बाज़ार को 24 घंटे के अंदर वेबसाइट पर लाइव करवाने के लिए अभी WhatsApp पर संदेश भेजें।</div>
-  <a href="https://wa.me/919713929588" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#25D366;color:#071b0d;text-decoration:none;font-weight:bold;padding:11px 18px;border-radius:7px">WhatsApp पर मैसेज करें</a>
- </div>
-</div>
+<div class="live-updates"><div class="live-card">
+ <div class="live-title">क्या आप अपना बाज़ार वेबसाइट पर लाइव करवाना चाहते हैं?</div>
+ <div class="live-description">अपने बाज़ार का विज्ञापन, प्रचार या लाइव रिजल्ट हमारी वेबसाइट पर दिखवाने के लिए संपर्क करें।</div>
+ <div style="color:#ffd34e;font-weight:bold;margin:8px 0">वेबसाइट संचालक: 𝓢</div>
+ <div class="live-description">अपने बाज़ार को 24 घंटे के अंदर वेबसाइट पर लाइव करवाने के लिए अभी WhatsApp पर संदेश भेजें।</div>
+ <a href="https://wa.me/919713929588" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#25D366;color:#071b0d;text-decoration:none;font-weight:bold;padding:11px 18px;border-radius:7px">WhatsApp पर मैसेज करें</a>
+</div></div>
 
 <main>
 <section id="home">
- <div class="card">
-  <h3>ALL MARKET</h3>
+ <div class="card"><h3>ALL MARKET</h3>
   <input id="marketSearch" placeholder="Search market..." oninput="renderMarkets()">
   <div id="marketList">Loading...</div>
  </div>
-
  <div class="card matka-jodi-section">
   <div class="matka-jodi-heading">Matka Jodi List</div>
   <div class="chart-subheading single-ank-toggle" role="button" tabindex="0" aria-expanded="false" aria-controls="singleAnkChartContent" onclick="toggleSingleAnkChart()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleSingleAnkChart()}">Single Ank Panna Chart <span id="singleAnkArrow">＋</span></div>
@@ -169,56 +153,39 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
 </section>
 
 <section id="marketPage" class="hidden">
- <button onclick="showPage('home')">← BACK</button>
- <div id="marketDetail"></div>
- <div class="card">
-  <h3 id="detailTitle">MARKET HISTORY</h3>
+ <button onclick="showPage('home')">← BACK</button><div id="marketDetail"></div>
+ <div class="card"><h3 id="detailTitle">MARKET HISTORY</h3>
   <div id="kalyanMarketHistory" class="hidden">
    <div class="kalyan-filters">
     <select id="marketYear" onchange="renderKalyanMarketHistory()"><option value="">All Years</option></select>
     <select id="marketMonth" onchange="renderKalyanMarketHistory()">
      <option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
     </select>
-   </div>
-   <div id="kalyanMarketChart"></div>
+   </div><div id="kalyanMarketChart"></div>
   </div>
-  <div id="normalMarketHistory" class="table-wrap hidden">
-   <table><thead><tr><th>Date</th><th>Open</th><th>Jodi</th><th>Close</th></tr></thead><tbody id="detailRows"></tbody></table>
-  </div>
+  <div id="normalMarketHistory" class="table-wrap hidden"><table><thead><tr><th>Date</th><th>Open</th><th>Jodi</th><th>Close</th></tr></thead><tbody id="detailRows"></tbody></table></div>
  </div>
 </section>
 
 <section id="history" class="hidden">
- <div class="card">
-  <h3>MARKET HISTORY</h3>
-  <select id="historyMarket" onchange="loadHistory()"></select>
+ <div class="card"><h3>MARKET HISTORY</h3><select id="historyMarket" onchange="loadHistory()"></select>
   <div id="kalyanGeneralHistory">
    <div class="kalyan-filters">
     <select id="historyYear" onchange="renderKalyanGeneralHistory()"><option value="">All Years</option></select>
     <select id="historyMonth" onchange="renderKalyanGeneralHistory()">
      <option value="">All Months</option><option value="01">January</option><option value="02">February</option><option value="03">March</option><option value="04">April</option><option value="05">May</option><option value="06">June</option><option value="07">July</option><option value="08">August</option><option value="09">September</option><option value="10">October</option><option value="11">November</option><option value="12">December</option>
     </select>
-   </div>
-   <div id="kalyanGeneralChart"></div>
+   </div><div id="kalyanGeneralChart"></div>
   </div>
-  <div id="normalGeneralHistory" class="table-wrap hidden">
-   <table><thead><tr><th>Date</th><th>Market</th><th>Open</th><th>Jodi</th><th>Close</th></tr></thead><tbody id="historyRows"></tbody></table>
-  </div>
+  <div id="normalGeneralHistory" class="table-wrap hidden"><table><thead><tr><th>Date</th><th>Market</th><th>Open</th><th>Jodi</th><th>Close</th></tr></thead><tbody id="historyRows"></tbody></table></div>
  </div>
 </section>
 
 <section id="admin" class="hidden">
- <div class="card">
-  <h3>ADMIN LOGIN</h3>
-  <div id="loginBox">
-   <input id="email" type="email" placeholder="Admin Email">
-   <input id="password" type="password" placeholder="Password">
-   <button onclick="login()">LOGIN</button>
-  </div>
+ <div class="card"><h3>ADMIN LOGIN</h3>
+  <div id="loginBox"><input id="email" type="email" placeholder="Admin Email"><input id="password" type="password" placeholder="Password"><button onclick="login()">LOGIN</button></div>
   <div id="adminBox" class="hidden">
-   <p class="success">Admin Login Successful</p>
-   <button onclick="logout()">LOGOUT</button>
-   <h3>ADD / UPDATE RESULT</h3>
+   <p class="success">Admin Login Successful</p><button onclick="logout()">LOGOUT</button><h3>ADD / UPDATE RESULT</h3>
    <select id="recordMarket" onchange="loadAdminSchedule()"></select>
    <label>Date</label><input id="recordDate" type="date">
    <label>Open Time (India IST)</label><input id="openTime" type="time">
@@ -227,25 +194,21 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
    <label>Open Panel</label><input id="openResult" placeholder="Example: 145">
    <label>Jodi</label><input id="jodiResult" placeholder="Example: 67">
    <label>Close Panel</label><input id="closeResult" placeholder="Example: 123">
-   <button onclick="saveRecord()">SAVE RESULT</button>
-   <p id="adminMessage" class="status-line"></p>
-   <hr>
-   <h3>CSV IMPORT</h3>
+   <button onclick="saveRecord()">SAVE RESULT</button><p id="adminMessage" class="status-line"></p>
+   <hr><h3>CSV IMPORT</h3>
    <p class="small">Columns: market,result_date,open_result,jodi_result,close_result,open_time,close_time</p>
-   <input id="csvFile" type="file" accept=".csv">
-   <button onclick="importCSV()">IMPORT CSV</button>
+   <input id="csvFile" type="file" accept=".csv"><button onclick="importCSV()">IMPORT CSV</button>
   </div>
  </div>
 </section>
 </main>
 
-<script src="https://"></script>
 <script>
 const SUPABASE_URL="https://ugbzzervmhejpicaayjc.supabase.co";
 const SUPABASE_KEY="sb_publishable_4i9IPiq-qDsEqsJI1AxtkQ_SFpROmAm";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const DEFAULT_MARKETS=["SRIDEVI","Laxmi Day","Time Bazar","Madhur Day","Milan Day","Rajdhani Day","Kalyan","SRIDEVI NIGHT","Madhur Night","Milan Night","Rajdhani Night","MAIN BAZAR","Kalyan Night"];
+const DEFAULT_MARKETS=["SRIDEVI","Laxmi Day","Time Bazar","Madhur Day","Milan Day","Rajdhani Day","Kalyan","Laxmi Day Night","SRIDEVI NIGHT","Madhur Night","Milan Night","Neo Bazar","Rajdhani Night","MAIN BAZAR","Kalyan Night"];
 let markets=DEFAULT_MARKETS.slice();
 let CUSTOM_MARKET_META={};
 
@@ -262,111 +225,55 @@ const MARKET_TABLES={
  "Milan Night":{table:"milan night"},
  "Rajdhani Night":{table:"rajdhani night"},
  "MAIN BAZAR":{table:"main bazar"},
- 
  "Kalyan Night":{table:"kalyan night"},
  "Main Mumbai":{table:"main mumbai"},
-
  "Laxmi Day Night":{table:"laxmi day night",date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel"},
-"Neo Bazar":{table:"neo bazar",date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel"}
+ "Neo Bazar":{table:"neo bazar",date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel"}
 };
-
 
 function marketConfig(m){
  const c=CUSTOM_MARKET_META[m]||MARKET_TABLES[m];
  if(!c)throw new Error("Market table mapping missing: "+m);
- return{
-  table:c.table,
-  date:c.date||"record_date",
-  open:c.open||"open_panel",
-  jodi:c.jodi||"jodi",
-  close:c.close||"close_panel"
- };
+ return{table:c.table,date:c.date||"record_date",open:c.open||"open_panel",jodi:c.jodi||"jodi",close:c.close||"close_panel"};
 }
-
 function normalizeRecord(r,m){
  const c=marketConfig(m);
  return{id:r.id,result_date:r[c.date],open_result:r[c.open],jodi_result:r[c.jodi],close_result:r[c.close]};
 }
-
 const MARKET_CACHE_TTL=30000;
 function marketCacheKey(m,kind){return "smk_cache_"+kind+"_"+m;}
 function readMarketCache(m,kind){
- try{
-  const raw=localStorage.getItem(marketCacheKey(m,kind));
-  if(!raw)return null;
-  const saved=JSON.parse(raw);
-  if(!saved||!Array.isArray(saved.rows)||Date.now()-saved.time>MARKET_CACHE_TTL)return null;
-  return saved.rows;
- }catch(e){return null}
+ try{const raw=localStorage.getItem(marketCacheKey(m,kind));if(!raw)return null;const saved=JSON.parse(raw);if(!saved||!Array.isArray(saved.rows)||Date.now()-saved.time>MARKET_CACHE_TTL)return null;return saved.rows}catch(e){return null}
 }
-function writeMarketCache(m,kind,rows){
- try{localStorage.setItem(marketCacheKey(m,kind),JSON.stringify({time:Date.now(),rows}))}catch(e){}
-}
+function writeMarketCache(m,kind,rows){try{localStorage.setItem(marketCacheKey(m,kind),JSON.stringify({time:Date.now(),rows}))}catch(e){}}
 function clearMarketCache(m){
- try{
-  const prefix="smk_cache_";
-  for(let i=localStorage.length-1;i>=0;i--){
-   const k=localStorage.key(i);
-   if(k&&k.startsWith(prefix)&&(!m||k.endsWith("_"+m)))localStorage.removeItem(k);
-  }
- }catch(e){}
+ try{const prefix="smk_cache_";for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith(prefix)&&(!m||k.endsWith("_"+m)))localStorage.removeItem(k)}}catch(e){}
 }
 async function fetchMarketRows(m,limit=500){
- const cached=readMarketCache(m,"rows_"+limit);
- if(cached)return cached;
+ const cached=readMarketCache(m,"rows_"+limit);if(cached)return cached;
  const c=marketConfig(m);
  const {data,error}=await db.from(c.table).select("*").order(c.date,{ascending:false}).limit(limit);
  if(error)throw error;
- const rows=(data||[]).map(r=>normalizeRecord(r,m));
- writeMarketCache(m,"rows_"+limit,rows);
- return rows;
+ const rows=(data||[]).map(r=>normalizeRecord(r,m));writeMarketCache(m,"rows_"+limit,rows);return rows;
 }
-
 async function fetchMarketDate(m,date){
  const c=marketConfig(m);
  const {data,error}=await db.from(c.table).select("*").eq(c.date,date).order("id",{ascending:false}).limit(1);
- if(error)throw error;
- return data?.length?normalizeRecord(data[0],m):null;
+ if(error)throw error;return data?.length?normalizeRecord(data[0],m):null;
 }
-
-function completeRecord(r){
- return !!r&&/^\d{3}$/.test(String(r.open_result||""))&&/^\d{2}$/.test(String(r.jodi_result||""))&&/^\d{3}$/.test(String(r.close_result||""));
-}
-
-function panelAnk(panel){
- const digits=String(panel??"").replace(/\D/g,"");
- if(digits.length!==3)return "";
- const total=digits.split("").reduce((sum,d)=>sum+Number(d),0);
- return String(total%10);
-}
-
-function escapeHTML(v){
- return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
+function completeRecord(r){return !!r&&/^\d{3}$/.test(String(r.open_result||""))&&/^\d{2}$/.test(String(r.jodi_result||""))&&/^\d{3}$/.test(String(r.close_result||""))}
+function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 const RED_JODIS=new Set(["11","22","33","44","55","66","77","88","99","00","16","50","94","83","72","38","61","27"]);
+function jodiHTML(value){const v=String(value??"-");return RED_JODIS.has(v)?`<span class="red-jodi">${escapeHTML(v)}</span>`:escapeHTML(v)}
 
-function jodiHTML(value){
- const v=String(value??"-");
- return RED_JODIS.has(v)?`<span class="red-jodi">${escapeHTML(v)}</span>`:escapeHTML(v);
-}
-
+/* Display the exact values saved in Supabase; do not calculate or insert an ank. */
 function liveMarketResultHTML(r,m){
  if(!r)return "---";
- const open=String(r.open_result??"").trim();
- const jodi=String(r.jodi_result??"").trim();
- const close=String(r.close_result??"").trim();
- if(!open&&!jodi&&!close)return "---";
+ const open=String(r.open_result??"").trim(),jodi=String(r.jodi_result??"").trim(),close=String(r.close_result??"").trim();
  const parts=[];
- if(open){
-  parts.push(escapeHTML(open));
-  if(jodi)parts.push(jodiHTML(jodi));
-  else{
-   const ank=panelAnk(open);
-   if(ank)parts.push(escapeHTML(ank));
-  }
- }
- if(close&&jodi)parts.push(escapeHTML(close));
+ if(open)parts.push(escapeHTML(open));
+ if(jodi)parts.push(jodiHTML(jodi));
+ if(close)parts.push(escapeHTML(close));
  return parts.length?parts.join("-"):"---";
 }
 
@@ -383,515 +290,237 @@ const FIXED_MARKET_SCHEDULES={
  "Time Bazar":{open_time:"13:00",close_time:"14:00"},
  "SRIDEVI":{open_time:"11:35",close_time:"12:35"},
  "SRIDEVI NIGHT":{open_time:"19:10",close_time:"20:10"},
- "MAIN BAZAR":{open_time:"21:45",close_time:"00:10"}
+ "MAIN BAZAR":{open_time:"21:45",close_time:"00:10"},
+ "Laxmi Day Night":{open_time:"19:00",close_time:"20:00"},
+ "Neo Bazar":{open_time:"21:15",close_time:"23:15"}
 };
-
 function marketDayLabel(m){
  if(CUSTOM_MARKET_META[m]?.schedule)return CUSTOM_MARKET_META[m].schedule;
  if(["SRIDEVI","Laxmi Day","Madhur Day","SRIDEVI NIGHT"].includes(m))return "Daily";
- if(["Kalyan Night","Rajdhani Night"].includes(m))return "Mon-Fri"; if(["Kalyan","Rajdhani Day","Milan Day","Time Bazar","Madhur Night","Milan Night"].includes(m))return "Mon-Sat";
+ if(["Kalyan Night","Rajdhani Night"].includes(m))return "Mon-Fri";
+ if(["Kalyan","Rajdhani Day","Milan Day","Time Bazar","Madhur Night","Milan Night"].includes(m))return "Mon-Sat";
  if(m==="MAIN BAZAR")return "Mon-Fri";
  return "";
 }
-
 async function loadPublicMarketConfig(){
- const {data,error}=await db.from("site_markets")
-  .select("name,table_name,open_time,close_time,schedule,after_market,active")
-  .eq("active",true).order("created_at",{ascending:true});
- if(error){console.warn("Custom market list unavailable; using approved markets only:",error.message);return false;}
- const custom=(data||[]).filter(x=>x.name&&x.table_name);
- CUSTOM_MARKET_META={};
+ const {data,error}=await db.from("site_markets").select("name,table_name,open_time,close_time,schedule,after_market,active").eq("active",true).order("created_at",{ascending:true});
+ if(error){console.warn("Custom market list unavailable; using approved markets only:",error.message);return false}
+ const custom=(data||[]).filter(x=>x.name&&x.table_name);CUSTOM_MARKET_META={};
  for(const x of custom){
-  CUSTOM_MARKET_META[x.name]={table:x.table_name,date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel",schedule:x.schedule||"Daily"};
-  FIXED_MARKET_SCHEDULES[x.name]={open_time:x.open_time||"",close_time:x.close_time||""};
+  CUSTOM_MARKET_META[x.name]={table:x.table_name,date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel",schedule:x.schedule||""};
+  FIXED_MARKET_SCHEDULES[x.name]={open_time:x.open_time||FIXED_MARKET_SCHEDULES[x.name]?.open_time||"",close_time:x.close_time||FIXED_MARKET_SCHEDULES[x.name]?.close_time||""};
  }
  const ordered=DEFAULT_MARKETS.slice();
- for(const x of custom){
-  if(ordered.includes(x.name))continue;
-  const anchor=x.after_market;
-  const at=anchor?ordered.lastIndexOf(anchor):-1;
-  if(at>=0)ordered.splice(at+1,0,x.name);else ordered.push(x.name);
- }
- markets=ordered;
- return true;
+ for(const x of custom){if(ordered.includes(x.name))continue;const at=x.after_market?ordered.lastIndexOf(x.after_market):-1;if(at>=0)ordered.splice(at+1,0,x.name);else ordered.push(x.name)}
+ markets=ordered;return true;
 }
 
 let activeMarket="",marketRecords=[],historyRecords=[],marketSchedules={};
 function $(id){return document.getElementById(id)}
-
 function indiaDate(){
  const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
- const get=t=>parts.find(p=>p.type===t).value;
- return get("year")+"-"+get("month")+"-"+get("day");
+ const get=t=>parts.find(p=>p.type===t).value;return get("year")+"-"+get("month")+"-"+get("day");
 }
-
 function indiaMinutes(){
  const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
  return Number(p.find(x=>x.type==="hour").value)*60+Number(p.find(x=>x.type==="minute").value);
 }
-
 function formatISTTime(value){
- if(!value)return "--";
- const m=String(value).match(/^(\d{1,2}):(\d{2})/);
- if(!m)return value+" IST";
- let h=Number(m[1]);
- const p=h>=12?"PM":"AM";
- h=h%12||12;
- return String(h).padStart(2,"0")+":"+m[2]+" "+p+" IST";
+ if(!value)return "--";const m=String(value).match(/^(\d{1,2}):(\d{2})/);if(!m)return value+" IST";
+ let h=Number(m[1]);const p=h>=12?"PM":"AM";h=h%12||12;return String(h).padStart(2,"0")+":"+m[2]+" "+p+" IST";
 }
-
-function dateText(s){
- if(!s)return "-";
- const p=String(s).slice(0,10).split("-");
- return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s;
-}
-
+function dateText(s){if(!s)return "-";const p=String(s).slice(0,10).split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s}
 function showPage(id){
- ["home","marketPage","history","admin"].forEach(x=>$(x).classList.add("hidden"));
- $(id).classList.remove("hidden");
- if(id==="history")loadHistory();
+ ["home","marketPage","history","admin"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");if(id==="history")loadHistory();
 }
-
 function toggleSingleAnkChart(){
- const content=$("singleAnkChartContent");
- const heading=document.querySelector(".single-ank-toggle");
- const arrow=$("singleAnkArrow");
- const willOpen=content.classList.contains("hidden");
- content.classList.toggle("hidden",!willOpen);
- heading.setAttribute("aria-expanded",String(willOpen));
- arrow.textContent=willOpen?"－":"＋";
+ const content=$("singleAnkChartContent"),heading=document.querySelector(".single-ank-toggle"),arrow=$("singleAnkArrow");
+ const willOpen=content.classList.contains("hidden");content.classList.toggle("hidden",!willOpen);heading.setAttribute("aria-expanded",String(willOpen));arrow.textContent=willOpen?"－":"＋";
 }
-
 function marketOptions(){
  const h=markets.map(m=>`<option value="${escapeHTML(m)}">${escapeHTML(m)}</option>`).join("");
- $("recordMarket").innerHTML=h;
- $("historyMarket").innerHTML=h;
+ $("recordMarket").innerHTML=h;$("historyMarket").innerHTML=h;
 }
-
-function setAdminMessage(m,ok=true){
- $("adminMessage").textContent=m;
- $("adminMessage").className="status-line "+(ok?"success":"error");
-}
-
+function setAdminMessage(m,ok=true){$("adminMessage").textContent=m;$("adminMessage").className="status-line "+(ok?"success":"error")}
 async function fetchAllKalyan(){
- const cached=readMarketCache("Kalyan","chart10m");
- if(cached)return cached;
- const c=marketConfig("Kalyan");
- // User-requested chart window: latest 10 months only; old Supabase rows remain untouched.
- const cutoffDate=new Date();
- cutoffDate.setMonth(cutoffDate.getMonth()-10);
+ const cached=readMarketCache("Kalyan","chart10m");if(cached)return cached;
+ const c=marketConfig("Kalyan"),cutoffDate=new Date();cutoffDate.setMonth(cutoffDate.getMonth()-10);
  const cutoff=cutoffDate.getFullYear()+"-"+String(cutoffDate.getMonth()+1).padStart(2,"0")+"-"+String(cutoffDate.getDate()).padStart(2,"0");
- const {data,error}=await db.from(c.table).select("*")
-  .gte(c.date,cutoff)
-  .order(c.date,{ascending:false})
-  .order("id",{ascending:false})
-  .limit(1000);
- if(error)throw error;
- const rows=(data||[]).map(r=>normalizeRecord(r,"Kalyan")).filter(completeRecord);
- writeMarketCache("Kalyan","chart10m",rows);
- return rows;
+ const {data,error}=await db.from(c.table).select("*").gte(c.date,cutoff).order(c.date,{ascending:false}).order("id",{ascending:false}).limit(1000);
+ if(error)throw error;const rows=(data||[]).map(r=>normalizeRecord(r,"Kalyan")).filter(completeRecord);writeMarketCache("Kalyan","chart10m",rows);return rows;
 }
-
-async function getMarketSchedule(m){
- return FIXED_MARKET_SCHEDULES[m]||{open_time:"",close_time:""};
-}
-
-async function loadMarketSchedules(){
- for(const m of markets)marketSchedules[m]=await getMarketSchedule(m);
- updateLoadingBanner();
-}
-
+async function getMarketSchedule(m){return FIXED_MARKET_SCHEDULES[m]||{open_time:"",close_time:""}}
+async function loadMarketSchedules(){for(const m of markets)marketSchedules[m]=await getMarketSchedule(m);updateLoadingBanner()}
 async function loadAdminSchedule(){
- const s=FIXED_MARKET_SCHEDULES[$("recordMarket").value]||{};
- $("openTime").value=s.open_time||"";
- $("closeTime").value=s.close_time||"";
+ const s=FIXED_MARKET_SCHEDULES[$("recordMarket").value]||{};$("openTime").value=s.open_time||"";$("closeTime").value=s.close_time||"";
 }
-
 async function updateLoadingBanner(){
  const today=indiaDate(),now=indiaMinutes(),items=[];
  for(const market of markets){
   const sch=FIXED_MARKET_SCHEDULES[market]||{};
   try{
    if(!sch.open_time||!sch.close_time)continue;
-   const openMatch=String(sch.open_time).match(/^(\d{1,2}):(\d{2})/);
-   const closeMatch=String(sch.close_time).match(/^(\d{1,2}):(\d{2})/);
-   if(!openMatch||!closeMatch)continue;
-   const openMinutes=Number(openMatch[1])*60+Number(openMatch[2]);
-   const closeMinutes=Number(closeMatch[1])*60+Number(closeMatch[2]);
-   const overnight=closeMinutes<openMinutes;
-   const isActive=overnight?(now>=openMinutes||now<=closeMinutes):(now>=openMinutes&&now<=closeMinutes);
-   if(!isActive)continue;
-   let resultDate=today;
-   if(overnight&&now<=closeMinutes){
-    const d=new Date(today+"T12:00:00");
-    d.setDate(d.getDate()-1);
-    resultDate=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-   }
-   const elapsed=overnight&&now<openMinutes?now+1440-openMinutes:now-openMinutes;
-   const r=await fetchMarketDate(market,resultDate);
+   const om=String(sch.open_time).match(/^(\d{1,2}):(\d{2})/),cm=String(sch.close_time).match(/^(\d{1,2}):(\d{2})/);if(!om||!cm)continue;
+   const openMinutes=Number(om[1])*60+Number(om[2]),closeMinutes=Number(cm[1])*60+Number(cm[2]),overnight=closeMinutes<openMinutes;
+   const isActive=overnight?(now>=openMinutes||now<=closeMinutes):(now>=openMinutes&&now<=closeMinutes);if(!isActive)continue;
+   let resultDate=today;if(overnight&&now<=closeMinutes){const d=new Date(today+"T12:00:00");d.setDate(d.getDate()-1);resultDate=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+   const elapsed=overnight&&now<openMinutes?now+1440-openMinutes:now-openMinutes,r=await fetchMarketDate(market,resultDate);
    const hasResult=!!r&&(String(r.open_result??"").trim()!==""||String(r.jodi_result??"").trim()!==""||String(r.close_result??"").trim()!=="");
    items.push({market,result:hasResult?liveMarketResultHTML(r,market):"",loading:!hasResult,elapsed});
   }catch(e){console.warn("Live Updates:",market,e.message)}
  }
  items.sort((a,b)=>(a.elapsed??0)-(b.elapsed??0));
- $("loadingMessages").innerHTML=items.length?items.map(x=>`
-  <div class="loading-item">
-   ${escapeHTML(x.market.toUpperCase())}
-   <span class="loading-text">${x.loading?"LOADING...":x.result}</span>
-  </div>`).join(""):'<div class="live-empty">Abhi koi market loading mein nahi hai.</div>';
+ $("loadingMessages").innerHTML=items.length?items.map(x=>`<div class="loading-item">${escapeHTML(x.market.toUpperCase())}<span class="loading-text">${x.loading?"LOADING...":x.result}</span></div>`).join(""):'<div class="live-empty">Abhi koi market loading mein nahi hai.</div>';
  $("loadingBanner").classList.remove("hidden");
 }
-
 function renderMarkets(){
- const q=$("marketSearch").value.toLowerCase();
- const list=markets.filter(m=>m.toLowerCase().includes(q));
+ const q=$("marketSearch").value.toLowerCase(),list=markets.filter(m=>m.toLowerCase().includes(q));
  $("marketList").innerHTML=list.map(m=>{
   const id=m.replaceAll(" ","-");
-  return `
-   <div class="market-card">
-    <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
-    <div class="times">
-     <div class="time-box"><div class="time-value" id="open-${id}">--</div><div class="time-label">OPEN TIME (IST)</div></div>
-     <div class="time-box"><div class="time-value" id="close-${id}">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
-    </div>
-    <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
-    <div class="chart-name">${marketDayLabel(m)}</div>
-    <button style="width:100%;margin-top:10px" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
-   </div>`;
+  return `<div class="market-card"><div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+   <div class="times"><div class="time-box"><div class="time-value" id="open-${id}">--</div><div class="time-label">OPEN TIME (IST)</div></div>
+   <div class="time-box"><div class="time-value" id="close-${id}">--</div><div class="time-label">CLOSE TIME (IST)</div></div></div>
+   <div class="numbers" id="numbers-${id}">--- - -- - ---</div><div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
+   <button style="width:100%;margin-top:10px" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button></div>`;
  }).join("");
  list.forEach(loadMarketSummary);
 }
-
 async function loadMarketSummary(m){
- const id=m.replaceAll(" ","-");
- const o=$("open-"+id),c=$("close-"+id),n=$("numbers-"+id);
- if(!o||!c||!n)return;
- const sch=FIXED_MARKET_SCHEDULES[m]||{};
- o.textContent=formatISTTime(sch.open_time);
- c.textContent=formatISTTime(sch.close_time);
- try{
-  const rows=await fetchMarketRows(m,1);
-  if(!rows.length){n.textContent="---";return}
-  n.innerHTML=liveMarketResultHTML(rows[0],m);
- }catch(e){
-  console.error(m+" load:",e);
-  n.textContent="DB ERROR: "+(e.message||String(e));
-  n.style.fontSize="13px";n.style.letterSpacing="0";n.style.color="#ff8b8b";
- }
+ const id=m.replaceAll(" ","-"),o=$("open-"+id),c=$("close-"+id),n=$("numbers-"+id);if(!o||!c||!n)return;
+ const sch=FIXED_MARKET_SCHEDULES[m]||{};o.textContent=formatISTTime(sch.open_time);c.textContent=formatISTTime(sch.close_time);
+ try{const rows=await fetchMarketRows(m,1);if(!rows.length){n.textContent="---";return}n.innerHTML=liveMarketResultHTML(rows[0],m)}
+ catch(e){console.error(m+" load:",e);n.textContent="DB ERROR: "+(e.message||String(e));n.style.fontSize="13px";n.style.letterSpacing="0";n.style.color="#ff8b8b"}
 }
-
-function getWeekMonday(s){
- const d=new Date(s+"T12:00:00"),day=d.getDay();
- d.setDate(d.getDate()+(day===0?-6:1-day));
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-
-function addDays(s,n){
- const d=new Date(s+"T12:00:00");
- d.setDate(d.getDate()+n);
- return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
-
+function getWeekMonday(s){const d=new Date(s+"T12:00:00"),day=d.getDay();d.setDate(d.getDate()+(day===0?-6:1-day));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function addDays(s,n){const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function shortDate(s){return s.slice(8,10)+"/"+s.slice(5,7)}
 
-/* Generic weekly chart: used by all 13 markets */
+/* Shared weekly panel chart for every market, including the two new markets. */
 function buildKalyanChart(records,id,market="KALYAN"){
- const box=$(id);
- if(!box)return;
- if(!records?.length){
-  box.innerHTML="<p class='small'>No records found.</p>";
-  return;
- }
+ const box=$(id);if(!box)return;
+ if(!records?.length){box.innerHTML="<p class='small'>No records found.</p>";return}
  const weeks={};
- records.forEach(r=>{
-  if(!r.result_date)return;
-  const d=String(r.result_date).slice(0,10),w=getWeekMonday(d);
-  (weeks[w]??={})[d]=r;
- });
- 
-const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
-
-const dayCount = ["KALYAN NIGHT","RAJDHANI NIGHT"].includes(market.toUpperCase()) ? 5 : 6;
-const dayNames = ["MON","TUE","WED","THU","FRI","SAT"].slice(0,dayCount);
-if(["LAXMI DAY NIGHT","NEO BAZAR"].includes(market.toUpperCase())){
-
+ records.forEach(r=>{if(!r.result_date)return;const d=String(r.result_date).slice(0,10),w=getWeekMonday(d);(weeks[w]??={})[d]=r});
+ const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
+ const dayCount=["KALYAN NIGHT","RAJDHANI NIGHT"].includes(market.toUpperCase())?5:6;
+ const dayNames=["MON","TUE","WED","THU","FRI","SAT"].slice(0,dayCount);
  let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
  <div class="kalyan-subtitle">Weekly Record | Monday to ${dayCount===5?"Friday":"Saturday"}</div>
  <div class="kalyan-scroll"><table class="kalyan-table">
- <thead>
- <tr><th rowspan="2">WEEK</th>
- ${dayNames.map(day=>`<th colspan="4">${day}</th>`).join("")}</tr>
- <tr>${dayNames.map(()=>`<th>DATE</th><th>OPEN</th><th>JODI</th><th>CLOSE</th>`).join("")}</tr>
- </thead><tbody>`;
-
+ <colgroup><col style="width:12%"><col span="${dayCount}" style="width:${88/dayCount}%"></colgroup>
+ <thead><tr><th>WEEK</th>${dayNames.map(day=>`<th>${day}</th>`).join("")}</tr></thead><tbody>`;
  keys.forEach(w=>{
   html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,dayCount-1))}</td>`;
-
   for(let i=0;i<dayCount;i++){
    const d=addDays(w,i),r=weeks[w][d];
-
-   html+=`<td class="kalyan-date">${shortDate(d)}</td>
-   <td class="kalyan-panel">${r?escapeHTML(r.open_result||"---"):"---"}</td>
-   <td class="kalyan-jodi">${r?jodiHTML(r.jodi_result||"--"):"--"}</td>
-   <td class="kalyan-panel">${r?escapeHTML(r.close_result||"---"):"---"}</td>`;
+   if(r){
+    html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div>
+     <div class="kalyan-panel">${escapeHTML(r.open_result||"---")}</div>
+     <div class="kalyan-jodi">${jodiHTML(r.jodi_result||"--")}</div>
+     <div class="kalyan-panel">${escapeHTML(r.close_result||"---")}</div></td>`;
+   }else html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
   }
   html+="</tr>";
  });
-
  box.innerHTML=html+"</tbody></table></div>";
- return;
 }
-let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
-<div class="kalyan-subtitle">Weekly Record | Monday to ${dayCount===5?"Friday":"Saturday"}</div>
-<div class="kalyan-scroll"><table class="kalyan-table">
-<colgroup><col style="width:12%"><col span="${dayCount}" style="width:${88/dayCount}%"></colgroup>
-<thead><tr><th>WEEK</th>${dayNames.map(day=>`<th>${day}</th>`).join("")}</tr></thead><tbody>`;
-
-keys.forEach(w=>{
- html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,dayCount-1))}</td>`;
- for(let i=0;i<dayCount;i++){
-  const d=addDays(w,i),r=weeks[w][d];
-  if(r){
-   html+=`<td class="kalyan-day">
-    <div class="kalyan-date">${shortDate(d)}</div>
-    <div class="kalyan-panel">${escapeHTML(r.open_result||"---")}</div>
-    <div class="kalyan-jodi">${jodiHTML(r.jodi_result||"--")}</div>
-    <div class="kalyan-panel">${escapeHTML(r.close_result||"---")}</div>
-   </td>`;
-  }else{
-   html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
-  }
- }
- html+="</tr>";
-});
-box.innerHTML=html+"</tbody></table></div>";
-
-}
-
 function fillYearFilter(records,id){
  const years=[...new Set(records.filter(r=>r.result_date).map(r=>String(r.result_date).slice(0,4)))].sort((a,b)=>b.localeCompare(a));
- const sel=$(id),old=sel.value;
- sel.innerHTML='<option value="">All Years</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join("");
- if(years.includes(old))sel.value=old;
+ const sel=$(id),old=sel.value;sel.innerHTML='<option value="">All Years</option>'+years.map(y=>`<option value="${y}">${y}</option>`).join("");if(years.includes(old))sel.value=old;
 }
-
 function filterKalyanRecords(records,yearId,monthId){
  const y=$(yearId).value,m=$(monthId).value;
- return records.filter(r=>{
-  const d=String(r.result_date||"").slice(0,10);
-  return(!y||d.slice(0,4)===y)&&(!m||d.slice(5,7)===m);
- });
+ return records.filter(r=>{const d=String(r.result_date||"").slice(0,10);return(!y||d.slice(0,4)===y)&&(!m||d.slice(5,7)===m)});
 }
-
-async function loadRecordsForMarket(m){
- if(m==="Kalyan")return await fetchAllKalyan();
- return await fetchMarketRows(m,500);
-}
-
+async function loadRecordsForMarket(m){if(m==="Kalyan")return await fetchAllKalyan();return await fetchMarketRows(m,500)}
 async function openMarket(m){
- activeMarket=m;
- showPage("marketPage");
- $("marketDetail").innerHTML=`
-  <div class="market-card">
-   <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
-   <div class="times">
-    <div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME (IST)</div></div>
-    <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
-   </div>
-   <div class="numbers" id="detailNumbers">--- - -- - ---</div>
-   <div class="chart-name">${marketDayLabel(m)}</div>
-   <div class="ist-note">All times shown in Indian Standard Time (IST)</div>
-  </div>`;
- const s=FIXED_MARKET_SCHEDULES[m]||{};
- $("detailOpen").textContent=formatISTTime(s.open_time);
- $("detailClose").textContent=formatISTTime(s.close_time);
- $("detailTitle").textContent=m.toUpperCase()+" HISTORY";
- $("kalyanMarketHistory").classList.remove("hidden");
- $("normalMarketHistory").classList.add("hidden");
+ activeMarket=m;showPage("marketPage");
+ $("marketDetail").innerHTML=`<div class="market-card"><div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+  <div class="times"><div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME (IST)</div></div>
+  <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME (IST)</div></div></div>
+  <div class="numbers" id="detailNumbers">--- - -- - ---</div><div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
+  <div class="ist-note">All times shown in Indian Standard Time (IST)</div></div>`;
+ const s=FIXED_MARKET_SCHEDULES[m]||{};$("detailOpen").textContent=formatISTTime(s.open_time);$("detailClose").textContent=formatISTTime(s.close_time);
+ $("detailTitle").textContent=m.toUpperCase()+" HISTORY";$("kalyanMarketHistory").classList.remove("hidden");$("normalMarketHistory").classList.add("hidden");
  $("kalyanMarketChart").innerHTML="<p class='small'>"+escapeHTML(m)+" records loading...</p>";
  try{
-  marketRecords=await loadRecordsForMarket(m);
-  if(m!=="Kalyan")marketRecords=marketRecords.filter(r=>r.result_date);
+  marketRecords=await loadRecordsForMarket(m);marketRecords=marketRecords.filter(r=>r.result_date);
   if(marketRecords.length)$("detailNumbers").innerHTML=liveMarketResultHTML(marketRecords[0],m);
-  fillYearFilter(marketRecords,"marketYear");
-  $("marketMonth").value="";
-  renderKalyanMarketHistory();
- }catch(e){
-  $("kalyanMarketChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`;
- }
+  fillYearFilter(marketRecords,"marketYear");$("marketMonth").value="";renderKalyanMarketHistory();
+ }catch(e){$("kalyanMarketChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`}
 }
-
-function renderKalyanMarketHistory(){
- buildKalyanChart(filterKalyanRecords(marketRecords,"marketYear","marketMonth"),"kalyanMarketChart",activeMarket||"MARKET");
-}
-
+function renderKalyanMarketHistory(){buildKalyanChart(filterKalyanRecords(marketRecords,"marketYear","marketMonth"),"kalyanMarketChart",activeMarket||"MARKET")}
 async function loadHistory(){
- const m=$("historyMarket").value;
- if(!m)return;
- $("kalyanGeneralHistory").classList.remove("hidden");
- $("normalGeneralHistory").classList.add("hidden");
- $("kalyanGeneralChart").innerHTML="<p class='small'>"+escapeHTML(m)+" records loading...</p>";
- try{
-  historyRecords=await loadRecordsForMarket(m);
-  fillYearFilter(historyRecords,"historyYear");
-  $("historyMonth").value="";
-  renderKalyanGeneralHistory();
- }catch(e){
-  $("kalyanGeneralChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`;
- }
+ const m=$("historyMarket").value;if(!m)return;
+ $("kalyanGeneralHistory").classList.remove("hidden");$("normalGeneralHistory").classList.add("hidden");$("kalyanGeneralChart").innerHTML="<p class='small'>"+escapeHTML(m)+" records loading...</p>";
+ try{historyRecords=await loadRecordsForMarket(m);fillYearFilter(historyRecords,"historyYear");$("historyMonth").value="";renderKalyanGeneralHistory()}
+ catch(e){$("kalyanGeneralChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`}
 }
-
-function renderKalyanGeneralHistory(){
- const m=$("historyMarket").value||"MARKET";
- buildKalyanChart(filterKalyanRecords(historyRecords,"historyYear","historyMonth"),"kalyanGeneralChart",m);
-}
-
+function renderKalyanGeneralHistory(){const m=$("historyMarket").value||"MARKET";buildKalyanChart(filterKalyanRecords(historyRecords,"historyYear","historyMonth"),"kalyanGeneralChart",m)}
 async function login(){
  const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error){alert("Login failed: "+error.message);return}
- $("loginBox").classList.add("hidden");
- $("adminBox").classList.remove("hidden");
- loadAdminSchedule();
+ if(error){alert("Login failed: "+error.message);return}$("loginBox").classList.add("hidden");$("adminBox").classList.remove("hidden");loadAdminSchedule();
 }
-
-async function logout(){
- await db.auth.signOut();
- $("loginBox").classList.remove("hidden");
- $("adminBox").classList.add("hidden");
-}
-
+async function logout(){await db.auth.signOut();$("loginBox").classList.remove("hidden");$("adminBox").classList.add("hidden")}
 async function saveRecord(){
- const market=$("recordMarket").value,date=$("recordDate").value;
- if(!date){setAdminMessage("Date select karein",false);return}
- const open=$("openResult").value.trim(),jodi=$("jodiResult").value.trim(),close=$("closeResult").value.trim();
- const c=marketConfig(market);
- const payload={
-  [c.date]:date,
-  [c.open]:open||null,
-  [c.jodi]:jodi||null,
-  [c.close]:close||null
- };
+ const market=$("recordMarket").value,date=$("recordDate").value;if(!date){setAdminMessage("Date select karein",false);return}
+ const open=$("openResult").value.trim(),jodi=$("jodiResult").value.trim(),close=$("closeResult").value.trim(),c=marketConfig(market);
+ const payload={[c.date]:date,[c.open]:open||null,[c.jodi]:jodi||null,[c.close]:close||null};
  const {data:old,error:findError}=await db.from(c.table).select("id").eq(c.date,date).limit(1);
  if(findError){setAdminMessage(findError.message,false);return}
- const result=old?.length
-  ?await db.from(c.table).update(payload).eq("id",old[0].id)
-  :await db.from(c.table).insert(payload);
+ const result=old?.length?await db.from(c.table).update(payload).eq("id",old[0].id):await db.from(c.table).insert(payload);
  if(result.error){setAdminMessage(result.error.message,false);return}
- clearMarketCache(market);
- setAdminMessage(market+" result saved successfully!",true);
- openMarket(market);
- renderMarkets();
- updateLoadingBanner();
+ clearMarketCache(market);setAdminMessage(market+" result saved successfully!",true);openMarket(market);renderMarkets();updateLoadingBanner();
 }
-
 function parseCSVLine(line){
  const out=[];let value="",quoted=false;
- for(let i=0;i<line.length;i++){
-  const c=line[i];
-  if(c==='"'){
-   if(quoted&&line[i+1]==='"'){value+='"';i++}
-   else quoted=!quoted;
-  }else if(c===","&&!quoted){out.push(value.trim());value=""}
-  else value+=c;
- }
- out.push(value.trim());
- return out;
+ for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'){if(quoted&&line[i+1]==='"'){value+='"';i++}else quoted=!quoted}else if(c===","&&!quoted){out.push(value.trim());value=""}else value+=c}
+ out.push(value.trim());return out;
 }
-
 async function importCSV(){
- const file=$("csvFile").files[0];
- if(!file){setAdminMessage("CSV file select karein",false);return}
- const {data:auth}=await db.auth.getSession();
- if(!auth.session){setAdminMessage("Admin login karein",false);return}
- const lines=(await file.text()).replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());
- if(lines.length<2){setAdminMessage("CSV mein data nahi hai",false);return}
+ const file=$("csvFile").files[0];if(!file){setAdminMessage("CSV file select karein",false);return}
+ const {data:auth}=await db.auth.getSession();if(!auth.session){setAdminMessage("Admin login karein",false);return}
+ const lines=(await file.text()).replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());if(lines.length<2){setAdminMessage("CSV mein data nahi hai",false);return}
  const headers=parseCSVLine(lines[0]).map(x=>x.toLowerCase());
- if(!headers.includes("market")||(!headers.includes("result_date")&&!headers.includes("record_date"))){
-  setAdminMessage("CSV mein market aur result_date/record_date columns zaroori hain",false);return;
- }
+ if(!headers.includes("market")||(!headers.includes("result_date")&&!headers.includes("record_date"))){setAdminMessage("CSV mein market aur result_date/record_date columns zaroori hain",false);return}
  let count=0,skipped=0;
  for(let i=1;i<lines.length;i++){
-  const cols=parseCSVLine(lines[i]),obj={};
-  headers.forEach((h,j)=>obj[h]=cols[j]||"");
-  const market=obj.market,date=obj.result_date||obj.record_date;
-  if(!markets.includes(market)||!date){skipped++;continue}
-  const c=marketConfig(market);
-  const payload={
-   [c.date]:date,
-   [c.open]:obj.open_result||obj.open_panel||null,
-   [c.jodi]:obj.jodi_result||obj.jodi||null,
-   [c.close]:obj.close_result||obj.close_panel||null
-  };
+  const cols=parseCSVLine(lines[i]),obj={};headers.forEach((h,j)=>obj[h]=cols[j]||"");
+  const market=obj.market,date=obj.result_date||obj.record_date;if(!markets.includes(market)||!date){skipped++;continue}
+  const c=marketConfig(market),payload={[c.date]:date,[c.open]:obj.open_result||obj.open_panel||null,[c.jodi]:obj.jodi_result||obj.jodi||null,[c.close]:obj.close_result||obj.close_panel||null};
   const {data:old,error}=await db.from(c.table).select("id").eq(c.date,date).limit(1);
   if(error){setAdminMessage("CSV row "+(i+1)+": "+error.message,false);return}
-  const res=old?.length
-   ?await db.from(c.table).update(payload).eq("id",old[0].id)
-   :await db.from(c.table).insert(payload);
-  if(res.error){setAdminMessage("CSV row "+(i+1)+": "+res.error.message,false);return}
-  count++;
+  const res=old?.length?await db.from(c.table).update(payload).eq("id",old[0].id):await db.from(c.table).insert(payload);
+  if(res.error){setAdminMessage("CSV row "+(i+1)+": "+res.error.message,false);return}count++;
  }
- clearMarketCache();
- setAdminMessage(count+" records imported; "+skipped+" rows skipped.",true);
- renderMarkets();
- updateLoadingBanner();
+ clearMarketCache();setAdminMessage(count+" records imported; "+skipped+" rows skipped.",true);renderMarkets();updateLoadingBanner();
 }
-
 async function refreshActiveMarketResult(){
  if(!activeMarket||$("marketPage").classList.contains("hidden"))return;
- try{
-  const rows=await fetchMarketRows(activeMarket,1);
-  if(rows.length&&$("detailNumbers"))$("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],activeMarket);
- }catch(e){console.warn("Active market refresh:",e)}
+ try{const rows=await fetchMarketRows(activeMarket,1);if(rows.length&&$("detailNumbers"))$("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],activeMarket)}catch(e){console.warn("Active market refresh:",e)}
 }
-
 async function start(){
  try{await loadPublicMarketConfig()}catch(e){console.warn("Custom market setup:",e)}
- marketOptions();
- $("recordDate").value=indiaDate();
- renderMarkets();
+ marketOptions();$("recordDate").value=indiaDate();renderMarkets();
  try{await loadMarketSchedules()}catch(e){console.error(e)}
- const {data}=await db.auth.getSession();
- if(data.session){
-  $("loginBox").classList.add("hidden");
-  $("adminBox").classList.remove("hidden");
- }
+ const {data}=await db.auth.getSession();if(data.session){$("loginBox").classList.add("hidden");$("adminBox").classList.remove("hidden")}
 }
-
 function luckyDateParts(){
- const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
- const get=t=>parts.find(p=>p.type===t).value;
- return{
-  iso:get("year")+"-"+get("month")+"-"+get("day"),
-  display:new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"2-digit",weekday:"short"}).format(new Date())
- };
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date()),get=t=>parts.find(p=>p.type===t).value;
+ return{iso:get("year")+"-"+get("month")+"-"+get("day"),display:new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",day:"2-digit",month:"2-digit",year:"2-digit",weekday:"short"}).format(new Date())};
 }
-
-function luckyHash(date){
- let h=2166136261;
- for(let i=0;i<date.length;i++){h^=date.charCodeAt(i);h=Math.imul(h,16777619)}
- return(h>>>0)%10000;
-}
-
+function luckyHash(date){let h=2166136261;for(let i=0;i<date.length;i++){h^=date.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)%10000}
 function updateDailyGoldenAnk(){
- const today=luckyDateParts();
- let number=luckyHash(today.iso);
- const d=new Date(today.iso+"T12:00:00");
- d.setDate(d.getDate()-1);
+ const today=luckyDateParts();let number=luckyHash(today.iso);const d=new Date(today.iso+"T12:00:00");d.setDate(d.getDate()-1);
  const yesterday=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
  if(number===luckyHash(yesterday))number=(number+1)%10000;
- $("luckyDate").textContent="(Date: "+today.display+")";
- $("goldenNumber").textContent=String(number).padStart(4,"0").split("").join("-");
+ $("luckyDate").textContent="(Date: "+today.display+")";$("goldenNumber").textContent=String(number).padStart(4,"0").split("").join("-");
 }
-
-updateDailyGoldenAnk();
-start();
-
+updateDailyGoldenAnk();start();
 setInterval(async()=>{
  const before=markets.join("|");
- try{await loadPublicMarketConfig();if(before!==markets.join("|")){marketOptions();renderMarkets();await loadMarketSchedules();}}catch(e){console.warn("Custom market refresh:",e)}
- updateLoadingBanner();
- markets.forEach(loadMarketSummary);
- refreshActiveMarketResult();
+ try{await loadPublicMarketConfig();if(before!==markets.join("|")){marketOptions();renderMarkets();await loadMarketSchedules()}}catch(e){console.warn("Custom market refresh:",e)}
+ updateLoadingBanner();markets.forEach(loadMarketSummary);refreshActiveMarketResult();
 },30000);
 </script>
 </body>
