@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -665,6 +666,7 @@ function addDays(s,n){
 
 function shortDate(s){return s.slice(8,10)+"/"+s.slice(5,7)}
 
+/* UPDATED: Sunday is included only for the six requested markets. */
 function buildKalyanChart(records,id,market="KALYAN"){
  const box=$(id);
  if(!box)return;
@@ -682,23 +684,57 @@ function buildKalyanChart(records,id,market="KALYAN"){
  });
 
  const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
- const dayCount=["KALYAN NIGHT","RAJDHANI NIGHT"].includes(market.toUpperCase())?5:6;
- const dayNames=["MON","TUE","WED","THU","FRI","SAT"].slice(0,dayCount);
 
- let html=`<div class="kalyan-heading">${escapeHTML(market.toUpperCase())} PANEL CHART</div>
- <div class="kalyan-subtitle">Weekly Record | Monday to ${dayCount===5?"Friday":"Saturday"}</div>
+ const sevenDayMarkets=[
+  "LAXMI DAY",
+  "SRIDEVI",
+  "LAXMI DAY NIGHT",
+  "MADHUR DAY",
+  "SRIDEVI NIGHT",
+  "NEO BAZAR"
+ ];
+
+ const marketName=String(market).trim().toUpperCase();
+
+ let dayCount=6;
+
+ if(sevenDayMarkets.includes(marketName)){
+  dayCount=7;
+ }else if(["KALYAN NIGHT","RAJDHANI NIGHT"].includes(marketName)){
+  dayCount=5;
+ }
+
+ const allDays=["MON","TUE","WED","THU","FRI","SAT","SUN"];
+ const dayNames=allDays.slice(0,dayCount);
+
+ let html=`<div class="kalyan-heading">${escapeHTML(marketName)} PANEL CHART</div>
+ <div class="kalyan-subtitle">Weekly Record | Monday to ${dayNames[dayNames.length-1]}</div>
  <div class="kalyan-scroll"><table class="kalyan-table">
- <colgroup><col style="width:12%"><col span="${dayCount}" style="width:${88/dayCount}%"></colgroup>
- <thead><tr><th>WEEK</th>${dayNames.map(day=>`<th>${day}</th>`).join("")}</tr></thead><tbody>`;
+ <colgroup>
+ <col style="width:12%">
+ <col span="${dayCount}" style="width:${88/dayCount}%">
+ </colgroup>
+ <thead>
+ <tr>
+ <th>WEEK</th>
+ ${dayNames.map(day=>`<th>${day}</th>`).join("")}
+ </tr>
+ </thead>
+ <tbody>`;
 
  keys.forEach(w=>{
-  html+=`<tr><td class="week-cell">${shortDate(w)}<br>TO<br>${shortDate(addDays(w,dayCount-1))}</td>`;
+  html+=`<tr>
+  <td class="week-cell">
+  ${shortDate(w)}<br>TO<br>${shortDate(addDays(w,dayCount-1))}
+  </td>`;
 
   for(let i=0;i<dayCount;i++){
-   const d=addDays(w,i),r=weeks[w][d];
+   const d=addDays(w,i);
+   const r=weeks[w][d];
 
    if(r){
     const values=displayResultValues(r);
+
     html+=`<td class="kalyan-day">
      <div class="kalyan-date">${shortDate(d)}</div>
      <div class="kalyan-panel">${escapeHTML(values.open||"---")}</div>
@@ -706,7 +742,10 @@ function buildKalyanChart(records,id,market="KALYAN"){
      <div class="kalyan-panel">${escapeHTML(values.close||"---")}</div>
     </td>`;
    }else{
-    html+=`<td class="kalyan-day"><div class="kalyan-date">${shortDate(d)}</div><div class="kalyan-empty">---</div></td>`;
+    html+=`<td class="kalyan-day">
+     <div class="kalyan-date">${shortDate(d)}</div>
+     <div class="kalyan-empty">---</div>
+    </td>`;
    }
   }
 
