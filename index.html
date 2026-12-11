@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -107,9 +108,7 @@ main>section:not(.hidden){display:block}
  box-shadow:0 3px 9px #d9ad2530;
 }
 
-.market-card.yellow-market .market-name{
- color:#725000;
-}
+.market-card.yellow-market .market-name{color:#725000}
 
 .market-card.yellow-market .time-box{
  background:#fffdf2;
@@ -152,7 +151,6 @@ main>section:not(.hidden){display:block}
 
 @keyframes livePulse{50%{opacity:.35}}
 
-/* Time: ek left aur ek right, compact size */
 .times{
  display:flex;
  align-items:center;
@@ -203,7 +201,6 @@ main>section:not(.hidden){display:block}
  margin:0 0 10px;
 }
 
-/* Daily / Mon-Sat badge */
 .chart-name{
  display:block;
  width:max-content;
@@ -231,7 +228,6 @@ main>section:not(.hidden){display:block}
  color:#1761a0;
 }
 
-/* Chart button schedule badge ke turant neeche */
 .market-chart-button{
  display:block;
  width:auto;
@@ -399,9 +395,7 @@ th{
  background:#f8fbff;
 }
 
-.kalyan-day:nth-child(even){
- background:#f0f7ff;
-}
+.kalyan-day:nth-child(even){background:#f0f7ff}
 
 .kalyan-date{
  font-size:clamp(7px,2.1vw,10px);
@@ -756,8 +750,8 @@ hr{
    <p class="success">Admin Login Successful</p><button onclick="logout()">LOGOUT</button><h3>ADD / UPDATE RESULT</h3>
    <select id="recordMarket" onchange="loadAdminSchedule()"></select>
    <label>Date</label><input id="recordDate" type="date">
-   <label>Open Time (India IST)</label><input id="openTime" type="time">
-   <label>Close Time (India IST)</label><input id="closeTime" type="time">
+   <label>Open Time</label><input id="openTime" type="time">
+   <label>Close Time</label><input id="closeTime" type="time">
    <p class="small">Market ka fixed time automatically aayega.</p>
    <label>Open Panel</label><input id="openResult" placeholder="Example: 145">
    <label>Jodi</label><input id="jodiResult" placeholder="Example: 67">
@@ -893,6 +887,15 @@ function liveMarketResultHTML(r,m){
  if(jodi)parts.push(jodiHTML(jodi));
  if(close)parts.push(escapeHTML(close));
  return parts.length?parts.join("-"):"---";
+}
+
+function hasMarketResult(r){
+ return liveMarketResultHTML(r,activeMarket||"")!=="---";
+}
+
+function setTaglineVisibility(element,r,m){
+ if(!element)return;
+ element.style.display=liveMarketResultHTML(r,m)!=="---"?"block":"none";
 }
 
 const LIVE_EVENT_CACHE=new Map();
@@ -1034,14 +1037,15 @@ function indiaMinutes(){
  return Number(p.find(x=>x.type==="hour").value)*60+Number(p.find(x=>x.type==="minute").value);
 }
 
+/* Display time without IST suffix; timezone calculations remain India-based. */
 function formatISTTime(value){
  if(!value)return "--";
  const m=String(value).match(/^(\d{1,2}):(\d{2})/);
- if(!m)return value+" IST";
+ if(!m)return value;
  let h=Number(m[1]);
  const p=h>=12?"PM":"AM";
  h=h%12||12;
- return String(h).padStart(2,"0")+":"+m[2]+" "+p+" IST";
+ return String(h).padStart(2,"0")+":"+m[2]+" "+p;
 }
 
 function dateText(s){
@@ -1109,13 +1113,6 @@ async function loadAdminSchedule(){
  $("closeTime").value=s.close_time||"";
 }
 
-/*
- Live Updates:
- Event se 10 minute pehle shuru.
- Event ke 20 minute baad tak visible.
- Midnight crossing ka time bhi handle hota hai.
- LIVE badge sirf isi section mein aata hai.
-*/
 function updateLoadingBanner(){
  const now=indiaMinutes();
  const today=indiaDate();
@@ -1216,7 +1213,7 @@ function renderMarkets(){
 
    <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
 
-   <div class="market-tagline">सबसे तेज़ सबसे पहले !!</div>
+   <div class="market-tagline" id="tagline-${id}" style="display:none">सबसे तेज़ सबसे पहले !!</div>
 
    <div class="chart-name ${dayClass}">${escapeHTML(dayLabel)}</div>
 
@@ -1239,6 +1236,7 @@ function renderMarkets(){
 async function loadMarketSummary(m){
  const id=m.replaceAll(" ","-");
  const o=$("open-"+id),c=$("close-"+id),n=$("numbers-"+id);
+ const tagline=$("tagline-"+id);
  if(!o||!c||!n)return;
 
  const sch=FIXED_MARKET_SCHEDULES[m]||{};
@@ -1247,14 +1245,20 @@ async function loadMarketSummary(m){
 
  try{
   const rows=await fetchMarketRows(m,1);
-  if(!rows.length){n.textContent="---";return}
+  if(!rows.length){
+   n.textContent="---";
+   if(tagline)tagline.style.display="none";
+   return;
+  }
   n.innerHTML=liveMarketResultHTML(rows[0],m);
+  setTaglineVisibility(tagline,rows[0],m);
  }catch(e){
   console.error(m+" load:",e);
   n.textContent="DB ERROR: "+(e.message||String(e));
   n.style.fontSize="13px";
   n.style.letterSpacing="0";
   n.style.color="#d92d20";
+  if(tagline)tagline.style.display="none";
  }
 }
 
@@ -1386,13 +1390,12 @@ async function openMarket(m){
  $("marketDetail").innerHTML=`<div class="market-card">
   <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
   <div class="times">
-   <div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME (IST)</div></div>
-   <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
+   <div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME</div></div>
+   <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME</div></div>
   </div>
   <div class="numbers" id="detailNumbers">--- - -- - ---</div>
-  <div class="market-tagline">सबसे तेज़ सबसे पहले !!</div>
+  <div class="market-tagline" id="detailTagline" style="display:none">सबसे तेज़ सबसे पहले !!</div>
   <div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
-  <div class="ist-note">All times shown in Indian Standard Time (IST)</div>
  </div>`;
 
  const s=FIXED_MARKET_SCHEDULES[m]||{};
@@ -1408,12 +1411,19 @@ async function openMarket(m){
   marketRecords=await loadRecordsForMarket(m);
   marketRecords=marketRecords.filter(r=>r.result_date);
 
-  if(marketRecords.length)$("detailNumbers").innerHTML=liveMarketResultHTML(marketRecords[0],m);
+  if(marketRecords.length){
+   $("detailNumbers").innerHTML=liveMarketResultHTML(marketRecords[0],m);
+   setTaglineVisibility($("detailTagline"),marketRecords[0],m);
+  }else{
+   $("detailNumbers").textContent="--- - -- - ---";
+   $("detailTagline").style.display="none";
+  }
 
   fillYearFilter(marketRecords,"marketYear");
   $("marketMonth").value="";
   renderKalyanMarketHistory();
  }catch(e){
+  $("detailTagline").style.display="none";
   $("kalyanMarketChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`;
  }
 }
@@ -1571,6 +1581,10 @@ async function refreshActiveMarketResult(){
   const rows=await fetchMarketRows(activeMarket,1);
   if(rows.length&&$("detailNumbers")){
    $("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],activeMarket);
+   setTaglineVisibility($("detailTagline"),rows[0],activeMarket);
+  }else{
+   if($("detailNumbers"))$("detailNumbers").textContent="--- - -- - ---";
+   if($("detailTagline"))$("detailTagline").style.display="none";
   }
  }catch(e){
   console.warn("Active market refresh:",e);
@@ -1594,7 +1608,9 @@ async function manualRefresh(){
    const rows=await fetchMarketRows(market,1);
    const id=market.replaceAll(" ","-");
    const n=$("numbers-"+id);
+   const tagline=$("tagline-"+id);
    if(n)n.innerHTML=rows.length?liveMarketResultHTML(rows[0],market):"---";
+   if(tagline)setTaglineVisibility(tagline,rows[0]||null,market);
   }catch(e){
    console.warn("Manual refresh:",market,e);
   }
