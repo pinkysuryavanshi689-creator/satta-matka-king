@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KING MADHUR DAY | All Market Live Results, Charts & History</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23101B32'/%3E%3Cpath d='M18 37 L30 15 L48 34 L65 12 L82 37 L75 49 L25 49 Z' fill='%23F5C542'/%3E%3Ctext x='50' y='76' font-size='28' font-weight='bold' text-anchor='middle' fill='%23F5C542'%3ESMK%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23ffffff'/%3E%3Cpath d='M18 37 L30 15 L48 34 L65 12 L82 37 L75 49 L25 49 Z' fill='%23e8ad25'/%3E%3Ctext x='50' y='76' font-size='28' font-weight='bold' text-anchor='middle' fill='%23172033'%3ESMK%3C/text%3E%3C/svg%3E">
 <meta name="description" content="KING MADHUR DAY - Live results, charts and history for Madhur Day, Laxmi Day, Laxmi Day Night, Sridevi, Sridevi Night, Time Bazar, Milan Day, Milan Night, Rajdhani Day, Rajdhani Night, Kalyan, Kalyan Night, Madhur Night, Main Bazar and Neo Bazar.">
 <meta name="keywords" content="KING MADHUR DAY, Madhur Day, Madhur Day Result, Madhur Night, Laxmi Day, Laxmi Day Result, Laxmi Day Night, Sridevi, Sridevi Night, Time Bazar, Milan Day, Milan Night, Rajdhani Day, Rajdhani Night, Kalyan, Kalyan Night, Main Bazar, Neo Bazar, Live Result, Market Chart, Market History">
 <meta name="robots" content="index, follow">
@@ -14,44 +14,82 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
+
+body{
+ margin:0;
+ background:#fff;
+ color:#172033;
+ font-family:Arial,sans-serif;
+}
 
 header{
  display:flex;
  align-items:center;
  justify-content:center;
  gap:12px;
- background:#202c43;
- color:#ffd34e;
+ background:#fff;
+ color:#172033;
  padding:14px;
  font-size:22px;
  font-weight:bold;
+ border-bottom:1px solid #e1e5eb;
+ box-shadow:0 2px 8px #00000008;
 }
+
 .smk-logo{
  width:48px;
  height:48px;
  display:flex;
  align-items:center;
  justify-content:center;
- border:2px solid #f5c542;
+ border:2px solid #e8ad25;
  border-radius:10px;
- background:#101b32;
- color:#f5c542;
+ background:#fff;
+ color:#172033;
  font-size:17px;
  font-weight:900;
- box-shadow:0 0 10px #f5c54255;
 }
 
-nav{display:flex;justify-content:center;gap:8px;background:#172033;padding:10px;flex-wrap:wrap}
-button{border:0;border-radius:6px;padding:11px 14px;background:#e8ad25;color:#171717;font-weight:bold;cursor:pointer}
+nav{
+ display:flex;
+ justify-content:center;
+ gap:8px;
+ background:#fff;
+ padding:10px;
+ flex-wrap:wrap;
+ border-bottom:1px solid #e1e5eb;
+}
+
+button{
+ border:1px solid #d7dce4;
+ border-radius:6px;
+ padding:11px 14px;
+ background:#f4f6f8;
+ color:#172033;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:hover{background:#e9edf2}
 button:disabled{opacity:.6;cursor:wait}
+
 main{max-width:1000px;margin:auto;padding:10px}
 main>section{display:none}
 main>section:not(.hidden){display:block}
 .hidden{display:none!important}
-.card{background:#202c43;border:1px solid #35445f;border-radius:9px;padding:13px;margin:10px 0}
 
-/* WHITE MARKET CARD DESIGN */
+.card{
+ background:#fff;
+ color:#172033;
+ border:1px solid #e0e4ea;
+ border-radius:9px;
+ padding:13px;
+ margin:10px 0;
+ box-shadow:0 2px 7px #00000008;
+}
+
+.card h3{color:#172033}
+
 .market-card{
  background:#fff;
  color:#172033;
@@ -60,8 +98,9 @@ main>section:not(.hidden){display:block}
  margin:12px 0;
  padding:14px;
  text-align:center;
- box-shadow:0 2px 7px #00000012;
+ box-shadow:0 2px 7px #0000000c;
 }
+
 .market-name{
  display:flex;
  align-items:center;
@@ -72,6 +111,7 @@ main>section:not(.hidden){display:block}
  color:#172033;
  margin-bottom:10px;
 }
+
 .live-badge{
  display:inline-flex;
  align-items:center;
@@ -85,6 +125,7 @@ main>section:not(.hidden){display:block}
  font-weight:bold;
  letter-spacing:.5px;
 }
+
 .live-dot{
  width:7px;
  height:7px;
@@ -93,19 +134,36 @@ main>section:not(.hidden){display:block}
  display:inline-block;
  animation:livePulse 1.2s infinite;
 }
-@keyframes livePulse{
- 50%{opacity:.35}
+
+@keyframes livePulse{50%{opacity:.35}}
+
+.times{
+ display:flex;
+ justify-content:space-between;
+ gap:10px;
+ margin:8px 0;
 }
-.times{display:flex;justify-content:space-between;gap:10px;margin:8px 0}
+
 .time-box{
- background:#f0f2f5;
+ background:#f7f8fa;
  border:1px solid #e2e6ec;
  border-radius:6px;
  padding:9px;
  flex:1;
 }
-.time-value{font-size:19px;font-weight:bold;color:#172033}
-.time-label{font-size:11px;color:#667085;margin-top:4px}
+
+.time-value{
+ font-size:19px;
+ font-weight:bold;
+ color:#172033;
+}
+
+.time-label{
+ font-size:11px;
+ color:#667085;
+ margin-top:4px;
+}
+
 .numbers{
  font-size:25px;
  font-weight:bold;
@@ -113,20 +171,24 @@ main>section:not(.hidden){display:block}
  padding:12px 0 5px;
  color:#172033;
 }
+
 .market-tagline{
  color:#e32636;
  font-size:12px;
  font-weight:bold;
  margin:0 0 10px;
 }
+
 .chart-name{
- background:#293954;
+ background:#f0f2f5;
+ border:1px solid #e1e5eb;
  border-radius:5px;
  padding:7px;
- color:#fff;
+ color:#172033;
  font-size:13px;
  font-weight:bold;
 }
+
 .market-chart-button{
  width:auto;
  min-width:125px;
@@ -134,61 +196,386 @@ main>section:not(.hidden){display:block}
  padding:8px 17px;
  font-size:12px;
  border-radius:5px;
+ background:#f4f6f8;
+ color:#172033;
 }
-input,select{width:100%;padding:11px;margin:6px 0;border-radius:6px;border:1px solid #71809a;background:#111a2b;color:white}
-label{display:block;margin-top:10px;font-size:13px;color:#c4cddd}
+
+input,select,textarea{
+ width:100%;
+ padding:11px;
+ margin:6px 0;
+ border-radius:6px;
+ border:1px solid #cfd5de;
+ background:#fff;
+ color:#172033;
+ outline:none;
+}
+
+input:focus,select:focus,textarea:focus{
+ border-color:#8b9bb0;
+ box-shadow:0 0 0 2px #e8edf3;
+}
+
+label{
+ display:block;
+ margin-top:10px;
+ font-size:13px;
+ color:#475467;
+}
+
 .table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:9px 5px;border:1px solid #43516a;text-align:center}
-th{background:#293954;color:#ffd34e}
-.small{font-size:12px;color:#b9c5d8}
-.error{color:#ff8b8b}
-.success{color:#8ee6a0}
-.loading-banner{max-width:1000px;margin:10px auto;padding:0 10px}
-.loading-item{background:#293954;color:#ffd34e;padding:12px;margin:7px 0;border-radius:7px;text-align:center;font-weight:bold;font-size:17px;border:1px solid #52617a}
-.loading-text{color:white;display:block;margin-top:5px;animation:blink 1s infinite}
+
+table{
+ width:100%;
+ border-collapse:collapse;
+ font-size:13px;
+ background:#fff;
+ color:#172033;
+}
+
+th,td{
+ padding:9px 5px;
+ border:1px solid #e0e4ea;
+ text-align:center;
+}
+
+th{
+ background:#f1f3f6;
+ color:#172033;
+}
+
+.small{font-size:12px;color:#667085}
+.error{color:#d92d20}
+.success{color:#16803c}
+
+.loading-banner{
+ max-width:1000px;
+ margin:10px auto;
+ padding:0 10px;
+}
+
+.loading-item{
+ background:#fff;
+ color:#172033;
+ padding:12px;
+ margin:7px 0;
+ border-radius:7px;
+ text-align:center;
+ font-weight:bold;
+ font-size:16px;
+ border:1px solid #d7dce4;
+ box-shadow:0 2px 6px #00000008;
+}
+
+.loading-item .live-badge{margin-bottom:5px}
+
+.loading-text{
+ color:#475467;
+ display:block;
+ margin-top:5px;
+}
+
 .red-jodi{color:#ff3434!important}
-@keyframes blink{50%{opacity:.35}}
-.kalyan-heading{background:#087b43;color:white;text-align:center;padding:12px 5px;font-size:19px;font-weight:bold;border-radius:7px;margin-bottom:7px}
-.kalyan-subtitle{text-align:center;color:#c7d7ce;font-size:11px;margin:7px 0}
-.kalyan-scroll{width:100%;overflow:hidden;border-radius:7px}
-.kalyan-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;background:#f5f5f5;color:#111}
-.kalyan-table th{background:#087b43;color:white;padding:7px 1px;border:1px solid #d0d0d0;font-size:clamp(8px,2.5vw,12px);overflow:hidden}
-.kalyan-table td{border:1px solid #c9c9c9;padding:3px 1px;text-align:center;vertical-align:middle;overflow:hidden}
-.kalyan-table .week-cell{width:12%;background:#e5eee8;color:#111;font-weight:bold;font-size:clamp(7px,2.1vw,10px);line-height:1.4;overflow-wrap:anywhere}
-.kalyan-day{width:14.66%;height:75px;background:#fff}
-.kalyan-date{font-size:clamp(7px,2.1vw,10px);color:#087b43;font-weight:bold;margin-bottom:3px}
-.kalyan-panel{font-size:clamp(9px,2.7vw,15px);font-weight:bold;color:#111;line-height:1.3;overflow-wrap:anywhere}
-.kalyan-jodi{font-size:clamp(10px,2.8vw,15px);font-weight:bold;color:#087b43;line-height:1.3;overflow-wrap:anywhere}
-.kalyan-empty{color:#aaa;font-size:10px}
-.kalyan-filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+
+@keyframes blink{50%{opacity:.45}}
+
+.kalyan-heading{
+ background:#f1f3f6;
+ color:#172033;
+ text-align:center;
+ padding:12px 5px;
+ font-size:19px;
+ font-weight:bold;
+ border:1px solid #d7dce4;
+ border-radius:7px;
+ margin-bottom:7px;
+}
+
+.kalyan-subtitle{
+ text-align:center;
+ color:#667085;
+ font-size:11px;
+ margin:7px 0;
+}
+
+.kalyan-scroll{
+ width:100%;
+ overflow:hidden;
+ border-radius:7px;
+}
+
+.kalyan-table{
+ width:100%;
+ min-width:0;
+ table-layout:fixed;
+ border-collapse:collapse;
+ background:#fff;
+ color:#172033;
+}
+
+.kalyan-table th{
+ background:#f1f3f6;
+ color:#172033;
+ padding:7px 1px;
+ border:1px solid #d7dce4;
+ font-size:clamp(8px,2.5vw,12px);
+ overflow:hidden;
+}
+
+.kalyan-table td{
+ border:1px solid #d7dce4;
+ padding:3px 1px;
+ text-align:center;
+ vertical-align:middle;
+ overflow:hidden;
+}
+
+.kalyan-table .week-cell{
+ width:12%;
+ background:#f5f6f8;
+ color:#172033;
+ font-weight:bold;
+ font-size:clamp(7px,2.1vw,10px);
+ line-height:1.4;
+ overflow-wrap:anywhere;
+}
+
+.kalyan-day{
+ width:14.66%;
+ height:75px;
+ background:#fff;
+}
+
+.kalyan-date{
+ font-size:clamp(7px,2.1vw,10px);
+ color:#667085;
+ font-weight:bold;
+ margin-bottom:3px;
+}
+
+.kalyan-panel{
+ font-size:clamp(9px,2.7vw,15px);
+ font-weight:bold;
+ color:#172033;
+ line-height:1.3;
+ overflow-wrap:anywhere;
+}
+
+.kalyan-jodi{
+ font-size:clamp(10px,2.8vw,15px);
+ font-weight:bold;
+ color:#16803c;
+ line-height:1.3;
+ overflow-wrap:anywhere;
+}
+
+.kalyan-empty{color:#b0b6c0;font-size:10px}
+
+.kalyan-filters{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:10px 0;
+}
+
 .kalyan-filters select{flex:1;min-width:110px}
-.ist-note{text-align:center;color:#b9c5d8;font-size:11px;margin-top:7px}
+
+.ist-note{
+ text-align:center;
+ color:#667085;
+ font-size:11px;
+ margin-top:7px;
+}
+
 .status-line{font-size:12px;margin:8px 0;min-height:16px}
-hr{border:0;border-top:1px solid #43516a;margin:20px 0}
-.today-lucky{max-width:1000px;margin:12px auto;padding:0 10px}
-.lucky-card{background:linear-gradient(135deg,#263650,#172235);border:1px solid #d6a62d;border-radius:10px;padding:14px;text-align:center;box-shadow:0 3px 12px #0005}
-.lucky-title{color:#ffd34e;font-size:20px;font-weight:bold;margin-bottom:9px}
-.golden-title{color:#fff;font-weight:bold;font-size:16px}
-.lucky-date{color:#cbd5e1;font-size:13px;margin:5px 0 9px}
-.golden-number{color:#ffd34e;font-size:27px;font-weight:bold;letter-spacing:5px;padding:5px 0 12px}
-.live-updates{max-width:1000px;margin:10px auto 12px;padding:0 10px}
-.live-card{background:#202c43;border:1px solid #52617a;border-radius:9px;padding:13px;text-align:center}
-.live-title{color:#ffd34e;font-size:19px;font-weight:bold;margin-bottom:6px}
-.live-description{color:#d2d9e5;font-size:13px;margin-bottom:10px}
-.live-empty{color:#b9c5d8;font-size:12px;padding:5px}
-.live-updates .loading-banner{margin:0;padding:0}
+
+hr{
+ border:0;
+ border-top:1px solid #e0e4ea;
+ margin:20px 0;
+}
+
+.today-lucky{
+ max-width:1000px;
+ margin:12px auto;
+ padding:0 10px;
+}
+
+.lucky-card{
+ background:#fff;
+ border:1px solid #e0e4ea;
+ border-radius:10px;
+ padding:14px;
+ text-align:center;
+ box-shadow:0 2px 8px #00000008;
+}
+
+.lucky-title{
+ color:#172033;
+ font-size:20px;
+ font-weight:bold;
+ margin-bottom:9px;
+}
+
+.golden-title{
+ color:#475467;
+ font-weight:bold;
+ font-size:16px;
+}
+
+.lucky-date{
+ color:#667085;
+ font-size:13px;
+ margin:5px 0 9px;
+}
+
+.golden-number{
+ color:#b77905;
+ font-size:27px;
+ font-weight:bold;
+ letter-spacing:5px;
+ padding:5px 0 12px;
+}
+
+.live-updates{
+ max-width:1000px;
+ margin:10px auto 12px;
+ padding:0 10px;
+}
+
+.live-card{
+ background:#fff;
+ border:1px solid #e0e4ea;
+ border-radius:9px;
+ padding:13px;
+ text-align:center;
+ box-shadow:0 2px 7px #00000008;
+}
+
+.live-title{
+ color:#172033;
+ font-size:19px;
+ font-weight:bold;
+ margin-bottom:6px;
+}
+
+.live-description{
+ color:#667085;
+ font-size:13px;
+ margin-bottom:10px;
+}
+
+.live-empty{
+ color:#667085;
+ font-size:12px;
+ padding:5px;
+}
+
+.live-updates .loading-banner{
+ margin:0;
+ padding:0;
+}
+
 .matka-jodi-section{margin:14px 0}
-.matka-jodi-heading{background:#293954;color:#ffd34e;text-align:center;font-size:21px;font-weight:bold;padding:14px;border:1px solid #d6a62d;border-radius:9px;margin-bottom:12px}
-.panna-chart-grid,.all22-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
-.panna-card,.all22-card{background:#172235;border:1px solid #52617a;border-radius:8px;padding:10px;text-align:center}
-.panna-digit{font-size:19px;color:#ffd34e;font-weight:bold;margin-bottom:7px}
-.panna-values{font-size:13px;line-height:1.8;word-spacing:4px;color:#fff}
+
+.matka-jodi-heading{
+ background:#f1f3f6;
+ color:#172033;
+ text-align:center;
+ font-size:21px;
+ font-weight:bold;
+ padding:14px;
+ border:1px solid #d7dce4;
+ border-radius:9px;
+ margin-bottom:12px;
+}
+
+.panna-chart-grid,.all22-grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(135px,1fr));
+ gap:9px;
+}
+
+.panna-card,.all22-card{
+ background:#fff;
+ border:1px solid #e0e4ea;
+ border-radius:8px;
+ padding:10px;
+ text-align:center;
+}
+
+.panna-digit{
+ font-size:19px;
+ color:#172033;
+ font-weight:bold;
+ margin-bottom:7px;
+}
+
+.panna-values{
+ font-size:13px;
+ line-height:1.8;
+ word-spacing:4px;
+ color:#475467;
+}
+
 .all22-card{grid-column:span 1}
-.all22-title{color:#ffd34e;font-weight:bold;font-size:15px;margin-bottom:8px}
-.all22-values{font-size:12px;line-height:1.8;word-break:normal;color:#fff}
-.chart-subheading{color:#ffd34e;text-align:center;font-weight:bold;margin:17px 0 10px;font-size:17px}
-.single-ank-toggle{cursor:pointer;border:1px solid #52617a;border-radius:8px;padding:12px;background:#172235;user-select:none}
+
+.all22-title{
+ color:#172033;
+ font-weight:bold;
+ font-size:15px;
+ margin-bottom:8px;
+}
+
+.all22-values{
+ font-size:12px;
+ line-height:1.8;
+ word-break:normal;
+ color:#475467;
+}
+
+.chart-subheading{
+ color:#172033;
+ text-align:center;
+ font-weight:bold;
+ margin:17px 0 10px;
+ font-size:17px;
+}
+
+.single-ank-toggle{
+ cursor:pointer;
+ border:1px solid #d7dce4;
+ border-radius:8px;
+ padding:12px;
+ background:#f7f8fa;
+ user-select:none;
+}
+
+#adminBox,#loginBox{color:#172033}
+
+.floating-controls{
+ position:fixed;
+ right:14px;
+ bottom:18px;
+ z-index:9999;
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+}
+
+.floating-controls button{
+ width:46px;
+ height:46px;
+ padding:0;
+ border-radius:50%;
+ font-size:22px;
+ box-shadow:0 3px 12px #00000020;
+ opacity:.95;
+ background:#fff;
+ color:#172033;
+ border:1px solid #d7dce4;
+}
+
 @media(max-width:500px){
  header{font-size:19px}
  .time-value{font-size:16px}
@@ -201,8 +588,6 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
  .numbers{font-size:23px}
  .market-chart-button{min-width:115px;padding:8px 14px}
 }
-.floating-controls{position:fixed;right:14px;bottom:18px;z-index:9999;display:flex;flex-direction:column;gap:9px}
-.floating-controls button{width:46px;height:46px;padding:0;border-radius:50%;font-size:22px;box-shadow:0 3px 12px #0008;opacity:.92}
 </style>
 </head>
 <body>
@@ -226,7 +611,7 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
 <div class="live-updates"><div class="live-card">
  <div class="live-title">क्या आप अपना बाज़ार वेबसाइट पर लाइव करवाना चाहते हैं?</div>
  <div class="live-description">अपने बाज़ार का विज्ञापन, प्रचार या लाइव रिजल्ट हमारी वेबसाइट पर दिखवाने के लिए संपर्क करें।</div>
- <div style="color:#ffd34e;font-weight:bold;margin:8px 0">वेबसाइट संचालक: 𝓢</div>
+ <div style="color:#b77905;font-weight:bold;margin:8px 0">वेबसाइट संचालक: 𝓢</div>
  <div class="live-description">अपने बाज़ार को 24 घंटे के अंदर वेबसाइट पर लाइव करवाने के लिए अभी WhatsApp पर संदेश भेजें।</div>
  <a href="https://wa.me/919713929588" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#25D366;color:#071b0d;text-decoration:none;font-weight:bold;padding:11px 18px;border-radius:7px">WhatsApp पर मैसेज करें</a>
 </div></div>
@@ -432,7 +817,6 @@ function jodiHTML(value){
  return RED_JODIS.has(v)?`<span class="red-jodi">${escapeHTML(v)}</span>`:escapeHTML(v);
 }
 
-/* Existing split trailing-zero display normalization. */
 function displayResultValues(r){
  let open=String(r?.open_result??"").trim();
  let jodi=String(r?.jodi_result??"").trim();
@@ -452,7 +836,6 @@ function liveMarketResultHTML(r,m){
  return parts.length?parts.join("-"):"---";
 }
 
-/* Live Updates result cache: one active request per market/date. */
 const LIVE_EVENT_CACHE=new Map();
 
 function liveEventResultText(record,event){
@@ -549,6 +932,11 @@ async function loadPublicMarketConfig(){
    FIXED_MARKET_SCHEDULES[name]={
     open_time:x.open_time||FIXED_MARKET_SCHEDULES[name].open_time||"",
     close_time:x.close_time||FIXED_MARKET_SCHEDULES[name].close_time||""
+   };
+  }else if(x.open_time||x.close_time){
+   FIXED_MARKET_SCHEDULES[name]={
+    open_time:x.open_time||"",
+    close_time:x.close_time||""
    };
   }
  }
@@ -662,7 +1050,13 @@ async function loadAdminSchedule(){
  $("closeTime").value=s.close_time||"";
 }
 
-/* Live Updates: keeps the original 20-minute display window. */
+/*
+ Live Updates:
+ Event se 10 minute pehle shuru.
+ Event ke 20 minute baad tak visible.
+ Midnight crossing ka time bhi handle hota hai.
+ LIVE badge sirf isi section mein aata hai.
+*/
 function updateLoadingBanner(){
  const now=indiaMinutes();
  const today=indiaDate();
@@ -682,11 +1076,24 @@ function updateLoadingBanner(){
 
   if(openAt===null||closeAt===null)continue;
 
-  for(const event of [{label:"OPEN",at:openAt},{label:"CLOSE",at:closeAt}]){
-   const elapsed=(now-event.at+1440)%1440;
-   if(elapsed>=0&&elapsed<20){
-    items.push({market,label:event.label,time:event.at,elapsed});
-   }
+  for(const event of [
+   {label:"OPEN",at:openAt},
+   {label:"CLOSE",at:closeAt}
+  ]){
+   let elapsed=(now-event.at+1440)%1440;
+
+   /* Signed difference: midnight ke paar bhi sahi calculation. */
+   if(elapsed>720)elapsed-=1440;
+
+   if(elapsed < -10 || elapsed >= 20)continue;
+
+   items.push({
+    market,
+    label:event.label,
+    time:event.at,
+    elapsed,
+    before:elapsed<0
+   });
   }
  }
 
@@ -699,10 +1106,20 @@ function updateLoadingBanner(){
    const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
    const result=cached?.record?liveEventResultText(cached.record,x.label):"";
 
-   return `<div class="loading-item">${escapeHTML(x.market.toUpperCase())}
-    <span class="loading-text">${result
-     ?escapeHTML(x.label)+" RESULT · "+escapeHTML(result)
-     :escapeHTML(x.label)+" · LOADING..."}</span>
+   let message;
+
+   if(x.before){
+    message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
+   }else{
+    message=result
+     ?x.label+" RESULT · "+result
+     :x.label+" · LOADING...";
+   }
+
+   return `<div class="loading-item">
+    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+    <div>${escapeHTML(x.market.toUpperCase())}</div>
+    <span class="loading-text">${escapeHTML(message)}</span>
    </div>`;
   }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
  }
@@ -710,9 +1127,9 @@ function updateLoadingBanner(){
  const banner=$("loadingBanner");
  if(banner)banner.classList.remove("hidden");
 
- /* Fetch the result without blocking the 1-second timing check. */
+ /* Result fetch sirf event start hone ke baad. */
  if(db){
-  items.forEach(x=>{
+  items.filter(x=>!x.before).forEach(x=>{
    const key=x.market+"_"+today;
    const cached=LIVE_EVENT_CACHE.get(key);
 
@@ -733,10 +1150,7 @@ function renderMarkets(){
  $("marketList").innerHTML=list.map(m=>{
   const id=m.replaceAll(" ","-");
   return `<div class="market-card">
-   <div class="market-name">
-    ${escapeHTML(m.toUpperCase())}
-    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
-   </div>
+   <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
    <div class="times">
     <div class="time-box"><div class="time-value" id="open-${id}">--</div><div class="time-label">OPEN TIME (IST)</div></div>
     <div class="time-box"><div class="time-value" id="close-${id}">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
@@ -769,7 +1183,7 @@ async function loadMarketSummary(m){
   n.textContent="DB ERROR: "+(e.message||String(e));
   n.style.fontSize="13px";
   n.style.letterSpacing="0";
-  n.style.color="#ff8b8b";
+  n.style.color="#d92d20";
  }
 }
 
@@ -787,7 +1201,6 @@ function addDays(s,n){
 
 function shortDate(s){return s.slice(8,10)+"/"+s.slice(5,7)}
 
-/* UPDATED: Sunday is included only for the six requested markets. */
 function buildKalyanChart(records,id,market="KALYAN"){
  const box=$(id);
  if(!box)return;
@@ -816,7 +1229,6 @@ function buildKalyanChart(records,id,market="KALYAN"){
  ];
 
  const marketName=String(market).trim().toUpperCase();
-
  let dayCount=6;
 
  if(sevenDayMarkets.includes(marketName)){
@@ -901,10 +1313,7 @@ async function openMarket(m){
  showPage("marketPage");
 
  $("marketDetail").innerHTML=`<div class="market-card">
-  <div class="market-name">
-   ${escapeHTML(m.toUpperCase())}
-   <span class="live-badge"><span class="live-dot"></span>LIVE</span>
-  </div>
+  <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
   <div class="times">
    <div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME (IST)</div></div>
    <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
@@ -1097,12 +1506,6 @@ async function refreshActiveMarketResult(){
  }
 }
 
-/*
- * Manual refresh:
- * No click lock and no debounce.
- * Every button click starts its own refresh request.
- * Ten clicks can start ten separate refreshes.
- */
 async function manualRefresh(){
  if(!db)return;
 
@@ -1207,10 +1610,9 @@ function updateDailyGoldenAnk(){
 updateDailyGoldenAnk();
 start();
 
-/* Live Updates timing check runs every second. */
 setInterval(updateLoadingBanner,1000);
 
-/* No automatic 30-second data refresh. Refresh happens on every manual button click. */
+/* Automatic 30-second data refresh disabled. Manual refresh only. */
 </script>
 </body>
 </html>
