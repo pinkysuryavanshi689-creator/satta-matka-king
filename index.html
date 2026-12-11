@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -893,11 +892,6 @@ function hasMarketResult(r){
  return liveMarketResultHTML(r,activeMarket||"")!=="---";
 }
 
-function setTaglineVisibility(element,r,m){
- if(!element)return;
- element.style.display=liveMarketResultHTML(r,m)!=="---"?"block":"none";
-}
-
 const LIVE_EVENT_CACHE=new Map();
 
 function liveEventResultText(record,event){
@@ -1175,6 +1169,7 @@ function updateLoadingBanner(){
     <span class="live-badge"><span class="live-dot"></span>LIVE</span>
     <div>${escapeHTML(x.market.toUpperCase())}</div>
     <span class="loading-text">${escapeHTML(message)}</span>
+    ${result ? '<div class="market-tagline" style="margin-top:6px;margin-bottom:0">सबसे तेज़ सबसे पहले !!</div>' : ''}
    </div>`;
   }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
  }
@@ -1213,8 +1208,6 @@ function renderMarkets(){
 
    <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
 
-   <div class="market-tagline" id="tagline-${id}" style="display:none">सबसे तेज़ सबसे पहले !!</div>
-
    <div class="chart-name ${dayClass}">${escapeHTML(dayLabel)}</div>
 
    <button class="market-chart-button" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
@@ -1236,7 +1229,6 @@ function renderMarkets(){
 async function loadMarketSummary(m){
  const id=m.replaceAll(" ","-");
  const o=$("open-"+id),c=$("close-"+id),n=$("numbers-"+id);
- const tagline=$("tagline-"+id);
  if(!o||!c||!n)return;
 
  const sch=FIXED_MARKET_SCHEDULES[m]||{};
@@ -1247,18 +1239,15 @@ async function loadMarketSummary(m){
   const rows=await fetchMarketRows(m,1);
   if(!rows.length){
    n.textContent="---";
-   if(tagline)tagline.style.display="none";
    return;
   }
   n.innerHTML=liveMarketResultHTML(rows[0],m);
-  setTaglineVisibility(tagline,rows[0],m);
  }catch(e){
   console.error(m+" load:",e);
   n.textContent="DB ERROR: "+(e.message||String(e));
   n.style.fontSize="13px";
   n.style.letterSpacing="0";
   n.style.color="#d92d20";
-  if(tagline)tagline.style.display="none";
  }
 }
 
@@ -1394,7 +1383,6 @@ async function openMarket(m){
    <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME</div></div>
   </div>
   <div class="numbers" id="detailNumbers">--- - -- - ---</div>
-  <div class="market-tagline" id="detailTagline" style="display:none">सबसे तेज़ सबसे पहले !!</div>
   <div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
  </div>`;
 
@@ -1413,17 +1401,14 @@ async function openMarket(m){
 
   if(marketRecords.length){
    $("detailNumbers").innerHTML=liveMarketResultHTML(marketRecords[0],m);
-   setTaglineVisibility($("detailTagline"),marketRecords[0],m);
   }else{
    $("detailNumbers").textContent="--- - -- - ---";
-   $("detailTagline").style.display="none";
   }
 
   fillYearFilter(marketRecords,"marketYear");
   $("marketMonth").value="";
   renderKalyanMarketHistory();
  }catch(e){
-  $("detailTagline").style.display="none";
   $("kalyanMarketChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`;
  }
 }
@@ -1581,10 +1566,8 @@ async function refreshActiveMarketResult(){
   const rows=await fetchMarketRows(activeMarket,1);
   if(rows.length&&$("detailNumbers")){
    $("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],activeMarket);
-   setTaglineVisibility($("detailTagline"),rows[0],activeMarket);
   }else{
    if($("detailNumbers"))$("detailNumbers").textContent="--- - -- - ---";
-   if($("detailTagline"))$("detailTagline").style.display="none";
   }
  }catch(e){
   console.warn("Active market refresh:",e);
@@ -1608,9 +1591,7 @@ async function manualRefresh(){
    const rows=await fetchMarketRows(market,1);
    const id=market.replaceAll(" ","-");
    const n=$("numbers-"+id);
-   const tagline=$("tagline-"+id);
    if(n)n.innerHTML=rows.length?liveMarketResultHTML(rows[0],market):"---";
-   if(tagline)setTaglineVisibility(tagline,rows[0]||null,market);
   }catch(e){
    console.warn("Manual refresh:",market,e);
   }
