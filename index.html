@@ -96,9 +96,25 @@ main>section:not(.hidden){display:block}
  border:1px solid #d7dce4;
  border-radius:9px;
  margin:12px 0;
- padding:14px;
+ padding:13px;
  text-align:center;
  box-shadow:0 2px 7px #0000000c;
+}
+
+/* Sirf Kalyan, Kalyan Night aur Neo Bazar yellow */
+.market-card.yellow-market{
+ background:#fff8d9;
+ border:1px solid #e7c447;
+ box-shadow:0 3px 9px #d9ad2530;
+}
+
+.market-card.yellow-market .market-name{
+ color:#725000;
+}
+
+.market-card.yellow-market .time-box{
+ background:#fffdf2;
+ border-color:#e8d58b;
 }
 
 .market-name{
@@ -109,7 +125,7 @@ main>section:not(.hidden){display:block}
  font-size:19px;
  font-weight:bold;
  color:#172033;
- margin-bottom:10px;
+ margin-bottom:5px;
 }
 
 .live-badge{
@@ -137,25 +153,31 @@ main>section:not(.hidden){display:block}
 
 @keyframes livePulse{50%{opacity:.35}}
 
+/* Time: ek left aur ek right, compact size */
 .times{
  display:flex;
- justify-content:center;
- gap:7px;
- max-width:420px;
- margin:8px auto;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ width:100%;
+ margin:9px auto 5px;
 }
 
 .time-box{
  background:#f7f9fc;
  border:1px solid #e0e5ec;
  border-radius:6px;
- padding:7px 4px;
- flex:1;
- min-width:0;
+ padding:5px 9px;
+ width:auto;
+ min-width:105px;
+ flex:0 1 auto;
 }
 
+.time-box:first-child{text-align:left}
+.time-box:last-child{text-align:right}
+
 .time-value{
- font-size:16px;
+ font-size:14px;
  font-weight:bold;
  color:#172033;
  white-space:nowrap;
@@ -182,24 +204,40 @@ main>section:not(.hidden){display:block}
  margin:0 0 10px;
 }
 
+/* Daily / Mon-Sat badge */
 .chart-name{
- display:inline-block;
+ display:block;
+ width:max-content;
  min-width:105px;
  padding:7px 15px;
- margin:5px auto 2px;
- border:1px solid #b9e4c8;
+ margin:7px auto 0;
+ border:1px solid #a9c9f3;
  border-radius:5px;
- background:#e8f7ed;
- color:#168044;
+ background:#eaf3ff;
+ color:#1761a0;
  font-size:13px;
  font-weight:700;
  text-align:center;
 }
 
+.chart-name.daily-label{
+ background:#e8f7ed;
+ border-color:#b9e4c8;
+ color:#168044;
+}
+
+.chart-name.weekday-label{
+ background:#eaf3ff;
+ border-color:#b9c9f3;
+ color:#1761a0;
+}
+
+/* Chart button schedule badge ke turant neeche */
 .market-chart-button{
+ display:block;
  width:auto;
  min-width:125px;
- margin-top:9px;
+ margin:7px auto 3px;
  padding:9px 20px;
  font-size:12px;
  font-weight:700;
@@ -296,13 +334,13 @@ th{
 @keyframes blink{50%{opacity:.45}}
 
 .kalyan-heading{
- background:#f1f3f6;
- color:#172033;
+ background:#fff3c4;
+ color:#725000;
  text-align:center;
  padding:12px 5px;
  font-size:19px;
  font-weight:bold;
- border:1px solid #d7dce4;
+ border:1px solid #ead27a;
  border-radius:7px;
  margin-bottom:7px;
 }
@@ -330,16 +368,16 @@ th{
 }
 
 .kalyan-table th{
- background:#f1f3f6;
- color:#172033;
+ background:#eaf3ff;
+ color:#174f83;
  padding:7px 1px;
- border:1px solid #d7dce4;
+ border:1px solid #c9d9ed;
  font-size:clamp(8px,2.5vw,12px);
  overflow:hidden;
 }
 
 .kalyan-table td{
- border:1px solid #d7dce4;
+ border:1px solid #d7e1ed;
  padding:3px 1px;
  text-align:center;
  vertical-align:middle;
@@ -348,8 +386,8 @@ th{
 
 .kalyan-table .week-cell{
  width:12%;
- background:#f5f6f8;
- color:#172033;
+ background:#fff3d2;
+ color:#725000;
  font-weight:bold;
  font-size:clamp(7px,2.1vw,10px);
  line-height:1.4;
@@ -359,7 +397,11 @@ th{
 .kalyan-day{
  width:14.66%;
  height:75px;
- background:#fff;
+ background:#f8fbff;
+}
+
+.kalyan-day:nth-child(even){
+ background:#f0f7ff;
 }
 
 .kalyan-date{
@@ -495,13 +537,13 @@ hr{
 .matka-jodi-section{margin:14px 0}
 
 .matka-jodi-heading{
- background:#f1f3f6;
- color:#172033;
+ background:#fff3d2;
+ color:#725000;
  text-align:center;
  font-size:21px;
  font-weight:bold;
  padding:14px;
- border:1px solid #d7dce4;
+ border:1px solid #ead27a;
  border-radius:9px;
  margin-bottom:12px;
 }
@@ -594,14 +636,14 @@ hr{
 
 @media(max-width:500px){
  header{font-size:19px}
- .time-value{font-size:14px}
- .time-label{font-size:9px}
- .times{max-width:100%;gap:6px}
+ .time-value{font-size:12px}
+ .time-box{min-width:92px;padding:5px 7px}
+ .times{width:100%;gap:8px}
  .kalyan-table th{padding:5px 0}
  .kalyan-table td{padding:2px 0}
  .kalyan-day{height:65px}
  .kalyan-heading{font-size:17px}
- .market-card{padding:11px}
+ .market-card{padding:10px}
  .market-name{font-size:17px}
  .numbers{font-size:23px}
  .market-chart-button{min-width:115px;padding:8px 14px}
@@ -1159,22 +1201,35 @@ function updateLoadingBanner(){
  }
 }
 
+/* Home market cards */
 function renderMarkets(){
  const q=$("marketSearch").value.toLowerCase();
  const list=markets.filter(m=>m.toLowerCase().includes(q));
 
  $("marketList").innerHTML=list.map(m=>{
   const id=m.replaceAll(" ","-");
-  return `<div class="market-card">
+  const yellowMarket=["Kalyan","Kalyan Night","Neo Bazar"].includes(m);
+  const dayLabel=marketDayLabel(m);
+  const dayClass=dayLabel==="Daily"?"daily-label":"weekday-label";
+
+  return `<div class="market-card ${yellowMarket?"yellow-market":""}">
    <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+
+   <div class="chart-name ${dayClass}">${escapeHTML(dayLabel)}</div>
+
+   <button class="market-chart-button" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
+
    <div class="times">
-    <div class="time-box"><div class="time-value" id="open-${id}">--</div><div class="time-label">OPEN TIME (IST)</div></div>
-    <div class="time-box"><div class="time-value" id="close-${id}">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
+    <div class="time-box" aria-label="Open time">
+     <div class="time-value" id="open-${id}">--</div>
+    </div>
+    <div class="time-box" aria-label="Close time">
+     <div class="time-value" id="close-${id}">--</div>
+    </div>
    </div>
+
    <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
    <div class="market-tagline">सबसे तेज़ सबसे पहले !!</div>
-   <div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
-   <button class="market-chart-button" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
   </div>`;
  }).join("");
 
