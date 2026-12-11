@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -1215,6 +1214,10 @@ function renderMarkets(){
   return `<div class="market-card ${yellowMarket?"yellow-market":""}">
    <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
 
+   <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
+
+   <div class="market-tagline">सबसे तेज़ सबसे पहले !!</div>
+
    <div class="chart-name ${dayClass}">${escapeHTML(dayLabel)}</div>
 
    <button class="market-chart-button" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
@@ -1227,9 +1230,6 @@ function renderMarkets(){
      <div class="time-value" id="close-${id}">--</div>
     </div>
    </div>
-
-   <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
-   <div class="market-tagline">सबसे तेज़ सबसे पहले !!</div>
   </div>`;
  }).join("");
 
