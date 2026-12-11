@@ -139,29 +139,32 @@ main>section:not(.hidden){display:block}
 
 .times{
  display:flex;
- justify-content:space-between;
- gap:10px;
- margin:8px 0;
+ justify-content:center;
+ gap:7px;
+ max-width:420px;
+ margin:8px auto;
 }
 
 .time-box{
- background:#f7f8fa;
- border:1px solid #e2e6ec;
+ background:#f7f9fc;
+ border:1px solid #e0e5ec;
  border-radius:6px;
- padding:9px;
+ padding:7px 4px;
  flex:1;
+ min-width:0;
 }
 
 .time-value{
- font-size:19px;
+ font-size:16px;
  font-weight:bold;
  color:#172033;
+ white-space:nowrap;
 }
 
 .time-label{
- font-size:11px;
+ font-size:10px;
  color:#667085;
- margin-top:4px;
+ margin-top:3px;
 }
 
 .numbers{
@@ -180,24 +183,37 @@ main>section:not(.hidden){display:block}
 }
 
 .chart-name{
- background:#f0f2f5;
- border:1px solid #e1e5eb;
+ display:inline-block;
+ min-width:105px;
+ padding:7px 15px;
+ margin:5px auto 2px;
+ border:1px solid #b9e4c8;
  border-radius:5px;
- padding:7px;
- color:#172033;
+ background:#e8f7ed;
+ color:#168044;
  font-size:13px;
- font-weight:bold;
+ font-weight:700;
+ text-align:center;
 }
 
 .market-chart-button{
  width:auto;
  min-width:125px;
- margin-top:8px;
- padding:8px 17px;
+ margin-top:9px;
+ padding:9px 20px;
  font-size:12px;
+ font-weight:700;
+ letter-spacing:.4px;
+ border:1px solid #1675bd;
  border-radius:5px;
- background:#f4f6f8;
- color:#172033;
+ background:linear-gradient(180deg,#2798e8 0%,#0874c5 100%);
+ color:#fff;
+ box-shadow:0 2px 4px rgba(0,80,150,.18);
+}
+
+.market-chart-button:hover{
+ background:linear-gradient(180deg,#1685d5 0%,#075fa5 100%);
+ color:#fff;
 }
 
 input,select,textarea{
@@ -578,7 +594,9 @@ hr{
 
 @media(max-width:500px){
  header{font-size:19px}
- .time-value{font-size:16px}
+ .time-value{font-size:14px}
+ .time-label{font-size:9px}
+ .times{max-width:100%;gap:6px}
  .kalyan-table th{padding:5px 0}
  .kalyan-table td{padding:2px 0}
  .kalyan-day{height:65px}
@@ -1082,7 +1100,6 @@ function updateLoadingBanner(){
   ]){
    let elapsed=(now-event.at+1440)%1440;
 
-   /* Signed difference: midnight ke paar bhi sahi calculation. */
    if(elapsed>720)elapsed-=1440;
 
    if(elapsed < -10 || elapsed >= 20)continue;
@@ -1127,7 +1144,6 @@ function updateLoadingBanner(){
  const banner=$("loadingBanner");
  if(banner)banner.classList.remove("hidden");
 
- /* Result fetch sirf event start hone ke baad. */
  if(db){
   items.filter(x=>!x.before).forEach(x=>{
    const key=x.market+"_"+today;
