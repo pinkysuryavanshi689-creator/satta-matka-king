@@ -50,14 +50,91 @@ main>section{display:none}
 main>section:not(.hidden){display:block}
 .hidden{display:none!important}
 .card{background:#202c43;border:1px solid #35445f;border-radius:9px;padding:13px;margin:10px 0}
-.market-card{background:#202c43;border:1px solid #52617a;border-radius:9px;margin:12px 0;padding:14px;text-align:center}
-.market-name{font-size:19px;font-weight:bold;color:#ffd34e;margin-bottom:10px}
+
+/* WHITE MARKET CARD DESIGN */
+.market-card{
+ background:#fff;
+ color:#172033;
+ border:1px solid #d7dce4;
+ border-radius:9px;
+ margin:12px 0;
+ padding:14px;
+ text-align:center;
+ box-shadow:0 2px 7px #00000012;
+}
+.market-name{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:9px;
+ font-size:19px;
+ font-weight:bold;
+ color:#172033;
+ margin-bottom:10px;
+}
+.live-badge{
+ display:inline-flex;
+ align-items:center;
+ gap:5px;
+ background:#e9f8ef;
+ color:#138443;
+ border:1px solid #b9e7c9;
+ border-radius:20px;
+ padding:4px 9px;
+ font-size:10px;
+ font-weight:bold;
+ letter-spacing:.5px;
+}
+.live-dot{
+ width:7px;
+ height:7px;
+ border-radius:50%;
+ background:#16a34a;
+ display:inline-block;
+ animation:livePulse 1.2s infinite;
+}
+@keyframes livePulse{
+ 50%{opacity:.35}
+}
 .times{display:flex;justify-content:space-between;gap:10px;margin:8px 0}
-.time-box{background:#111a2b;border-radius:6px;padding:9px;flex:1}
-.time-value{font-size:19px;font-weight:bold;color:#ffd34e}
-.time-label{font-size:11px;color:#c4cddd;margin-top:4px}
-.numbers{font-size:25px;font-weight:bold;letter-spacing:1px;padding:12px 0;color:white}
-.chart-name{background:#293954;border-radius:6px;padding:10px;color:#ffd34e;font-weight:bold}
+.time-box{
+ background:#f0f2f5;
+ border:1px solid #e2e6ec;
+ border-radius:6px;
+ padding:9px;
+ flex:1;
+}
+.time-value{font-size:19px;font-weight:bold;color:#172033}
+.time-label{font-size:11px;color:#667085;margin-top:4px}
+.numbers{
+ font-size:25px;
+ font-weight:bold;
+ letter-spacing:1px;
+ padding:12px 0 5px;
+ color:#172033;
+}
+.market-tagline{
+ color:#e32636;
+ font-size:12px;
+ font-weight:bold;
+ margin:0 0 10px;
+}
+.chart-name{
+ background:#293954;
+ border-radius:5px;
+ padding:7px;
+ color:#fff;
+ font-size:13px;
+ font-weight:bold;
+}
+.market-chart-button{
+ width:auto;
+ min-width:125px;
+ margin-top:8px;
+ padding:8px 17px;
+ font-size:12px;
+ border-radius:5px;
+}
 input,select{width:100%;padding:11px;margin:6px 0;border-radius:6px;border:1px solid #71809a;background:#111a2b;color:white}
 label{display:block;margin-top:10px;font-size:13px;color:#c4cddd}
 .table-wrap{overflow-x:auto}
@@ -119,6 +196,10 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
  .kalyan-table td{padding:2px 0}
  .kalyan-day{height:65px}
  .kalyan-heading{font-size:17px}
+ .market-card{padding:11px}
+ .market-name{font-size:17px}
+ .numbers{font-size:23px}
+ .market-chart-button{min-width:115px;padding:8px 14px}
 }
 .floating-controls{position:fixed;right:14px;bottom:18px;z-index:9999;display:flex;flex-direction:column;gap:9px}
 .floating-controls button{width:46px;height:46px;padding:0;border-radius:50%;font-size:22px;box-shadow:0 3px 12px #0008;opacity:.92}
@@ -130,7 +211,6 @@ hr{border:0;border-top:1px solid #43516a;margin:20px 0}
  <span class="smk-logo">SMK</span>
  <span>SATTA MATKA KING 👑</span>
 </header>
-
 
 <div class="today-lucky"><div class="lucky-card">
  <div class="lucky-title">Today Lucky Number</div><div class="golden-title">Golden Ank</div>
@@ -653,14 +733,18 @@ function renderMarkets(){
  $("marketList").innerHTML=list.map(m=>{
   const id=m.replaceAll(" ","-");
   return `<div class="market-card">
-   <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+   <div class="market-name">
+    ${escapeHTML(m.toUpperCase())}
+    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+   </div>
    <div class="times">
     <div class="time-box"><div class="time-value" id="open-${id}">--</div><div class="time-label">OPEN TIME (IST)</div></div>
     <div class="time-box"><div class="time-value" id="close-${id}">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
    </div>
    <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
+   <div class="market-tagline">सबसे तेज़ सबसे पहले !!</div>
    <div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
-   <button style="width:100%;margin-top:10px" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
+   <button class="market-chart-button" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
   </div>`;
  }).join("");
 
@@ -817,12 +901,16 @@ async function openMarket(m){
  showPage("marketPage");
 
  $("marketDetail").innerHTML=`<div class="market-card">
-  <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+  <div class="market-name">
+   ${escapeHTML(m.toUpperCase())}
+   <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+  </div>
   <div class="times">
    <div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME (IST)</div></div>
    <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME (IST)</div></div>
   </div>
   <div class="numbers" id="detailNumbers">--- - -- - ---</div>
+  <div class="market-tagline">सबसे तेज़ सबसे पहले !!</div>
   <div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
   <div class="ist-note">All times shown in Indian Standard Time (IST)</div>
  </div>`;
