@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -312,7 +311,6 @@ function normalizeRecord(r,m){
  return{id:r.id,result_date:r[c.date],open_result:r[c.open],jodi_result:r[c.jodi],close_result:r[c.close]};
 }
 
-/* Keep saved results without an expiry time */
 function marketCacheKey(m,kind){return "smk_cache_"+kind+"_"+m}
 
 function readMarketCache(m,kind){
@@ -494,23 +492,38 @@ function marketDayLabel(m){
  return "";
 }
 
-/* Restore custom markets and their schedules from the previous visit */
+/* Restore the complete last-saved market list before the page renders */
 function restoreCachedPublicMarketConfig(){
  try{
-  const saved=JSON.parse(localStorage.getItem("smk_public_market_config")||"null");
-  if(!saved)return;
+  const raw=localStorage.getItem("smk_public_market_config");
+  if(!raw)return false;
 
-  if(Array.isArray(saved.markets)&&saved.markets.length){
-   markets=saved.markets;
-  }
+  const saved=JSON.parse(raw);
+  if(!saved||!Array.isArray(saved.markets))return false;
+
+  const savedNames=saved.markets.filter(x=>typeof x==="string"&&x.trim());
+  const combined=[...DEFAULT_MARKETS,...savedNames];
+  const seen=new Set();
+
+  markets=combined.filter(name=>{
+   const key=name.trim().toLowerCase();
+   if(!key||seen.has(key))return false;
+   seen.add(key);
+   return true;
+  });
+
   if(saved.meta&&typeof saved.meta==="object"){
    CUSTOM_MARKET_META=saved.meta;
   }
+
   if(saved.schedules&&typeof saved.schedules==="object"){
    Object.assign(FIXED_MARKET_SCHEDULES,saved.schedules);
   }
+
+  return true;
  }catch(e){
   console.warn("Saved market configuration unavailable:",e);
+  return false;
  }
 }
 
@@ -558,6 +571,7 @@ async function loadPublicMarketConfig(){
 
  markets=ordered;
 
+ /* Save every active market name and its schedule for the next page refresh */
  try{
   localStorage.setItem("smk_public_market_config",JSON.stringify({
    markets:markets,
@@ -719,7 +733,6 @@ function updateLoadingBanner(){
  }
 }
 
-/* Build one card without rebuilding the existing market list */
 function marketCardHTML(m){
  const id=m.replaceAll(" ","-");
  const yellowMarket=["Kalyan","Kalyan Night","Neo Bazar"].includes(m);
@@ -741,7 +754,7 @@ function marketCardHTML(m){
  </div>`;
 }
 
-/* Initial render uses saved market names and cached results immediately */
+/* Initial rendering uses the saved market list and cached results */
 function renderMarkets(){
  const q=$("marketSearch").value.toLowerCase();
  const list=markets.filter(m=>m.toLowerCase().includes(q));
@@ -750,11 +763,12 @@ function renderMarkets(){
  if(db)list.forEach(loadMarketSummary);
 }
 
-/* Add only newly discovered custom markets; existing cards never blink */
+/* Append only missing cards; never remove existing market cards */
 function appendMissingMarketCards(){
  const q=$("marketSearch").value.toLowerCase();
  const list=markets.filter(m=>m.toLowerCase().includes(q));
  const container=$("marketList");
+ if(!container)return;
 
  list.forEach(m=>{
   const id=m.replaceAll(" ","-");
@@ -1109,7 +1123,6 @@ function updateOneMarketNumber(m,record){
  if(n.innerHTML!==html)n.innerHTML=html;
 }
 
-/* Only update the result when the latest database record changes */
 let refreshRunning=false;
 let singleMarketRefreshRunning=false;
 
@@ -1159,7 +1172,6 @@ async function refreshOneMarket(m){
  }
 }
 
-/* Background checks all markets, but updates only changed numbers */
 async function refreshLatestMarkets(){
  if(!db||refreshRunning)return;
  refreshRunning=true;
@@ -1171,7 +1183,6 @@ async function refreshLatestMarkets(){
  }
 }
 
-/* Manual refresh checks only the currently opened market */
 async function manualRefresh(){
  if(!db||!activeMarket||singleMarketRefreshRunning)return;
 
@@ -1204,14 +1215,13 @@ async function start(){
  }
 
  try{
-  const oldMarkets=markets.slice();
   await loadPublicMarketConfig();
 
-  /* Update dropdowns, but do not rebuild existing market cards */
+  /* Update dropdowns and append new markets only */
   marketOptions();
   appendMissingMarketCards();
 
-  /* Start fetching only after cards are already visible */
+  /* Load data without rebuilding the market list */
   markets.forEach(m=>loadMarketSummary(m));
  }catch(e){
   console.warn("Custom market setup:",e);
@@ -1273,20 +1283,17 @@ function updateDailyGoldenAnk(){
  $("goldenNumber").textContent=String(number).padStart(4,"0").split("").join("-");
 }
 
-/* FIRST: restore saved market list and show all cards immediately */
+/* Restore saved market names and show cards immediately before network startup */
 restoreCachedPublicMarketConfig();
 marketOptions();
 $("recordDate").value=indiaDate();
 renderMarkets();
 
-/* THEN: connect to Supabase in the background */
+/* Connect to Supabase after the saved market list is already visible */
 updateDailyGoldenAnk();
 start();
 
-/* Clock and live-event display only; no full-page reload */
 setInterval(updateLoadingBanner,1000);
-
-/* Check latest records every 30 seconds; only changed numbers are updated */
 setInterval(refreshLatestMarkets,30000);
 
 </script>
