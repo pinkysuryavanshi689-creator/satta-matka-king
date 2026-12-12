@@ -760,6 +760,7 @@ async function loadAdminSchedule(){
  $("closeTime").value=s.close_time||"";
 }
 
+/* UPDATED: Madhur Night early-result Live Updates */
 function updateLoadingBanner(){
  const now=indiaMinutes();
  const today=indiaDate();
@@ -786,6 +787,65 @@ function updateLoadingBanner(){
   }
  }
 
+ /*
+  * Madhur Night special check:
+  * Schedule se pehle bhi today's actual Supabase result check hoga.
+  * OPEN result ke liye open panel + jodi zaroori hai.
+  * CLOSE result ke liye open panel + jodi + close panel zaroori hai.
+  */
+ if(markets.includes("Madhur Night")){
+  const market="Madhur Night";
+  const key=market+"_"+today;
+  const cached=LIVE_EVENT_CACHE.get(key);
+  const record=cached?.record||null;
+
+  const openAt=parseTime((FIXED_MARKET_SCHEDULES[market]||{}).open_time);
+  const closeAt=parseTime((FIXED_MARKET_SCHEDULES[market]||{}).close_time);
+
+  if(record){
+   const openResult=liveEventResultHTML(record,"OPEN");
+   const closeResult=liveEventResultHTML(record,"CLOSE");
+
+   if(openResult&&openAt!==null){
+    let elapsed=(now-openAt+1440)%1440;
+    if(elapsed>720)elapsed-=1440;
+
+    if(elapsed < -10){
+     const alreadyAdded=items.some(x=>x.market===market&&x.label==="OPEN");
+     if(!alreadyAdded){
+      items.push({
+       market,
+       label:"OPEN",
+       time:openAt,
+       elapsed,
+       before:false,
+       early:true
+      });
+     }
+    }
+   }
+
+   if(closeResult&&closeAt!==null){
+    let elapsed=(now-closeAt+1440)%1440;
+    if(elapsed>720)elapsed-=1440;
+
+    if(elapsed < -10){
+     const alreadyAdded=items.some(x=>x.market===market&&x.label==="CLOSE");
+     if(!alreadyAdded){
+      items.push({
+       market,
+       label:"CLOSE",
+       time:closeAt,
+       elapsed,
+       before:false,
+       early:true
+      });
+     }
+    }
+   }
+  }
+ }
+
  items.sort((a,b)=>a.elapsed-b.elapsed||a.market.localeCompare(b.market));
 
  const target=$("loadingMessages");
@@ -793,6 +853,7 @@ function updateLoadingBanner(){
   target.innerHTML=items.length?items.map(x=>{
    const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
    const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
+
    let message;
    if(x.before)message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
    else message=result?x.label+" RESULT":x.label+" · LOADING...";
@@ -810,7 +871,22 @@ function updateLoadingBanner(){
  if(banner)banner.classList.remove("hidden");
 
  if(db){
-  items.filter(x=>!x.before).forEach(x=>{
+  /*
+   * Madhur Night ko schedule ke 10 minute pehle se hi nahi,
+   * balki poore din har 5 second mein actual result ke liye check karein.
+   */
+  if(markets.includes("Madhur Night")){
+   const key="Madhur Night_"+today;
+   const cached=LIVE_EVENT_CACHE.get(key);
+
+   if(!cached?.loading&&(!cached||Date.now()-cached.time>=5000)){
+    getLiveEventResult("Madhur Night",today).then(()=>{
+     updateLoadingBanner();
+    });
+   }
+  }
+
+  items.filter(x=>!x.before&&!x.early).forEach(x=>{
    const key=x.market+"_"+today;
    const cached=LIVE_EVENT_CACHE.get(key);
    if(cached?.loading)return;
