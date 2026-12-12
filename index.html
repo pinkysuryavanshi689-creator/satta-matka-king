@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -1289,8 +1290,11 @@ marketOptions();
 $("recordDate").value=indiaDate();
 renderMarkets();
 
-/* Connect to Supabase after the saved market list is already visible */
+/* Live Updates ko page khulte hi turant render karein */
 updateDailyGoldenAnk();
+updateLoadingBanner();
+
+/* Connect to Supabase after saved market list and Live Updates are visible */
 start();
 
 setInterval(updateLoadingBanner,1000);
