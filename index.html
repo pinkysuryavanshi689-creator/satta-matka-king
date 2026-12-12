@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -323,6 +324,61 @@ th{
  margin-top:5px;
 }
 
+/* LIVE UPDATES DESIGN ONLY */
+#loadingBanner .loading-item{
+ padding:16px 12px;
+ margin:10px 0;
+ border:1px solid #cfd7e2;
+ border-radius:10px;
+ background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);
+ box-shadow:0 3px 10px #0000000c;
+}
+
+#loadingBanner .live-market-name{
+ color:#172033;
+ font-size:19px;
+ font-weight:900;
+ letter-spacing:.5px;
+ margin:7px 0 5px;
+}
+
+#loadingBanner .loading-text{
+ color:#475467;
+ font-size:14px;
+ font-weight:700;
+ margin-top:7px;
+}
+
+#loadingBanner .live-result-number{
+ color:#000;
+ font-size:30px;
+ font-weight:900;
+ letter-spacing:2px;
+ line-height:1.35;
+ margin:8px 0 5px;
+ padding:5px 8px;
+}
+
+#loadingBanner .live-fastest{
+ display:inline-block;
+ color:#c51f32;
+ background:#fff0f1;
+ border:1px solid #ffd0d5;
+ border-radius:6px;
+ padding:7px 13px;
+ margin-top:7px;
+ font-size:14px;
+ font-weight:900;
+ letter-spacing:.3px;
+}
+
+#loadingBanner .live-waiting{
+ color:#475467;
+ font-size:14px;
+ font-weight:700;
+ margin-top:7px;
+}
+
 .red-jodi{color:#ff3434!important}
 
 @keyframes blink{50%{opacity:.45}}
@@ -639,6 +695,24 @@ hr{
  .market-name{font-size:17px}
  .numbers{font-size:23px}
  .market-chart-button{min-width:115px;padding:8px 14px}
+
+ #loadingBanner .loading-item{
+  padding:14px 9px;
+ }
+
+ #loadingBanner .live-market-name{
+  font-size:18px;
+ }
+
+ #loadingBanner .live-result-number{
+  font-size:27px;
+  letter-spacing:1.5px;
+ }
+
+ #loadingBanner .live-fastest{
+  font-size:13px;
+  padding:7px 10px;
+ }
 }
 </style>
 </head>
@@ -1161,15 +1235,16 @@ function updateLoadingBanner(){
     message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
    }else{
     message=result
-     ?x.label+" RESULT · "+result
+     ?x.label+" RESULT"
      :x.label+" · LOADING...";
    }
 
    return `<div class="loading-item">
     <span class="live-badge"><span class="live-dot"></span>LIVE</span>
-    <div>${escapeHTML(x.market.toUpperCase())}</div>
-    <span class="loading-text">${escapeHTML(message)}</span>
-    ${result ? '<div class="market-tagline" style="margin-top:6px;margin-bottom:0">सबसे तेज़ सबसे पहले !!</div>' : ''}
+    <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
+    <span class="${result?'loading-text':'live-waiting'}">${escapeHTML(message)}</span>
+    ${result ? `<div class="live-result-number">${escapeHTML(result)}</div>
+    <div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>` : ''}
    </div>`;
   }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
  }
