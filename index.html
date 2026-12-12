@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -383,17 +382,6 @@ function completeRecord(r){
  return !!r&&/^\d{3}$/.test(String(r.open_result||""))&&/^\d{2}$/.test(String(r.jodi_result||""))&&/^\d{3}$/.test(String(r.close_result||""));
 }
 
-/* NEW: aaj ke kisi bhi available result part ko Live Updates mein dikhayein */
-function hasAnyLiveResult(r){
- if(!r)return false;
- const {open,jodi,close}=displayResultValues(r);
- return Boolean(
-  (open&&open!=="---")||
-  (jodi&&jodi!=="--")||
-  (close&&close!=="---")
- );
-}
-
 function escapeHTML(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
@@ -772,14 +760,10 @@ async function loadAdminSchedule(){
  $("closeTime").value=s.close_time||"";
 }
 
-/* UPDATED LIVE UPDATES:
-   Aaj ka result schedule se pehle bhi ho to card mein show hoga.
-   Jis market ka result mil gaya hai uske waiting cards nahi banenge. */
 function updateLoadingBanner(){
  const now=indiaMinutes();
  const today=indiaDate();
  const items=[];
- const resultMarkets=new Set();
 
  const parseTime=value=>{
   const m=String(value||"").match(/^(\d{1,2}):(\d{2})/);
@@ -788,27 +772,7 @@ function updateLoadingBanner(){
   return h<=23&&mi<=59?h*60+mi:null;
  };
 
- /* Sabse pehle aaj ke available results show karo */
  for(const market of markets){
-  const key=market+"_"+today;
-  const cached=LIVE_EVENT_CACHE.get(key);
-  const record=cached?.record;
-
-  if(record&&String(record.result_date||"").slice(0,10)===today&&hasAnyLiveResult(record)){
-   resultMarkets.add(market);
-   items.push({
-    market,
-    result:true,
-    record,
-    elapsed:-999
-   });
-  }
- }
-
- /* Jis market ka result nahi aaya, uska schedule-based loading card */
- for(const market of markets){
-  if(resultMarkets.has(market))continue;
-
   const sch=FIXED_MARKET_SCHEDULES[market]||{};
   const openAt=parseTime(sch.open_time);
   const closeAt=parseTime(sch.close_time);
@@ -818,30 +782,15 @@ function updateLoadingBanner(){
    let elapsed=(now-event.at+1440)%1440;
    if(elapsed>720)elapsed-=1440;
    if(elapsed < -10 || elapsed >= 20)continue;
-
-   items.push({market,label:event.label,time:event.at,elapsed,before:elapsed<0,result:false});
+   items.push({market,label:event.label,time:event.at,elapsed,before:elapsed<0});
   }
  }
 
- items.sort((a,b)=>{
-  if(a.result&&!b.result)return -1;
-  if(!a.result&&b.result)return 1;
-  return a.elapsed-b.elapsed||a.market.localeCompare(b.market);
- });
+ items.sort((a,b)=>a.elapsed-b.elapsed||a.market.localeCompare(b.market));
 
  const target=$("loadingMessages");
  if(target){
   target.innerHTML=items.length?items.map(x=>{
-   if(x.result){
-    const result=liveMarketResultHTML(x.record,x.market);
-    return `<div class="loading-item">
-     <span class="live-badge"><span class="live-dot"></span>LIVE RESULT</span>
-     <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
-     <div class="live-result-number">${result}</div>
-     <div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>
-    </div>`;
-   }
-
    const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
    const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
    let message;
@@ -860,9 +809,8 @@ function updateLoadingBanner(){
  const banner=$("loadingBanner");
  if(banner)banner.classList.remove("hidden");
 
- /* Scheduled event fetch: pehle se aaya result repeat fetch nahi hoga */
  if(db){
-  items.filter(x=>!x.result&&!x.before).forEach(x=>{
+  items.filter(x=>!x.before).forEach(x=>{
    const key=x.market+"_"+today;
    const cached=LIVE_EVENT_CACHE.get(key);
    if(cached?.loading)return;
@@ -1281,7 +1229,6 @@ function updateOneMarketNumber(m,record){
 let refreshRunning=false;
 let singleMarketRefreshRunning=false;
 
-/* UPDATED: latest row ko har refresh par check karein aur aaj ka result cache karein */
 async function refreshOneMarket(m){
  if(!db||!m)return;
 
@@ -1294,27 +1241,10 @@ async function refreshOneMarket(m){
 
   if(!latest)return;
 
-  const today=indiaDate();
-  const latestDate=String(latest.result_date||"").slice(0,10);
-
-  /* Schedule se pehle result aaya ho tab bhi aaj ka result save hoga */
-  if(latestDate===today&&hasAnyLiveResult(latest)){
-   saveLiveEventResult(market=m,today,latest);
-   LIVE_EVENT_CACHE.set(m+"_"+today,{
-    time:Date.now(),
-    record:latest,
-    loading:null
-   });
-  }
-
   const oldValue=oldRecord?JSON.stringify(oldRecord):"";
   const newValue=JSON.stringify(latest);
 
-  /* Record same ho tab bhi Live Updates ko refresh karein */
-  if(oldValue===newValue){
-   updateLoadingBanner();
-   return;
-  }
+  if(oldValue===newValue)return;
 
   updateOneMarketNumber(m,latest);
 
@@ -1407,9 +1337,6 @@ async function start(){
   $("loginBox").classList.add("hidden");
   $("adminBox").classList.remove("hidden");
  }
-
- /* Page open hote hi sabhi markets ka latest result check */
- await refreshLatestMarkets();
 }
 
 /* Golden number */
