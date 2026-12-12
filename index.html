@@ -704,20 +704,75 @@ function updateLoadingBanner(){
 
  const target=$("loadingMessages");
  if(target){
-  target.innerHTML=items.length?items.map(x=>{
-   const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
-   const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
-   let message;
-   if(x.before)message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
-   else message=result?x.label+" RESULT":x.label+" · LOADING...";
+  const activeKeys=new Set();
 
-   return `<div class="loading-item">
-    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
-    <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
-    <span class="${result?'loading-text':'live-waiting'}">${escapeHTML(message)}</span>
-    ${result?`<div class="live-result-number">${result}</div><div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`:''}
-   </div>`;
-  }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
+  if(!items.length){
+   target.querySelectorAll("[data-live-event-card]").forEach(node=>node.remove());
+   let empty=target.querySelector(".live-empty");
+   if(!empty){
+    empty=document.createElement("div");
+    empty.className="live-empty";
+    target.appendChild(empty);
+   }
+   const emptyText="Abhi koi market live update mein nahi hai.";
+   if(empty.textContent!==emptyText)empty.textContent=emptyText;
+  }else{
+   const empty=target.querySelector(".live-empty");
+   if(empty)empty.remove();
+
+   items.forEach(x=>{
+    const key=x.market+"_"+x.label;
+    activeKeys.add(key);
+
+    let card=Array.from(target.querySelectorAll("[data-live-event-card]"))
+     .find(node=>node.getAttribute("data-live-event-card")===key);
+
+    if(!card){
+     card=document.createElement("div");
+     card.className="loading-item";
+     card.setAttribute("data-live-event-card",key);
+     card.innerHTML=
+      '<span class="live-badge"><span class="live-dot"></span>LIVE</span>'+
+      '<div class="live-market-name"></div>'+
+      '<span class="loading-text"></span>'+
+      '<div class="live-result-number" style="display:none"></div>'+
+      '<div class="live-fastest" style="display:none">सबसे तेज़ सबसे पहले !!</div>';
+     target.appendChild(card);
+    }
+
+    const nameNode=card.querySelector(".live-market-name");
+    const messageNode=card.querySelector(".loading-text");
+    const resultNode=card.querySelector(".live-result-number");
+    const fastestNode=card.querySelector(".live-fastest");
+
+    const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
+    const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
+    let message;
+    if(x.before)message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
+    else message=result?x.label+" RESULT":x.label+" · LOADING...";
+
+    const marketName=x.market.toUpperCase();
+    if(nameNode.textContent!==marketName)nameNode.textContent=marketName;
+
+    const messageClass=result?"loading-text":"live-waiting";
+    if(messageNode.textContent!==message)messageNode.textContent=message;
+    if(messageNode.className!==messageClass)messageNode.className=messageClass;
+
+    if(result){
+     if(resultNode.innerHTML!==result)resultNode.innerHTML=result;
+     resultNode.style.display="";
+     fastestNode.style.display="";
+    }else{
+     if(resultNode.innerHTML!=="")resultNode.innerHTML="";
+     resultNode.style.display="none";
+     fastestNode.style.display="none";
+    }
+   });
+
+   target.querySelectorAll("[data-live-event-card]").forEach(node=>{
+    if(!activeKeys.has(node.getAttribute("data-live-event-card")))node.remove();
+   });
+  }
  }
 
  const banner=$("loadingBanner");
