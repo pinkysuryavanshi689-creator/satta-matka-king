@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -364,7 +365,6 @@ async function fetchLatestMarketRow(m){
 
  const rows=(data||[]).map(r=>normalizeRecord(r,m));
 
- // Supabase se empty response aaye to pehle se saved result ko overwrite nahi karna
  if(rows.length){
   writeMarketCache(m,"rows_1",rows);
  }
@@ -413,7 +413,54 @@ function liveMarketResultHTML(r,m){
  return parts.length?parts.join("-"):"---";
 }
 
+/* LIVE UPDATE RESULT PERMANENT BROWSER CACHE */
 const LIVE_EVENT_CACHE=new Map();
+const LIVE_EVENT_STORAGE_KEY="smk_live_event_results_v1";
+
+function readSavedLiveEventResults(){
+ try{
+  const raw=localStorage.getItem(LIVE_EVENT_STORAGE_KEY);
+  if(!raw)return {};
+  const saved=JSON.parse(raw);
+  return saved&&typeof saved==="object"?saved:{};
+ }catch(e){
+  return {};
+ }
+}
+
+function saveLiveEventResult(market,date,record){
+ if(!record)return;
+
+ try{
+  const saved=readSavedLiveEventResults();
+  const key=market+"_"+date;
+
+  saved[key]={
+   time:Date.now(),
+   record:record
+  };
+
+  localStorage.setItem(LIVE_EVENT_STORAGE_KEY,JSON.stringify(saved));
+ }catch(e){
+  console.warn("Live result save error:",e);
+ }
+}
+
+function restoreLiveEventResults(){
+ const saved=readSavedLiveEventResults();
+
+ Object.keys(saved).forEach(key=>{
+  const item=saved[key];
+
+  if(item&&item.record){
+   LIVE_EVENT_CACHE.set(key,{
+    time:item.time||0,
+    record:item.record,
+    loading:null
+   });
+  }
+ });
+}
 
 function liveEventResultText(record,event){
  if(!record)return "";
@@ -446,22 +493,60 @@ function liveEventResultHTML(record,event){
 
 async function getLiveEventResult(market,date){
  const key=market+"_"+date;
- const old=LIVE_EVENT_CACHE.get(key);
+ let old=LIVE_EVENT_CACHE.get(key);
+
+ if(!old){
+  const saved=readSavedLiveEventResults();
+  const item=saved[key];
+
+  if(item&&item.record){
+   old={
+    time:item.time||0,
+    record:item.record,
+    loading:null
+   };
+   LIVE_EVENT_CACHE.set(key,old);
+  }
+ }
 
  if(old?.loading)return old.loading;
  if(old&&Date.now()-old.time<5000)return old.record;
 
- const entry={time:old?.time||0,record:old?.record||null,loading:null};
+ const previousRecord=old?.record||null;
+
+ const entry={
+  time:old?.time||0,
+  record:previousRecord,
+  loading:null
+ };
 
  const loading=(async()=>{
   try{
    const record=await fetchMarketDate(market,date);
-   LIVE_EVENT_CACHE.set(key,{time:Date.now(),record,loading:null});
-   return record;
+   const finalRecord=record||previousRecord;
+
+   LIVE_EVENT_CACHE.set(key,{
+    time:Date.now(),
+    record:finalRecord,
+    loading:null
+   });
+
+   if(record){
+    saveLiveEventResult(market,date,record);
+   }
+
+   return finalRecord;
+
   }catch(e){
    console.warn("Live event result fetch:",market,e);
-   LIVE_EVENT_CACHE.set(key,{time:Date.now(),record:null,loading:null});
-   return null;
+
+   LIVE_EVENT_CACHE.set(key,{
+    time:Date.now(),
+    record:previousRecord,
+    loading:null
+   });
+
+   return previousRecord;
   }
  })();
 
@@ -497,7 +582,6 @@ function marketDayLabel(m){
  return "";
 }
 
-/* Restore the complete last-saved market list before the page renders */
 function restoreCachedPublicMarketConfig(){
  try{
   const raw=localStorage.getItem("smk_public_market_config");
@@ -576,7 +660,6 @@ async function loadPublicMarketConfig(){
 
  markets=ordered;
 
- /* Save every active market name and its schedule for the next page refresh */
  try{
   localStorage.setItem("smk_public_market_config",JSON.stringify({
    markets:markets,
@@ -759,7 +842,6 @@ function marketCardHTML(m){
  </div>`;
 }
 
-/* Initial rendering uses the saved market list and cached results */
 function renderMarkets(){
  const q=$("marketSearch").value.toLowerCase();
  const list=markets.filter(m=>m.toLowerCase().includes(q));
@@ -768,7 +850,6 @@ function renderMarkets(){
  if(db)list.forEach(loadMarketSummary);
 }
 
-/* Append only missing cards; never remove existing market cards */
 function appendMissingMarketCards(){
  const q=$("marketSearch").value.toLowerCase();
  const list=markets.filter(m=>m.toLowerCase().includes(q));
@@ -937,8 +1018,8 @@ async function openMarket(m){
   const latest=marketRecords[0];
   const detail=$("detailNumbers");
 
-  if(detail){
-   const html=latest?liveMarketResultHTML(latest,m):"--- - -- - ---";
+  if(detail&&latest){
+   const html=liveMarketResultHTML(latest,m);
    if(detail.innerHTML!==html)detail.innerHTML=html;
   }
 
@@ -1022,9 +1103,18 @@ async function saveRecord(){
  const rows=await fetchLatestMarketRow(market).catch(()=>[]);
  updateOneMarketNumber(market,rows[0]||null);
 
+ if(rows[0]){
+  saveLiveEventResult(market,date,rows[0]);
+  LIVE_EVENT_CACHE.set(market+"_"+date,{
+   time:Date.now(),
+   record:rows[0],
+   loading:null
+  });
+ }
+
  if(activeMarket===market&&!$("marketPage").classList.contains("hidden")){
   const detail=$("detailNumbers");
-  if(detail)detail.innerHTML=rows[0]?liveMarketResultHTML(rows[0],market):"---";
+  if(detail&&rows[0])detail.innerHTML=liveMarketResultHTML(rows[0],market);
   if(rows[0]){
    const index=marketRecords.findIndex(r=>String(r.result_date)===String(rows[0].result_date));
    if(index>=0)marketRecords[index]=rows[0];
@@ -1105,6 +1195,16 @@ async function importCSV(){
   const rows=await fetchLatestMarketRow(market).catch(()=>[]);
   updateOneMarketNumber(market,rows[0]||null);
 
+  if(rows[0]){
+   const latestDate=String(rows[0].result_date).slice(0,10);
+   saveLiveEventResult(market,latestDate,rows[0]);
+   LIVE_EVENT_CACHE.set(market+"_"+latestDate,{
+    time:Date.now(),
+    record:rows[0],
+    loading:null
+   });
+  }
+
   if(activeMarket===market&&!$("marketPage").classList.contains("hidden")&&rows[0]){
    const index=marketRecords.findIndex(r=>String(r.result_date)===String(rows[0].result_date));
    if(index>=0)marketRecords[index]=rows[0];
@@ -1118,14 +1218,13 @@ async function importCSV(){
  updateLoadingBanner();
 }
 
-/* Update only the number field; never rebuild the market card */
 function updateOneMarketNumber(m,record){
  const id=m.replaceAll(" ","-");
  const n=$("numbers-"+id);
  if(!n)return;
 
  const html=record?liveMarketResultHTML(record,m):"---";
- if(n.innerHTML!==html)n.innerHTML=html;
+ if(record&&n.innerHTML!==html)n.innerHTML=html;
 }
 
 let refreshRunning=false;
@@ -1141,7 +1240,6 @@ async function refreshOneMarket(m){
   const rows=await fetchLatestMarketRow(m);
   const latest=rows[0]||null;
 
-  // Empty response aane par purana saved result screen se mat hatana
   if(!latest)return;
 
   const oldValue=oldRecord?JSON.stringify(oldRecord):"";
@@ -1221,11 +1319,9 @@ async function start(){
  try{
   await loadPublicMarketConfig();
 
-  /* Update dropdowns and append new markets only */
   marketOptions();
   appendMissingMarketCards();
 
-  /* Load data without rebuilding the market list */
   markets.forEach(m=>loadMarketSummary(m));
  }catch(e){
   console.warn("Custom market setup:",e);
@@ -1292,6 +1388,9 @@ restoreCachedPublicMarketConfig();
 marketOptions();
 $("recordDate").value=indiaDate();
 renderMarkets();
+
+/* Refresh hone par saved Live Updates result pehle restore karein */
+restoreLiveEventResults();
 
 /* Live Updates ko page khulte hi turant render karein */
 updateDailyGoldenAnk();
