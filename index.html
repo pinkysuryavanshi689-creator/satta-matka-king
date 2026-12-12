@@ -411,45 +411,6 @@ function liveMarketResultHTML(r,m){
 
 const LIVE_EVENT_CACHE=new Map();
 
-/* Restore successful live results after a full page refresh. */
-function restoreLiveEventCache(){
- try{
-  for(let i=0;i<localStorage.length;i++){
-   const key=localStorage.key(i);
-   if(!key||!key.startsWith("smk_live_event_"))continue;
-   const saved=JSON.parse(localStorage.getItem(key)||"null");
-   if(!saved||!saved.market||!saved.date||!saved.record)continue;
-   LIVE_EVENT_CACHE.set(saved.market+"_"+saved.date,{time:Number(saved.time)||0,record:saved.record,loading:null});
-  }
- }catch(e){console.warn("Saved live results unavailable:",e)}
-}
-
-function saveLiveEventCache(market,date,record,time=Date.now()){
- if(!record)return;
- try{
-  localStorage.setItem("smk_live_event_"+market+"_"+date,JSON.stringify({market,date,record,time}));
- }catch(e){console.warn("Could not save live result:",e)}
-}
-
-/* Use today's already-cached market row as the first paint source too.
-   This prevents a confirmed result from blinking out while Supabase refreshes. */
-function getSavedLiveRecord(market,date){
- const key=market+"_"+date;
- const live=LIVE_EVENT_CACHE.get(key);
- if(live?.record)return live.record;
- const rows=readMarketCache(market,"rows_1")||[];
- const row=rows.find(r=>String(r.result_date||r.record_date||"")===String(date));
- if(row){
-  const record={...row,result_date:row.result_date||row.record_date||date};
-  LIVE_EVENT_CACHE.set(key,{time:Date.now(),record,loading:null});
-  saveLiveEventCache(market,date,record);
-  return record;
- }
- return null;
-}
-
-restoreLiveEventCache();
-
 function liveEventResultText(record,event){
  if(!record)return "";
  const {open,jodi,close}=displayResultValues(record);
@@ -491,18 +452,12 @@ async function getLiveEventResult(market,date){
  const loading=(async()=>{
   try{
    const record=await fetchMarketDate(market,date);
-   /* An empty database response must never erase the last confirmed result. */
-   const confirmed=record||old?.record||null;
-   const savedTime=Date.now();
-   if(record)saveLiveEventCache(market,date,record,savedTime);
-   LIVE_EVENT_CACHE.set(key,{time:savedTime,record:confirmed,loading:null});
-   return confirmed;
+   LIVE_EVENT_CACHE.set(key,{time:Date.now(),record,loading:null});
+   return record;
   }catch(e){
    console.warn("Live event result fetch:",market,e);
-   const lastKnown=LIVE_EVENT_CACHE.get(key)?.record||old?.record||null;
-   if(lastKnown)saveLiveEventCache(market,date,lastKnown,Date.now());
-   LIVE_EVENT_CACHE.set(key,{time:Date.now(),record:lastKnown,loading:null});
-   return lastKnown;
+   LIVE_EVENT_CACHE.set(key,{time:Date.now(),record:null,loading:null});
+   return null;
   }
  })();
 
@@ -745,96 +700,24 @@ function updateLoadingBanner(){
   }
  }
 
- /* Keep today's confirmed OPEN/CLOSE result cards visible after their live window ends. */
- for(const market of markets){
-  const savedRecord=getSavedLiveRecord(market,today);
-  if(!savedRecord)continue;
-  for(const event of ["OPEN","CLOSE"]){
-   if(!liveEventResultHTML(savedRecord,event))continue;
-   if(items.some(x=>x.market===market&&x.label===event))continue;
-   const at=parseTime((FIXED_MARKET_SCHEDULES[market]||{})[event==="OPEN"?"open_time":"close_time"]);
-   items.push({market,label:event,time:at??0,elapsed:0,before:false,persisted:true});
-  }
- }
-
  items.sort((a,b)=>a.elapsed-b.elapsed||a.market.localeCompare(b.market));
 
  const target=$("loadingMessages");
  if(target){
-  const wanted=new Set();
-
-  items.forEach(x=>{
-   const key=x.market+"_"+x.label;
-   wanted.add(key);
-
-   const cachedRecord=getSavedLiveRecord(x.market,today);
-   const result=cachedRecord?liveEventResultHTML(cachedRecord,x.label):"";
+  target.innerHTML=items.length?items.map(x=>{
+   const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
+   const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
    let message;
    if(x.before)message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
    else message=result?x.label+" RESULT":x.label+" · LOADING...";
 
-   let card=Array.from(target.children).find(el=>el.dataset.liveEventCard===key);
-   if(!card){
-    card=document.createElement("div");
-    card.className="loading-item";
-    card.dataset.liveEventCard=key;
-    card.innerHTML=`
-     <span class="live-badge"><span class="live-dot"></span>LIVE</span>
-     <div class="live-market-name"></div>
-     <span class="live-waiting"></span>
-     <div class="live-result-number hidden"></div>
-     <div class="live-fastest hidden">सबसे तेज़ सबसे पहले !!</div>`;
-    target.appendChild(card);
-   }
-
-   const name=card.querySelector(".live-market-name");
-   const status=card.querySelector(".live-waiting, .loading-text");
-   const resultNode=card.querySelector(".live-result-number");
-   const fastest=card.querySelector(".live-fastest");
-
-   if(name&&name.textContent!==x.market.toUpperCase()){
-    name.textContent=x.market.toUpperCase();
-   }
-
-   /* Keep the last visible result while a refresh is pending or returns no row. */
-   if(result){
-    if(resultNode){
-     if(resultNode.innerHTML!==result)resultNode.innerHTML=result;
-     resultNode.classList.remove("hidden");
-    }
-    if(fastest)fastest.classList.remove("hidden");
-    if(status){
-     status.textContent=x.label+" RESULT";
-     status.className="loading-text";
-    }
-   }else{
-    const hasVisibleResult=resultNode&&!resultNode.classList.contains("hidden")&&resultNode.innerHTML.trim()!=="";
-    if(!hasVisibleResult){
-     if(resultNode)resultNode.classList.add("hidden");
-     if(fastest)fastest.classList.add("hidden");
-     if(status){
-      status.textContent=message;
-      status.className=x.before?"loading-text":"live-waiting";
-     }
-    }
-   }
-  });
-
-  /* Never remove a card that already contains a confirmed result.
-     A refresh/window recalculation must not make the result disappear. */
-  Array.from(target.children).forEach(card=>{
-   if(!card.dataset.liveEventCard||wanted.has(card.dataset.liveEventCard))return;
-   const resultNode=card.querySelector(".live-result-number");
-   const hasConfirmedResult=resultNode&&!resultNode.classList.contains("hidden")&&resultNode.innerHTML.trim()!=="";
-   if(!hasConfirmedResult)card.remove();
-  });
-
-  if(!items.length&&!target.children.length){
-   target.innerHTML='<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
-  }else{
-   const empty=target.querySelector(".live-empty");
-   if(empty)empty.remove();
-  }
+   return `<div class="loading-item">
+    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+    <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
+    <span class="${result?'loading-text':'live-waiting'}">${escapeHTML(message)}</span>
+    ${result?`<div class="live-result-number">${result}</div><div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`:''}
+   </div>`;
+  }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
  }
 
  const banner=$("loadingBanner");
@@ -850,6 +733,7 @@ function updateLoadingBanner(){
   });
  }
 }
+
 function marketCardHTML(m){
  const id=m.replaceAll(" ","-");
  const yellowMarket=["Kalyan","Kalyan Night","Neo Bazar"].includes(m);
