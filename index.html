@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -67,44 +68,8 @@ th{background:#f1f3f6;color:#172033}
 #loadingBanner .live-result-number{color:#000;font-size:30px;font-weight:900;letter-spacing:2px;line-height:1.35;margin:8px 0 5px;padding:5px 8px}
 #loadingBanner .live-fastest{display:block;color:#e32636;background:transparent;border:0;border-radius:0;padding:0;margin-top:7px;font-size:16px;font-weight:900;letter-spacing:.3px}
 #loadingBanner .live-waiting{color:#475467;font-size:14px;font-weight:700;margin-top:7px}
-
-/* FASTEST MATKA RESULT - CLEAR SHARP RED TEXT */
-.fastest-title{
- display:block;
- width:100%;
- color:#ff0000!important;
- font-size:clamp(16px,4.5vw,22px);
- font-weight:900;
- letter-spacing:0;
- text-align:center;
- text-shadow:none!important;
- filter:none!important;
- -webkit-text-stroke:0;
- opacity:1;
- line-height:1.5;
- margin:5px auto 8px;
- padding:0 2px;
- white-space:normal;
- overflow:visible;
-}
-.fastest-subtitle{
- display:block;
- width:100%;
- color:#ff0000!important;
- font-size:clamp(14px,4vw,17px);
- font-weight:900;
- letter-spacing:0;
- text-align:center;
- text-shadow:none!important;
- filter:none!important;
- -webkit-text-stroke:0;
- opacity:1;
- line-height:1.5;
- margin:0 auto 10px;
- padding:0 2px;
- white-space:normal;
- overflow:visible;
-}
+.fastest-title{display:block;width:100%;color:#ff0000!important;font-size:clamp(16px,4.5vw,22px);font-weight:900;letter-spacing:0;text-align:center;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0;opacity:1;line-height:1.5;margin:5px auto 8px;padding:0 2px;white-space:normal;overflow:visible}
+.fastest-subtitle{display:block;width:100%;color:#ff0000!important;font-size:clamp(14px,4vw,17px);font-weight:900;letter-spacing:0;text-align:center;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0;opacity:1;line-height:1.5;margin:0 auto 10px;padding:0 2px;white-space:normal;overflow:visible}
 .red-jodi{color:#ff3434!important}
 .kalyan-heading{background:#fff3c4;color:#725000;text-align:center;padding:12px 5px;font-size:19px;font-weight:bold;border:1px solid #ead27a;border-radius:7px;margin-bottom:7px}
 .kalyan-subtitle{text-align:center;color:#667085;font-size:11px;margin:7px 0}
@@ -828,12 +793,6 @@ function updateLoadingBanner(){
   }
  }
 
- /*
-  * Madhur Night special check:
-  * Schedule se pehle bhi today's actual Supabase result check hoga.
-  * OPEN result ke liye open panel + jodi zaroori hai.
-  * CLOSE result ke liye open panel + jodi + close panel zaroori hai.
-  */
  if(markets.includes("Madhur Night")){
   const market="Madhur Night";
   const key=market+"_"+today;
@@ -854,14 +813,7 @@ function updateLoadingBanner(){
     if(elapsed < -10){
      const alreadyAdded=items.some(x=>x.market===market&&x.label==="OPEN");
      if(!alreadyAdded){
-      items.push({
-       market,
-       label:"OPEN",
-       time:openAt,
-       elapsed,
-       before:false,
-       early:true
-      });
+      items.push({market,label:"OPEN",time:openAt,elapsed,before:false,early:true});
      }
     }
    }
@@ -873,14 +825,7 @@ function updateLoadingBanner(){
     if(elapsed < -10){
      const alreadyAdded=items.some(x=>x.market===market&&x.label==="CLOSE");
      if(!alreadyAdded){
-      items.push({
-       market,
-       label:"CLOSE",
-       time:closeAt,
-       elapsed,
-       before:false,
-       early:true
-      });
+      items.push({market,label:"CLOSE",time:closeAt,elapsed,before:false,early:true});
      }
     }
    }
@@ -912,18 +857,12 @@ function updateLoadingBanner(){
  if(banner)banner.classList.remove("hidden");
 
  if(db){
-  /*
-   * Madhur Night ko schedule ke 10 minute pehle se hi nahi,
-   * balki poore din har 5 second mein actual result ke liye check karein.
-   */
   if(markets.includes("Madhur Night")){
    const key="Madhur Night_"+today;
    const cached=LIVE_EVENT_CACHE.get(key);
 
    if(!cached?.loading&&(!cached||Date.now()-cached.time>=5000)){
-    getLiveEventResult("Madhur Night",today).then(()=>{
-     updateLoadingBanner();
-    });
+    getLiveEventResult("Madhur Night",today).then(()=>updateLoadingBanner());
    }
   }
 
@@ -1343,6 +1282,7 @@ function updateOneMarketNumber(m,record){
  if(record&&n.innerHTML!==html)n.innerHTML=html;
 }
 
+/* REFRESH BUTTON: ONLY THE OPEN MARKET */
 let refreshRunning=false;
 let singleMarketRefreshRunning=false;
 
@@ -1350,21 +1290,16 @@ async function refreshOneMarket(m){
  if(!db||!m)return;
 
  try{
-  const oldRows=readMarketCache(m,"rows_1")||[];
-  const oldRecord=oldRows[0]||null;
-
+  // Force fresh Supabase request for this one market only
   const rows=await fetchLatestMarketRow(m);
   const latest=rows[0]||null;
 
   if(!latest)return;
 
-  const oldValue=oldRecord?JSON.stringify(oldRecord):"";
-  const newValue=JSON.stringify(latest);
-
-  if(oldValue===newValue)return;
-
+  // Update this market's number only
   updateOneMarketNumber(m,latest);
 
+  // Update chart/details only if this same market is open
   if(activeMarket===m&&!$("marketPage").classList.contains("hidden")){
    const detail=$("detailNumbers");
 
@@ -1376,8 +1311,7 @@ async function refreshOneMarket(m){
    else marketRecords.unshift(latest);
 
    if(detail){
-    const html=liveMarketResultHTML(latest,m);
-    if(detail.innerHTML!==html)detail.innerHTML=html;
+    detail.innerHTML=liveMarketResultHTML(latest,m);
    }
 
    renderKalyanMarketHistory();
@@ -1390,6 +1324,7 @@ async function refreshOneMarket(m){
  }
 }
 
+/* Existing automatic refresh function remains separate */
 async function refreshLatestMarkets(){
  if(!db||refreshRunning)return;
  refreshRunning=true;
@@ -1401,6 +1336,7 @@ async function refreshLatestMarkets(){
  }
 }
 
+/* Button click refreshes only activeMarket immediately */
 async function manualRefresh(){
  if(!db||!activeMarket||singleMarketRefreshRunning)return;
 
@@ -1408,14 +1344,22 @@ async function manualRefresh(){
  const refreshButton=$("refreshButton");
 
  if(refreshButton){
-  refreshButton.style.transform="rotate(180deg)";
+  refreshButton.disabled=true;
+  refreshButton.textContent="⟳";
+  refreshButton.title="Refreshing "+activeMarket;
  }
 
  try{
-  await refreshOneMarket(activeMarket);
+  const selectedMarket=activeMarket;
+  await refreshOneMarket(selectedMarket);
  }finally{
   singleMarketRefreshRunning=false;
-  if(refreshButton)refreshButton.style.transform="";
+
+  if(refreshButton){
+   refreshButton.disabled=false;
+   refreshButton.textContent="↻";
+   refreshButton.title="Refresh results";
+  }
  }
 }
 
