@@ -172,7 +172,7 @@ hr{border:0;border-top:1px solid #e0e4ea;margin:20px 0}
 <section id="home">
  <div class="card"><h3>ALL MARKET</h3>
   <input id="marketSearch" placeholder="Search market..." oninput="renderMarkets()">
-  <div id="marketList">Loading...</div>
+  <div id="marketList"></div>
  </div>
 
  <div class="card matka-jodi-section">
@@ -312,7 +312,7 @@ function normalizeRecord(r,m){
  return{id:r.id,result_date:r[c.date],open_result:r[c.open],jodi_result:r[c.jodi],close_result:r[c.close]};
 }
 
-/* Cache is retained so old results appear immediately after page reload */
+/* Keep saved results without an expiry time */
 function marketCacheKey(m,kind){return "smk_cache_"+kind+"_"+m}
 
 function readMarketCache(m,kind){
@@ -354,7 +354,6 @@ async function fetchMarketRows(m,limit=500){
  return rows;
 }
 
-/* Fetch only the latest record for periodic updates */
 async function fetchLatestMarketRow(m){
  const c=marketConfig(m);
  const {data,error}=await db.from(c.table)
@@ -409,10 +408,6 @@ function liveMarketResultHTML(r,m){
  if(jodi)parts.push(jodiHTML(jodi));
  if(close)parts.push(escapeHTML(close));
  return parts.length?parts.join("-"):"---";
-}
-
-function hasMarketResult(r){
- return liveMarketResultHTML(r,activeMarket||"")!=="---";
 }
 
 const LIVE_EVENT_CACHE=new Map();
@@ -499,10 +494,30 @@ function marketDayLabel(m){
  return "";
 }
 
+/* Restore custom markets and their schedules from the previous visit */
+function restoreCachedPublicMarketConfig(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("smk_public_market_config")||"null");
+  if(!saved)return;
+
+  if(Array.isArray(saved.markets)&&saved.markets.length){
+   markets=saved.markets;
+  }
+  if(saved.meta&&typeof saved.meta==="object"){
+   CUSTOM_MARKET_META=saved.meta;
+  }
+  if(saved.schedules&&typeof saved.schedules==="object"){
+   Object.assign(FIXED_MARKET_SCHEDULES,saved.schedules);
+  }
+ }catch(e){
+  console.warn("Saved market configuration unavailable:",e);
+ }
+}
+
 async function loadPublicMarketConfig(){
  const {data,error}=await db.from("site_markets").select("name,table_name,open_time,close_time,schedule,after_market,active").eq("active",true).order("created_at",{ascending:true});
  if(error){
-  console.warn("Custom market list unavailable; using approved markets only:",error.message);
+  console.warn("Custom market list unavailable; using saved market list:",error.message);
   return false;
  }
 
@@ -542,6 +557,15 @@ async function loadPublicMarketConfig(){
  }
 
  markets=ordered;
+
+ try{
+  localStorage.setItem("smk_public_market_config",JSON.stringify({
+   markets:markets,
+   meta:CUSTOM_MARKET_META,
+   schedules:FIXED_MARKET_SCHEDULES
+  }));
+ }catch(e){}
+
  return true;
 }
 
@@ -695,32 +719,55 @@ function updateLoadingBanner(){
  }
 }
 
-/* Home market cards: cached numbers appear immediately */
+/* Build one card without rebuilding the existing market list */
+function marketCardHTML(m){
+ const id=m.replaceAll(" ","-");
+ const yellowMarket=["Kalyan","Kalyan Night","Neo Bazar"].includes(m);
+ const dayLabel=marketDayLabel(m);
+ const dayClass=dayLabel==="Daily"?"daily-label":"weekday-label";
+ const cached=readMarketCache(m,"rows_1");
+ const cachedResult=cached?.length?liveMarketResultHTML(cached[0],m):"--- - -- - ---";
+ const sch=FIXED_MARKET_SCHEDULES[m]||{};
+
+ return `<div class="market-card ${yellowMarket?"yellow-market":""}" data-market-card="${escapeHTML(m)}">
+  <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
+  <div class="numbers" id="numbers-${id}">${cachedResult}</div>
+  <div class="chart-name ${dayClass}">${escapeHTML(dayLabel)}</div>
+  <button class="market-chart-button" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
+  <div class="times">
+   <div class="time-box" aria-label="Open time"><div class="time-value" id="open-${id}">${formatISTTime(sch.open_time)}</div></div>
+   <div class="time-box" aria-label="Close time"><div class="time-value" id="close-${id}">${formatISTTime(sch.close_time)}</div></div>
+  </div>
+ </div>`;
+}
+
+/* Initial render uses saved market names and cached results immediately */
 function renderMarkets(){
  const q=$("marketSearch").value.toLowerCase();
  const list=markets.filter(m=>m.toLowerCase().includes(q));
+ $("marketList").innerHTML=list.map(m=>marketCardHTML(m)).join("");
 
- $("marketList").innerHTML=list.map(m=>{
+ if(db)list.forEach(loadMarketSummary);
+}
+
+/* Add only newly discovered custom markets; existing cards never blink */
+function appendMissingMarketCards(){
+ const q=$("marketSearch").value.toLowerCase();
+ const list=markets.filter(m=>m.toLowerCase().includes(q));
+ const container=$("marketList");
+
+ list.forEach(m=>{
   const id=m.replaceAll(" ","-");
-  const yellowMarket=["Kalyan","Kalyan Night","Neo Bazar"].includes(m);
-  const dayLabel=marketDayLabel(m);
-  const dayClass=dayLabel==="Daily"?"daily-label":"weekday-label";
-  const cached=readMarketCache(m,"rows_1");
-  const cachedResult=cached?.length?liveMarketResultHTML(cached[0],m):"--- - -- - ---";
+  if($("numbers-"+id))return;
 
-  return `<div class="market-card ${yellowMarket?"yellow-market":""}">
-   <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
-   <div class="numbers" id="numbers-${id}">${cachedResult}</div>
-   <div class="chart-name ${dayClass}">${escapeHTML(dayLabel)}</div>
-   <button class="market-chart-button" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
-   <div class="times">
-    <div class="time-box" aria-label="Open time"><div class="time-value" id="open-${id}">--</div></div>
-    <div class="time-box" aria-label="Close time"><div class="time-value" id="close-${id}">--</div></div>
-   </div>
-  </div>`;
- }).join("");
-
- list.forEach(loadMarketSummary);
+  const wrapper=document.createElement("div");
+  wrapper.innerHTML=marketCardHTML(m).trim();
+  const card=wrapper.firstElementChild;
+  if(card){
+   container.appendChild(card);
+   if(db)loadMarketSummary(m);
+  }
+ });
 }
 
 async function loadMarketSummary(m){
@@ -740,7 +787,6 @@ async function loadMarketSummary(m){
   if(n.innerHTML!==html)n.innerHTML=html;
  }catch(e){
   console.error(m+" load:",e);
-  /* Keep an already displayed cached result if the server is unavailable */
   if(!readMarketCache(m,"rows_1")?.length){
    n.textContent="DB ERROR: "+(e.message||String(e));
    n.style.fontSize="13px";
@@ -954,7 +1000,6 @@ async function saveRecord(){
  clearMarketCache(market);
  LIVE_EVENT_CACHE.delete(market+"_"+date);
 
- /* Refresh only the market that was saved */
  const rows=await fetchLatestMarketRow(market).catch(()=>[]);
  updateOneMarketNumber(market,rows[0]||null);
 
@@ -1036,7 +1081,6 @@ async function importCSV(){
   count++;
  }
 
- /* Clear cache only for markets changed by this import */
  for(const market of changedMarkets){
   clearMarketCache(market);
   const rows=await fetchLatestMarketRow(market).catch(()=>[]);
@@ -1159,12 +1203,22 @@ async function start(){
   return;
  }
 
- try{await loadPublicMarketConfig()}
- catch(e){console.warn("Custom market setup:",e)}
+ try{
+  const oldMarkets=markets.slice();
+  await loadPublicMarketConfig();
 
- marketOptions();
+  /* Update dropdowns, but do not rebuild existing market cards */
+  marketOptions();
+  appendMissingMarketCards();
+
+  /* Start fetching only after cards are already visible */
+  markets.forEach(m=>loadMarketSummary(m));
+ }catch(e){
+  console.warn("Custom market setup:",e);
+  markets.forEach(m=>loadMarketSummary(m));
+ }
+
  $("recordDate").value=indiaDate();
- renderMarkets();
 
  try{await loadMarketSchedules()}
  catch(e){console.error(e)}
@@ -1174,11 +1228,9 @@ async function start(){
   $("loginBox").classList.add("hidden");
   $("adminBox").classList.remove("hidden");
  }
-
- /* No full-market refresh on startup.
-    Cached numbers are already visible; background checks run every 30 seconds. */
 }
 
+/* Golden number */
 function luckyDateParts(){
  const parts=new Intl.DateTimeFormat("en-CA",{
   timeZone:"Asia/Kolkata",
@@ -1221,6 +1273,13 @@ function updateDailyGoldenAnk(){
  $("goldenNumber").textContent=String(number).padStart(4,"0").split("").join("-");
 }
 
+/* FIRST: restore saved market list and show all cards immediately */
+restoreCachedPublicMarketConfig();
+marketOptions();
+$("recordDate").value=indiaDate();
+renderMarkets();
+
+/* THEN: connect to Supabase in the background */
 updateDailyGoldenAnk();
 start();
 
