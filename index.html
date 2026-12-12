@@ -312,9 +312,7 @@ function normalizeRecord(r,m){
  return{id:r.id,result_date:r[c.date],open_result:r[c.open],jodi_result:r[c.jodi],close_result:r[c.close]};
 }
 
-/* Cache is kept for five minutes */
-const MARKET_CACHE_TTL=300000;
-
+/* Cache is retained so old results appear immediately after page reload */
 function marketCacheKey(m,kind){return "smk_cache_"+kind+"_"+m}
 
 function readMarketCache(m,kind){
@@ -322,7 +320,7 @@ function readMarketCache(m,kind){
   const raw=localStorage.getItem(marketCacheKey(m,kind));
   if(!raw)return null;
   const saved=JSON.parse(raw);
-  if(!saved||!Array.isArray(saved.rows)||Date.now()-saved.time>MARKET_CACHE_TTL)return null;
+  if(!saved||!Array.isArray(saved.rows))return null;
   return saved.rows;
  }catch(e){return null}
 }
@@ -697,7 +695,7 @@ function updateLoadingBanner(){
  }
 }
 
-/* Home market cards */
+/* Home market cards: cached numbers appear immediately */
 function renderMarkets(){
  const q=$("marketSearch").value.toLowerCase();
  const list=markets.filter(m=>m.toLowerCase().includes(q));
@@ -707,10 +705,12 @@ function renderMarkets(){
   const yellowMarket=["Kalyan","Kalyan Night","Neo Bazar"].includes(m);
   const dayLabel=marketDayLabel(m);
   const dayClass=dayLabel==="Daily"?"daily-label":"weekday-label";
+  const cached=readMarketCache(m,"rows_1");
+  const cachedResult=cached?.length?liveMarketResultHTML(cached[0],m):"--- - -- - ---";
 
   return `<div class="market-card ${yellowMarket?"yellow-market":""}">
    <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
-   <div class="numbers" id="numbers-${id}">--- - -- - ---</div>
+   <div class="numbers" id="numbers-${id}">${cachedResult}</div>
    <div class="chart-name ${dayClass}">${escapeHTML(dayLabel)}</div>
    <button class="market-chart-button" onclick="openMarket('${escapeHTML(m)}')">VIEW CHART</button>
    <div class="times">
@@ -734,14 +734,19 @@ async function loadMarketSummary(m){
 
  try{
   const rows=await fetchMarketRows(m,1);
-  if(!rows.length){n.textContent="---";return}
-  n.innerHTML=liveMarketResultHTML(rows[0],m);
+  if(!n.isConnected)return;
+
+  const html=rows.length?liveMarketResultHTML(rows[0],m):"---";
+  if(n.innerHTML!==html)n.innerHTML=html;
  }catch(e){
   console.error(m+" load:",e);
-  n.textContent="DB ERROR: "+(e.message||String(e));
-  n.style.fontSize="13px";
-  n.style.letterSpacing="0";
-  n.style.color="#d92d20";
+  /* Keep an already displayed cached result if the server is unavailable */
+  if(!readMarketCache(m,"rows_1")?.length){
+   n.textContent="DB ERROR: "+(e.message||String(e));
+   n.style.fontSize="13px";
+   n.style.letterSpacing="0";
+   n.style.color="#d92d20";
+  }
  }
 }
 
@@ -828,13 +833,17 @@ async function openMarket(m){
  activeMarket=m;
  showPage("marketPage");
 
+ const cachedLatest=readMarketCache(m,"rows_1");
+ const cachedFull=readMarketCache(m,m==="Kalyan"?"chart10m":"rows_1000");
+ const cachedDetail=cachedFull?.length?cachedFull:cachedLatest||[];
+
  $("marketDetail").innerHTML=`<div class="market-card">
   <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
   <div class="times">
    <div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME</div></div>
    <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME</div></div>
   </div>
-  <div class="numbers" id="detailNumbers">--- - -- - ---</div>
+  <div class="numbers" id="detailNumbers">${cachedLatest?.length?liveMarketResultHTML(cachedLatest[0],m):"--- - -- - ---"}</div>
   <div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
  </div>`;
 
@@ -844,18 +853,37 @@ async function openMarket(m){
  $("detailTitle").textContent=m.toUpperCase()+" HISTORY";
  $("kalyanMarketHistory").classList.remove("hidden");
  $("normalMarketHistory").classList.add("hidden");
- $("kalyanMarketChart").innerHTML="<p class='small'>"+escapeHTML(m)+" records loading...</p>";
+
+ if(cachedDetail.length){
+  marketRecords=cachedDetail.filter(r=>r.result_date);
+  fillYearFilter(marketRecords,"marketYear");
+  $("marketMonth").value="";
+  renderKalyanMarketHistory();
+ }else{
+  marketRecords=[];
+  $("kalyanMarketChart").innerHTML="<p class='small'>"+escapeHTML(m)+" records loading...</p>";
+ }
 
  try{
-  marketRecords=await loadRecordsForMarket(m);
-  marketRecords=marketRecords.filter(r=>r.result_date);
-  if(marketRecords.length)$("detailNumbers").innerHTML=liveMarketResultHTML(marketRecords[0],m);
-  else $("detailNumbers").textContent="--- - -- - ---";
+  const loaded=await loadRecordsForMarket(m);
+  if(activeMarket!==m)return;
+
+  marketRecords=loaded.filter(r=>r.result_date);
+  const latest=marketRecords[0];
+  const detail=$("detailNumbers");
+
+  if(detail){
+   const html=latest?liveMarketResultHTML(latest,m):"--- - -- - ---";
+   if(detail.innerHTML!==html)detail.innerHTML=html;
+  }
+
   fillYearFilter(marketRecords,"marketYear");
   $("marketMonth").value="";
   renderKalyanMarketHistory();
  }catch(e){
-  $("kalyanMarketChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`;
+  if(!marketRecords.length){
+   $("kalyanMarketChart").innerHTML=`<p class="error">${escapeHTML(m)} data error: ${escapeHTML(e.message)}</p>`;
+  }
  }
 }
 
@@ -925,9 +953,23 @@ async function saveRecord(){
 
  clearMarketCache(market);
  LIVE_EVENT_CACHE.delete(market+"_"+date);
+
+ /* Refresh only the market that was saved */
+ const rows=await fetchLatestMarketRow(market).catch(()=>[]);
+ updateOneMarketNumber(market,rows[0]||null);
+
+ if(activeMarket===market&&!$("marketPage").classList.contains("hidden")){
+  const detail=$("detailNumbers");
+  if(detail)detail.innerHTML=rows[0]?liveMarketResultHTML(rows[0],market):"---";
+  if(rows[0]){
+   const index=marketRecords.findIndex(r=>String(r.result_date)===String(rows[0].result_date));
+   if(index>=0)marketRecords[index]=rows[0];
+   else marketRecords.unshift(rows[0]);
+   renderKalyanMarketHistory();
+  }
+ }
+
  setAdminMessage(market+" result saved successfully!",true);
- openMarket(market);
- renderMarkets();
  updateLoadingBanner();
 }
 
@@ -965,6 +1007,8 @@ async function importCSV(){
  }
 
  let count=0,skipped=0;
+ const changedMarkets=new Set();
+
  for(let i=1;i<lines.length;i++){
   const cols=parseCSVLine(lines[i]),obj={};
   headers.forEach((h,j)=>obj[h]=cols[j]||"");
@@ -988,69 +1032,118 @@ async function importCSV(){
 
   if(res.error){setAdminMessage("CSV row "+(i+1)+": "+res.error.message,false);return}
   LIVE_EVENT_CACHE.delete(market+"_"+date);
+  changedMarkets.add(market);
   count++;
  }
 
- clearMarketCache();
- LIVE_EVENT_CACHE.clear();
+ /* Clear cache only for markets changed by this import */
+ for(const market of changedMarkets){
+  clearMarketCache(market);
+  const rows=await fetchLatestMarketRow(market).catch(()=>[]);
+  updateOneMarketNumber(market,rows[0]||null);
+
+  if(activeMarket===market&&!$("marketPage").classList.contains("hidden")&&rows[0]){
+   const index=marketRecords.findIndex(r=>String(r.result_date)===String(rows[0].result_date));
+   if(index>=0)marketRecords[index]=rows[0];
+   else marketRecords.unshift(rows[0]);
+   $("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],market);
+   renderKalyanMarketHistory();
+  }
+ }
+
  setAdminMessage(count+" records imported; "+skipped+" rows skipped.",true);
- renderMarkets();
  updateLoadingBanner();
 }
 
-/* Prevent overlapping background refreshes */
-let refreshRunning=false;
+/* Update only the number field; never rebuild the market card */
+function updateOneMarketNumber(m,record){
+ const id=m.replaceAll(" ","-");
+ const n=$("numbers-"+id);
+ if(!n)return;
 
+ const html=record?liveMarketResultHTML(record,m):"---";
+ if(n.innerHTML!==html)n.innerHTML=html;
+}
+
+/* Only update the result when the latest database record changes */
+let refreshRunning=false;
+let singleMarketRefreshRunning=false;
+
+async function refreshOneMarket(m){
+ if(!db||!m)return;
+
+ try{
+  const oldRows=readMarketCache(m,"rows_1")||[];
+  const oldRecord=oldRows[0]||null;
+
+  const rows=await fetchLatestMarketRow(m);
+  const latest=rows[0]||null;
+
+  const oldValue=oldRecord?JSON.stringify(oldRecord):"";
+  const newValue=latest?JSON.stringify(latest):"";
+
+  if(oldValue===newValue)return;
+
+  updateOneMarketNumber(m,latest);
+
+  if(activeMarket===m&&!$("marketPage").classList.contains("hidden")){
+   const detail=$("detailNumbers");
+
+   if(latest){
+    const index=marketRecords.findIndex(
+     r=>String(r.result_date)===String(latest.result_date)
+    );
+
+    if(index>=0)marketRecords[index]=latest;
+    else marketRecords.unshift(latest);
+
+    if(detail){
+     const html=liveMarketResultHTML(latest,m);
+     if(detail.innerHTML!==html)detail.innerHTML=html;
+    }
+
+    renderKalyanMarketHistory();
+   }else{
+    if(detail)detail.textContent="--- - -- - ---";
+   }
+  }
+
+  updateLoadingBanner();
+
+ }catch(e){
+  console.warn("Latest result check:",m,e);
+ }
+}
+
+/* Background checks all markets, but updates only changed numbers */
 async function refreshLatestMarkets(){
  if(!db||refreshRunning)return;
  refreshRunning=true;
 
  try{
-  await Promise.all(markets.map(async market=>{
-   try{
-    const rows=await fetchLatestMarketRow(market);
-    const id=market.replaceAll(" ","-");
-    const n=$("numbers-"+id);
-
-    if(n)n.innerHTML=rows.length?liveMarketResultHTML(rows[0],market):"---";
-
-    if(activeMarket===market&&
-       !$("marketPage").classList.contains("hidden")){
-
-     if(rows.length){
-      const latest=rows[0];
-      const index=marketRecords.findIndex(
-       r=>String(r.result_date)===String(latest.result_date)
-      );
-
-      if(index>=0)marketRecords[index]=latest;
-      else marketRecords.unshift(latest);
-
-      $("detailNumbers").innerHTML=liveMarketResultHTML(latest,market);
-      renderKalyanMarketHistory();
-     }
-    }
-   }catch(e){
-    console.warn("Latest result check:",market,e);
-   }
-  }));
-
-  updateLoadingBanner();
+  await Promise.all(markets.map(m=>refreshOneMarket(m)));
  }finally{
   refreshRunning=false;
  }
 }
 
+/* Manual refresh checks only the currently opened market */
 async function manualRefresh(){
- if(!db)return;
+ if(!db||!activeMarket||singleMarketRefreshRunning)return;
+
+ singleMarketRefreshRunning=true;
  const refreshButton=$("refreshButton");
 
  if(refreshButton){
   refreshButton.style.transform="rotate(180deg)";
-  setTimeout(()=>{refreshButton.style.transform=""},180);
  }
 
- await refreshLatestMarkets();
+ try{
+  await refreshOneMarket(activeMarket);
+ }finally{
+  singleMarketRefreshRunning=false;
+  if(refreshButton)refreshButton.style.transform="";
+ }
 }
 
 function scrollToTop(){
@@ -1082,8 +1175,8 @@ async function start(){
   $("adminBox").classList.remove("hidden");
  }
 
- /* Initial latest-data check */
- refreshLatestMarkets();
+ /* No full-market refresh on startup.
+    Cached numbers are already visible; background checks run every 30 seconds. */
 }
 
 function luckyDateParts(){
@@ -1134,7 +1227,7 @@ start();
 /* Clock and live-event display only; no full-page reload */
 setInterval(updateLoadingBanner,1000);
 
-/* Check only latest records every 30 seconds */
+/* Check latest records every 30 seconds; only changed numbers are updated */
 setInterval(refreshLatestMarkets,30000);
 
 </script>
