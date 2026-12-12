@@ -411,6 +411,45 @@ function liveMarketResultHTML(r,m){
 
 const LIVE_EVENT_CACHE=new Map();
 
+/* Restore successful live results after a full page refresh. */
+function restoreLiveEventCache(){
+ try{
+  for(let i=0;i<localStorage.length;i++){
+   const key=localStorage.key(i);
+   if(!key||!key.startsWith("smk_live_event_"))continue;
+   const saved=JSON.parse(localStorage.getItem(key)||"null");
+   if(!saved||!saved.market||!saved.date||!saved.record)continue;
+   LIVE_EVENT_CACHE.set(saved.market+"_"+saved.date,{time:Number(saved.time)||0,record:saved.record,loading:null});
+  }
+ }catch(e){console.warn("Saved live results unavailable:",e)}
+}
+
+function saveLiveEventCache(market,date,record,time=Date.now()){
+ if(!record)return;
+ try{
+  localStorage.setItem("smk_live_event_"+market+"_"+date,JSON.stringify({market,date,record,time}));
+ }catch(e){console.warn("Could not save live result:",e)}
+}
+
+/* Use today's already-cached market row as the first paint source too.
+   This prevents a confirmed result from blinking out while Supabase refreshes. */
+function getSavedLiveRecord(market,date){
+ const key=market+"_"+date;
+ const live=LIVE_EVENT_CACHE.get(key);
+ if(live?.record)return live.record;
+ const rows=readMarketCache(market,"rows_1")||[];
+ const row=rows.find(r=>String(r.result_date||r.record_date||"")===String(date));
+ if(row){
+  const record={...row,result_date:row.result_date||row.record_date||date};
+  LIVE_EVENT_CACHE.set(key,{time:Date.now(),record,loading:null});
+  saveLiveEventCache(market,date,record);
+  return record;
+ }
+ return null;
+}
+
+restoreLiveEventCache();
+
 function liveEventResultText(record,event){
  if(!record)return "";
  const {open,jodi,close}=displayResultValues(record);
@@ -452,11 +491,16 @@ async function getLiveEventResult(market,date){
  const loading=(async()=>{
   try{
    const record=await fetchMarketDate(market,date);
-   LIVE_EVENT_CACHE.set(key,{time:Date.now(),record,loading:null});
-   return record;
+   /* An empty database response must never erase the last confirmed result. */
+   const confirmed=record||old?.record||null;
+   const savedTime=Date.now();
+   if(record)saveLiveEventCache(market,date,record,savedTime);
+   LIVE_EVENT_CACHE.set(key,{time:savedTime,record:confirmed,loading:null});
+   return confirmed;
   }catch(e){
    console.warn("Live event result fetch:",market,e);
    const lastKnown=LIVE_EVENT_CACHE.get(key)?.record||old?.record||null;
+   if(lastKnown)saveLiveEventCache(market,date,lastKnown,Date.now());
    LIVE_EVENT_CACHE.set(key,{time:Date.now(),record:lastKnown,loading:null});
    return lastKnown;
   }
@@ -701,6 +745,18 @@ function updateLoadingBanner(){
   }
  }
 
+ /* Keep today's confirmed OPEN/CLOSE result cards visible after their live window ends. */
+ for(const market of markets){
+  const savedRecord=getSavedLiveRecord(market,today);
+  if(!savedRecord)continue;
+  for(const event of ["OPEN","CLOSE"]){
+   if(!liveEventResultHTML(savedRecord,event))continue;
+   if(items.some(x=>x.market===market&&x.label===event))continue;
+   const at=parseTime((FIXED_MARKET_SCHEDULES[market]||{})[event==="OPEN"?"open_time":"close_time"]);
+   items.push({market,label:event,time:at??0,elapsed:0,before:false,persisted:true});
+  }
+ }
+
  items.sort((a,b)=>a.elapsed-b.elapsed||a.market.localeCompare(b.market));
 
  const target=$("loadingMessages");
@@ -711,8 +767,8 @@ function updateLoadingBanner(){
    const key=x.market+"_"+x.label;
    wanted.add(key);
 
-   const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
-   const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
+   const cachedRecord=getSavedLiveRecord(x.market,today);
+   const result=cachedRecord?liveEventResultHTML(cachedRecord,x.label):"";
    let message;
    if(x.before)message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
    else message=result?x.label+" RESULT":x.label+" · LOADING...";
@@ -764,11 +820,13 @@ function updateLoadingBanner(){
    }
   });
 
-  /* Remove only cards whose live time window has actually ended. */
+  /* Never remove a card that already contains a confirmed result.
+     A refresh/window recalculation must not make the result disappear. */
   Array.from(target.children).forEach(card=>{
-   if(card.dataset.liveEventCard&&!wanted.has(card.dataset.liveEventCard)){
-    card.remove();
-   }
+   if(!card.dataset.liveEventCard||wanted.has(card.dataset.liveEventCard))return;
+   const resultNode=card.querySelector(".live-result-number");
+   const hasConfirmedResult=resultNode&&!resultNode.classList.contains("hidden")&&resultNode.innerHTML.trim()!=="";
+   if(!hasConfirmedResult)card.remove();
   });
 
   if(!items.length&&!target.children.length){
