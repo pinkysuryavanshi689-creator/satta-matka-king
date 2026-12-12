@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -360,14 +359,14 @@ th{
 }
 
 #loadingBanner .live-fastest{
- display:inline-block;
- color:#c51f32;
- background:#fff0f1;
- border:1px solid #ffd0d5;
- border-radius:6px;
- padding:7px 13px;
+ display:block;
+ color:#e32636;
+ background:transparent;
+ border:0;
+ border-radius:0;
+ padding:0;
  margin-top:7px;
- font-size:14px;
+ font-size:16px;
  font-weight:900;
  letter-spacing:.3px;
 }
@@ -380,6 +379,27 @@ th{
 }
 
 .red-jodi{color:#ff3434!important}
+
+/* Live Updates ke neeche common numbers */
+.live-common-numbers{
+ margin-top:10px;
+ text-align:center;
+}
+
+.live-common-title{
+ color:#172033;
+ font-size:14px;
+ font-weight:bold;
+ margin-bottom:5px;
+}
+
+.live-common-list{
+ color:#e32636;
+ font-size:15px;
+ font-weight:900;
+ line-height:1.9;
+ word-spacing:3px;
+}
 
 @keyframes blink{50%{opacity:.45}}
 
@@ -710,8 +730,12 @@ hr{
  }
 
  #loadingBanner .live-fastest{
-  font-size:13px;
-  padding:7px 10px;
+  font-size:15px;
+  padding:0;
+ }
+
+ .live-common-list{
+  font-size:14px;
  }
 }
 </style>
@@ -731,7 +755,13 @@ hr{
 <div class="live-updates"><div class="live-card">
  <div class="live-title">Live Updates</div>
  <div class="live-description">Fastest matka result will appear here wait and watch..</div>
- <div id="loadingBanner" class="loading-banner"><div id="loadingMessages"><div class="live-empty">Abhi koi market loading mein nahi hai.</div></div></div>
+ <div id="loadingBanner" class="loading-banner">
+  <div id="loadingMessages"><div class="live-empty">Abhi koi market loading mein nahi hai.</div></div>
+ </div>
+ <div class="live-common-numbers">
+  <div class="live-common-title">Common Numbers</div>
+  <div class="live-common-list">11 · 22 · 33 · 44 · 55 · 66 · 77 · 88 · 99 · 00 · 16 · 50 · 94 · 83 · 72 · 38 · 61 · 27</div>
+ </div>
 </div></div>
 
 <div class="live-updates"><div class="live-card">
@@ -938,6 +968,7 @@ function escapeHTML(v){
 }
 
 const RED_JODIS=new Set(["11","22","33","44","55","66","77","88","99","00","16","50","94","83","72","38","61","27"]);
+
 function jodiHTML(value){
  const v=String(value??"-");
  return RED_JODIS.has(v)?`<span class="red-jodi">${escapeHTML(v)}</span>`:escapeHTML(v);
@@ -980,6 +1011,30 @@ function liveEventResultText(record,event){
  if(event==="CLOSE"){
   if(!open||!jodi||!close)return "";
   return open+"-"+jodi+"-"+close;
+ }
+
+ return "";
+}
+
+/* Live Updates result: common jodi red, all other digits black */
+function liveEventResultHTML(record,event){
+ if(!record)return "";
+
+ const {open,jodi,close}=displayResultValues(record);
+
+ if(event==="OPEN"){
+  if(!open||!jodi)return "";
+  return escapeHTML(open)+"-"+escapeHTML(jodi.charAt(0));
+ }
+
+ if(event==="CLOSE"){
+  if(!open||!jodi||!close)return "";
+
+  const jodiDisplay=RED_JODIS.has(jodi)
+   ?`<span class="red-jodi">${escapeHTML(jodi)}</span>`
+   :escapeHTML(jodi);
+
+  return escapeHTML(open)+"-"+jodiDisplay+"-"+escapeHTML(close);
  }
 
  return "";
@@ -1227,7 +1282,7 @@ function updateLoadingBanner(){
  if(target){
   target.innerHTML=items.length?items.map(x=>{
    const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
-   const result=cached?.record?liveEventResultText(cached.record,x.label):"";
+   const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
 
    let message;
 
@@ -1243,7 +1298,7 @@ function updateLoadingBanner(){
     <span class="live-badge"><span class="live-dot"></span>LIVE</span>
     <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
     <span class="${result?'loading-text':'live-waiting'}">${escapeHTML(message)}</span>
-    ${result ? `<div class="live-result-number">${escapeHTML(result)}</div>
+    ${result ? `<div class="live-result-number">${result}</div>
     <div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>` : ''}
    </div>`;
   }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
