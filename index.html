@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -364,7 +363,12 @@ async function fetchLatestMarketRow(m){
  if(error)throw error;
 
  const rows=(data||[]).map(r=>normalizeRecord(r,m));
- writeMarketCache(m,"rows_1",rows);
+
+ // Supabase se empty response aaye to pehle se saved result ko overwrite nahi karna
+ if(rows.length){
+  writeMarketCache(m,"rows_1",rows);
+ }
+
  return rows;
 }
 
@@ -1137,8 +1141,11 @@ async function refreshOneMarket(m){
   const rows=await fetchLatestMarketRow(m);
   const latest=rows[0]||null;
 
+  // Empty response aane par purana saved result screen se mat hatana
+  if(!latest)return;
+
   const oldValue=oldRecord?JSON.stringify(oldRecord):"";
-  const newValue=latest?JSON.stringify(latest):"";
+  const newValue=JSON.stringify(latest);
 
   if(oldValue===newValue)return;
 
@@ -1147,23 +1154,19 @@ async function refreshOneMarket(m){
   if(activeMarket===m&&!$("marketPage").classList.contains("hidden")){
    const detail=$("detailNumbers");
 
-   if(latest){
-    const index=marketRecords.findIndex(
-     r=>String(r.result_date)===String(latest.result_date)
-    );
+   const index=marketRecords.findIndex(
+    r=>String(r.result_date)===String(latest.result_date)
+   );
 
-    if(index>=0)marketRecords[index]=latest;
-    else marketRecords.unshift(latest);
+   if(index>=0)marketRecords[index]=latest;
+   else marketRecords.unshift(latest);
 
-    if(detail){
-     const html=liveMarketResultHTML(latest,m);
-     if(detail.innerHTML!==html)detail.innerHTML=html;
-    }
-
-    renderKalyanMarketHistory();
-   }else{
-    if(detail)detail.textContent="--- - -- - ---";
+   if(detail){
+    const html=liveMarketResultHTML(latest,m);
+    if(detail.innerHTML!==html)detail.innerHTML=html;
    }
+
+   renderKalyanMarketHistory();
   }
 
   updateLoadingBanner();
