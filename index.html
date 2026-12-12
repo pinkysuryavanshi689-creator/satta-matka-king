@@ -380,27 +380,6 @@ th{
 
 .red-jodi{color:#ff3434!important}
 
-/* Live Updates ke neeche common numbers */
-.live-common-numbers{
- margin-top:10px;
- text-align:center;
-}
-
-.live-common-title{
- color:#172033;
- font-size:14px;
- font-weight:bold;
- margin-bottom:5px;
-}
-
-.live-common-list{
- color:#e32636;
- font-size:15px;
- font-weight:900;
- line-height:1.9;
- word-spacing:3px;
-}
-
 @keyframes blink{50%{opacity:.45}}
 
 .kalyan-heading{
@@ -733,10 +712,6 @@ hr{
   font-size:15px;
   padding:0;
  }
-
- .live-common-list{
-  font-size:14px;
- }
 }
 </style>
 </head>
@@ -757,10 +732,6 @@ hr{
  <div class="live-description">Fastest matka result will appear here wait and watch..</div>
  <div id="loadingBanner" class="loading-banner">
   <div id="loadingMessages"><div class="live-empty">Abhi koi market loading mein nahi hai.</div></div>
- </div>
- <div class="live-common-numbers">
-  <div class="live-common-title">Common Numbers</div>
-  <div class="live-common-list">11 · 22 · 33 · 44 · 55 · 66 · 77 · 88 · 99 · 00 · 16 · 50 · 94 · 83 · 72 · 38 · 61 · 27</div>
  </div>
 </div></div>
 
@@ -967,7 +938,8 @@ function escapeHTML(v){
  return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-const RED_JODIS=new Set(["11","22","33","44","55","66","77","88","99","00","16","50","94","83","72","38","61","27"]);
+/* Common Jodi: these 20 Jodis will display in red */
+const RED_JODIS=new Set(["11","22","33","44","55","66","77","88","99","00","16","50","94","83","72","38","61","27","05","49"]);
 
 function jodiHTML(value){
  const v=String(value??"-");
