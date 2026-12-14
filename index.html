@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -496,6 +495,41 @@ function liveEventResultHTML(record,event){
  return "";
 }
 
+/* Ek hi market ke card, detail/chart aur Live Updates ko sync karein */
+function syncMarketResultViews(m,record){
+ if(!record)return;
+
+ // ALL MARKET card update
+ updateOneMarketNumber(m,record);
+
+ // Open market detail aur uska chart update
+ if(activeMarket===m&&!$("marketPage").classList.contains("hidden")){
+  const detail=$("detailNumbers");
+  if(detail)detail.innerHTML=liveMarketResultHTML(record,m);
+
+  const index=marketRecords.findIndex(
+   r=>String(r.result_date).slice(0,10)===String(record.result_date).slice(0,10)
+  );
+
+  if(index>=0)marketRecords[index]=record;
+  else marketRecords.unshift(record);
+
+  renderKalyanMarketHistory();
+ }
+
+ // General history mein wahi market selected ho to uska chart update
+ if($("history")&&!$("history").classList.contains("hidden")&&$("historyMarket").value===m){
+  const index=historyRecords.findIndex(
+   r=>String(r.result_date).slice(0,10)===String(record.result_date).slice(0,10)
+  );
+
+  if(index>=0)historyRecords[index]=record;
+  else historyRecords.unshift(record);
+
+  renderKalyanGeneralHistory();
+ }
+}
+
 async function getLiveEventResult(market,date){
  const key=market+"_"+date;
  let old=LIVE_EVENT_CACHE.get(key);
@@ -538,6 +572,7 @@ async function getLiveEventResult(market,date){
 
    if(record){
     saveLiveEventResult(market,date,record);
+    syncMarketResultViews(market,record);
    }
 
    return finalRecord;
@@ -980,8 +1015,10 @@ function buildKalyanChart(records,id,market="KALYAN"){
  const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
  const sevenDayMarkets=["LAXMI DAY","SRIDEVI","LAXMI DAY NIGHT","MADHUR DAY","SRIDEVI NIGHT","NEO BAZAR"];
  const marketName=String(market).trim().toUpperCase();
+
  let dayCount=6;
- if(sevenDayMarkets.includes(marketName))dayCount=7;
+ if(marketName==="MAIN BAZAR")dayCount=5;
+ else if(sevenDayMarkets.includes(marketName))dayCount=7;
  else if(["KALYAN NIGHT","RAJDHANI NIGHT"].includes(marketName))dayCount=5;
 
  const allDays=["MON","TUE","WED","THU","FRI","SAT","SUN"];
@@ -1156,26 +1193,18 @@ async function saveRecord(){
  LIVE_EVENT_CACHE.delete(market+"_"+date);
 
  const rows=await fetchLatestMarketRow(market).catch(()=>[]);
- updateOneMarketNumber(market,rows[0]||null);
+ const savedRecord=rows[0]||null;
 
- if(rows[0]){
-  saveLiveEventResult(market,date,rows[0]);
+ if(savedRecord){
+  saveLiveEventResult(market,date,savedRecord);
   LIVE_EVENT_CACHE.set(market+"_"+date,{
    time:Date.now(),
-   record:rows[0],
+   record:savedRecord,
    loading:null
   });
- }
 
- if(activeMarket===market&&!$("marketPage").classList.contains("hidden")){
-  const detail=$("detailNumbers");
-  if(detail&&rows[0])detail.innerHTML=liveMarketResultHTML(rows[0],market);
-  if(rows[0]){
-   const index=marketRecords.findIndex(r=>String(r.result_date)===String(rows[0].result_date));
-   if(index>=0)marketRecords[index]=rows[0];
-   else marketRecords.unshift(rows[0]);
-   renderKalyanMarketHistory();
-  }
+  // Live Updates + ALL MARKET + market chart/detail sync
+  syncMarketResultViews(market,savedRecord);
  }
 
  setAdminMessage(market+" result saved successfully!",true);
@@ -1248,24 +1277,19 @@ async function importCSV(){
  for(const market of changedMarkets){
   clearMarketCache(market);
   const rows=await fetchLatestMarketRow(market).catch(()=>[]);
-  updateOneMarketNumber(market,rows[0]||null);
+  const latest=rows[0]||null;
 
-  if(rows[0]){
-   const latestDate=String(rows[0].result_date).slice(0,10);
-   saveLiveEventResult(market,latestDate,rows[0]);
+  if(latest){
+   const latestDate=String(latest.result_date).slice(0,10);
+   saveLiveEventResult(market,latestDate,latest);
    LIVE_EVENT_CACHE.set(market+"_"+latestDate,{
     time:Date.now(),
-    record:rows[0],
+    record:latest,
     loading:null
    });
-  }
 
-  if(activeMarket===market&&!$("marketPage").classList.contains("hidden")&&rows[0]){
-   const index=marketRecords.findIndex(r=>String(r.result_date)===String(rows[0].result_date));
-   if(index>=0)marketRecords[index]=rows[0];
-   else marketRecords.unshift(rows[0]);
-   $("detailNumbers").innerHTML=liveMarketResultHTML(rows[0],market);
-   renderKalyanMarketHistory();
+   // Live Updates + ALL MARKET + market chart/detail sync
+   syncMarketResultViews(market,latest);
   }
  }
 
@@ -1290,31 +1314,26 @@ async function refreshOneMarket(m){
  if(!db||!m)return;
 
  try{
-  // Force fresh Supabase request for this one market only
+  // Is market ka fresh result Supabase se load karein
   const rows=await fetchLatestMarketRow(m);
   const latest=rows[0]||null;
 
   if(!latest)return;
 
-  // Update this market's number only
-  updateOneMarketNumber(m,latest);
+  // Teenon jagah ek saath update
+  syncMarketResultViews(m,latest);
 
-  // Update chart/details only if this same market is open
-  if(activeMarket===m&&!$("marketPage").classList.contains("hidden")){
-   const detail=$("detailNumbers");
+  // Aaj ka result Live Updates cache mein bhi save karein
+  if(String(latest.result_date).slice(0,10)===indiaDate()){
+   const today=indiaDate();
 
-   const index=marketRecords.findIndex(
-    r=>String(r.result_date)===String(latest.result_date)
-   );
+   saveLiveEventResult(m,today,latest);
 
-   if(index>=0)marketRecords[index]=latest;
-   else marketRecords.unshift(latest);
-
-   if(detail){
-    detail.innerHTML=liveMarketResultHTML(latest,m);
-   }
-
-   renderKalyanMarketHistory();
+   LIVE_EVENT_CACHE.set(m+"_"+today,{
+    time:Date.now(),
+    record:latest,
+    loading:null
+   });
   }
 
   updateLoadingBanner();
