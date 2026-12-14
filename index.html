@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -659,12 +658,10 @@ function dateText(s){
  return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s;
 }
 
+/* Page navigation: chart sirf VIEW CHART click par khulega */
 function showPage(id){
  ["home","marketPage","history","admin"].forEach(x=>$(x).classList.add("hidden"));
  $(id).classList.remove("hidden");
-
- if(id==="marketPage"&&activeMarket)localStorage.setItem("smk_open_market",activeMarket);
- else if(id!=="marketPage")localStorage.removeItem("smk_open_market");
 
  if(id==="history")loadHistory();
 }
@@ -964,9 +961,9 @@ async function loadRecordsForMarket(m){
  return await fetchMarketRows(m,1000);
 }
 
+/* Chart ab sirf user ke VIEW CHART click se open hoga */
 async function openMarket(m){
  activeMarket=m;
- localStorage.setItem("smk_open_market",m);
  if(!history.state||history.state.smkChart!==m)history.pushState({smkChart:m},"","#chart");
  showPage("marketPage");
 
@@ -1275,9 +1272,8 @@ async function start(){
  /* Supabase Realtime connection */
  subscribeToMarketRealtime();
 
- /* Reload ke baad pehle wala chart wapas kholein */
- const savedMarket=localStorage.getItem("smk_open_market");
- if(savedMarket&&markets.includes(savedMarket))await openMarket(savedMarket);
+ /* Website hamesha HOME PAGE se start hogi.
+    Purana saved Market Chart automatically open nahi hoga. */
 }
 
 /* Golden number */
