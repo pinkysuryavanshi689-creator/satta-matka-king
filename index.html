@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -168,7 +169,7 @@ hr{border:0;border-top:1px solid #e0e4ea;margin:20px 0}
 </div></div>
 
 <div class="floating-controls" aria-label="Page controls">
- <button id="refreshButton" type="button" title="Refresh results" aria-label="Refresh results" onclick="manualRefresh()">↻</button>
+ <button id="refreshButton" type="button" title="Refresh entire website" aria-label="Refresh entire website" onclick="manualRefresh()">↻</button>
  <button type="button" title="Back to top" aria-label="Back to top" onclick="scrollToTop()">↑</button>
 </div>
 
@@ -214,7 +215,7 @@ hr{border:0;border-top:1px solid #e0e4ea;margin:20px 0}
 </section>
 
 <section id="marketPage" class="hidden">
- <button onclick="showPage('home')">← BACK</button>
+ <button onclick="closeMarket()">← BACK</button>
  <div id="marketDetail"></div>
  <div class="card"><h3 id="detailTitle">MARKET HISTORY</h3>
   <div id="kalyanMarketHistory" class="hidden">
@@ -344,17 +345,24 @@ function clearMarketCache(m){
  }catch(e){}
 }
 
+/* NETWORK FIRST: Supabase se fresh data, cache sirf error par */
 async function fetchMarketRows(m,limit=500){
- const cached=readMarketCache(m,"rows_"+limit);
- if(cached)return cached;
+ const cacheKind="rows_"+limit;
+ const cached=readMarketCache(m,cacheKind);
 
- const c=marketConfig(m);
- const {data,error}=await db.from(c.table).select("*").order(c.date,{ascending:false}).limit(limit);
- if(error)throw error;
+ try{
+  const c=marketConfig(m);
+  const {data,error}=await db.from(c.table).select("*").order(c.date,{ascending:false}).order("id",{ascending:false}).limit(limit);
+  if(error)throw error;
 
- const rows=(data||[]).map(r=>normalizeRecord(r,m));
- writeMarketCache(m,"rows_"+limit,rows);
- return rows;
+  const rows=(data||[]).map(r=>normalizeRecord(r,m));
+  writeMarketCache(m,cacheKind,rows);
+  return rows;
+ }catch(error){
+  console.warn(m+" fresh data unavailable; using cache:",error);
+  if(cached!==null)return cached;
+  throw error;
+ }
 }
 
 async function fetchLatestMarketRow(m){
@@ -499,10 +507,8 @@ function liveEventResultHTML(record,event){
 function syncMarketResultViews(m,record){
  if(!record)return;
 
- // ALL MARKET card update
  updateOneMarketNumber(m,record);
 
- // Open market detail aur uska chart update
  if(activeMarket===m&&!$("marketPage").classList.contains("hidden")){
   const detail=$("detailNumbers");
   if(detail)detail.innerHTML=liveMarketResultHTML(record,m);
@@ -517,7 +523,6 @@ function syncMarketResultViews(m,record){
   renderKalyanMarketHistory();
  }
 
- // General history mein wahi market selected ho to uska chart update
  if($("history")&&!$("history").classList.contains("hidden")&&$("historyMarket").value===m){
   const index=historyRecords.findIndex(
    r=>String(r.result_date).slice(0,10)===String(record.result_date).slice(0,10)
@@ -742,11 +747,40 @@ function dateText(s){
  return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:s;
 }
 
+/* Page switching + selected chart persistence */
 function showPage(id){
  ["home","marketPage","history","admin"].forEach(x=>$(x).classList.add("hidden"));
  $(id).classList.remove("hidden");
+
+ if(id==="marketPage"&&activeMarket){
+  localStorage.setItem("smk_open_market",activeMarket);
+ }else if(id!=="marketPage"){
+  localStorage.removeItem("smk_open_market");
+ }
+
  if(id==="history")loadHistory();
 }
+
+/* Browser Back par chart close karein */
+function closeMarket(){
+ if(!$("marketPage").classList.contains("hidden")&&history.state?.smkChart){
+  history.back();
+ }else{
+  activeMarket="";
+  localStorage.removeItem("smk_open_market");
+  showPage("home");
+ }
+}
+
+/* Browser Back/Forward handling */
+window.addEventListener("popstate",function(){
+ if(!$("marketPage").classList.contains("hidden")){
+  activeMarket="";
+  marketRecords=[];
+  localStorage.removeItem("smk_open_market");
+  showPage("home");
+ }
+});
 
 function toggleSingleAnkChart(){
  const content=$("singleAnkChartContent");
@@ -769,21 +803,27 @@ function setAdminMessage(m,ok=true){
  $("adminMessage").className="status-line "+(ok?"success":"error");
 }
 
+/* Kalyan: Supabase first, cache fallback */
 async function fetchAllKalyan(){
  const cached=readMarketCache("Kalyan","chart10m");
- if(cached)return cached;
 
- const c=marketConfig("Kalyan");
- const cutoffDate=new Date();
- cutoffDate.setMonth(cutoffDate.getMonth()-10);
- const cutoff=cutoffDate.getFullYear()+"-"+String(cutoffDate.getMonth()+1).padStart(2,"0")+"-"+String(cutoffDate.getDate()).padStart(2,"0");
+ try{
+  const c=marketConfig("Kalyan");
+  const cutoffDate=new Date();
+  cutoffDate.setMonth(cutoffDate.getMonth()-10);
+  const cutoff=cutoffDate.getFullYear()+"-"+String(cutoffDate.getMonth()+1).padStart(2,"0")+"-"+String(cutoffDate.getDate()).padStart(2,"0");
 
- const {data,error}=await db.from(c.table).select("*").gte(c.date,cutoff).order(c.date,{ascending:false}).order("id",{ascending:false}).limit(1000);
- if(error)throw error;
+  const {data,error}=await db.from(c.table).select("*").gte(c.date,cutoff).order(c.date,{ascending:false}).order("id",{ascending:false}).limit(1000);
+  if(error)throw error;
 
- const rows=(data||[]).map(r=>normalizeRecord(r,"Kalyan")).filter(completeRecord);
- writeMarketCache("Kalyan","chart10m",rows);
- return rows;
+  const rows=(data||[]).map(r=>normalizeRecord(r,"Kalyan")).filter(completeRecord);
+  writeMarketCache("Kalyan","chart10m",rows);
+  return rows;
+ }catch(error){
+  console.warn("Kalyan fresh data unavailable; using cache:",error);
+  if(cached!==null)return cached;
+  throw error;
+ }
 }
 
 async function getMarketSchedule(m){
@@ -1069,6 +1109,13 @@ async function loadRecordsForMarket(m){
 
 async function openMarket(m){
  activeMarket=m;
+ localStorage.setItem("smk_open_market",m);
+
+ /* Chart ke liye browser history entry */
+ if(!history.state||history.state.smkChart!==m){
+  history.pushState({smkChart:m},"","#chart");
+ }
+
  showPage("marketPage");
 
  const cachedLatest=readMarketCache(m,"rows_1");
@@ -1203,7 +1250,6 @@ async function saveRecord(){
    loading:null
   });
 
-  // Live Updates + ALL MARKET + market chart/detail sync
   syncMarketResultViews(market,savedRecord);
  }
 
@@ -1288,7 +1334,6 @@ async function importCSV(){
     loading:null
    });
 
-   // Live Updates + ALL MARKET + market chart/detail sync
    syncMarketResultViews(market,latest);
   }
  }
@@ -1306,80 +1351,17 @@ function updateOneMarketNumber(m,record){
  if(record&&n.innerHTML!==html)n.innerHTML=html;
 }
 
-/* REFRESH BUTTON: ONLY THE OPEN MARKET */
-let refreshRunning=false;
-let singleMarketRefreshRunning=false;
+/* Manual refresh button: reload the complete website */
+function manualRefresh(){
+ const marketPageOpen=!$("marketPage").classList.contains("hidden");
 
-async function refreshOneMarket(m){
- if(!db||!m)return;
-
- try{
-  // Is market ka fresh result Supabase se load karein
-  const rows=await fetchLatestMarketRow(m);
-  const latest=rows[0]||null;
-
-  if(!latest)return;
-
-  // Teenon jagah ek saath update
-  syncMarketResultViews(m,latest);
-
-  // Aaj ka result Live Updates cache mein bhi save karein
-  if(String(latest.result_date).slice(0,10)===indiaDate()){
-   const today=indiaDate();
-
-   saveLiveEventResult(m,today,latest);
-
-   LIVE_EVENT_CACHE.set(m+"_"+today,{
-    time:Date.now(),
-    record:latest,
-    loading:null
-   });
-  }
-
-  updateLoadingBanner();
-
- }catch(e){
-  console.warn("Latest result check:",m,e);
- }
-}
-
-/* Existing automatic refresh function remains separate */
-async function refreshLatestMarkets(){
- if(!db||refreshRunning)return;
- refreshRunning=true;
-
- try{
-  await Promise.all(markets.map(m=>refreshOneMarket(m)));
- }finally{
-  refreshRunning=false;
- }
-}
-
-/* Button click refreshes only activeMarket immediately */
-async function manualRefresh(){
- if(!db||!activeMarket||singleMarketRefreshRunning)return;
-
- singleMarketRefreshRunning=true;
- const refreshButton=$("refreshButton");
-
- if(refreshButton){
-  refreshButton.disabled=true;
-  refreshButton.textContent="⟳";
-  refreshButton.title="Refreshing "+activeMarket;
+ if(marketPageOpen&&activeMarket){
+  localStorage.setItem("smk_open_market",activeMarket);
+ }else{
+  localStorage.removeItem("smk_open_market");
  }
 
- try{
-  const selectedMarket=activeMarket;
-  await refreshOneMarket(selectedMarket);
- }finally{
-  singleMarketRefreshRunning=false;
-
-  if(refreshButton){
-   refreshButton.disabled=false;
-   refreshButton.textContent="↻";
-   refreshButton.title="Refresh results";
-  }
- }
+ window.location.reload();
 }
 
 function scrollToTop(){
@@ -1416,6 +1398,12 @@ async function start(){
  if(data.session){
   $("loginBox").classList.add("hidden");
   $("adminBox").classList.remove("hidden");
+ }
+
+ /* Reload ke baad pehle wala chart wapas kholein */
+ const savedMarket=localStorage.getItem("smk_open_market");
+ if(savedMarket&&markets.includes(savedMarket)){
+  await openMarket(savedMarket);
  }
 }
 
@@ -1462,25 +1450,23 @@ function updateDailyGoldenAnk(){
  $("goldenNumber").textContent=String(number).padStart(4,"0").split("").join("-");
 }
 
-/* Restore saved market names and show cards immediately before network startup */
+/* Restore saved market names and show cards immediately */
 restoreCachedPublicMarketConfig();
 marketOptions();
 $("recordDate").value=indiaDate();
 renderMarkets();
 
-/* Refresh hone par saved Live Updates result pehle restore karein */
+/* Restore saved Live Updates results */
 restoreLiveEventResults();
 
-/* Live Updates ko page khulte hi turant render karein */
+/* Initial page display only; no continuous polling */
 updateDailyGoldenAnk();
 updateLoadingBanner();
 
-/* Connect to Supabase after saved market list and Live Updates are visible */
+/* Connect to Supabase */
 start();
 
-setInterval(updateLoadingBanner,1000);
-setInterval(refreshLatestMarkets,30000);
-
+/* IMPORTANT: No setInterval auto-refresh is used. */
 </script>
 </body>
 </html>
