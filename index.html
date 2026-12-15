@@ -32,7 +32,9 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff;color:#172033;font-family:Arial,sans-serif}
-header{display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#172033;padding:14px;font-size:22px;font-weight:bold;border-bottom:1px solid #e1e5eb;box-shadow:0 2px 8px #00000008}
+header{display:block;background:#fff;padding:10px;border-bottom:1px solid #e1e5eb;box-shadow:0 2px 8px #00000008}
+header .official-banner{max-width:1000px;margin:0 auto}
+.official-kmd-logo{display:flex;width:42px;height:42px;align-items:center;justify-content:center;margin:0 auto 7px;border:2px solid #e8ad25;border-radius:10px;background:#fff;color:#172033;font-size:15px;font-weight:900;box-shadow:0 1px 5px #00000030}
 .smk-logo{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:2px solid #e8ad25;border-radius:10px;background:#fff;color:#172033;font-size:17px;font-weight:900}
 nav{display:flex;justify-content:center;gap:8px;background:#fff;padding:10px;flex-wrap:wrap;border-bottom:1px solid #e1e5eb}
 button{border:1px solid #d7dce4;border-radius:6px;padding:11px 14px;background:#f4f6f8;color:#172033;font-weight:bold;cursor:pointer}
@@ -164,8 +166,13 @@ hr{border:0;border-top:1px solid #e0e4ea;margin:20px 0}
 <body>
 
 <header>
- <span class="smk-logo">KMD</span>
- <span>KING MADHUR DAY 👑</span>
+ <div class="official-banner">
+  <span class="official-crown">👑</span>
+  <span class="official-kmd-logo">KMD</span>
+  <span class="official-label">OFFICIAL WEBSITE</span>
+  <div class="official-name">KING MADHUR DAY</div>
+  <div class="official-fast">⚡ FAST RESULT ⚡</div>
+ </div>
 </header>
 
 <div class="today-lucky"><div class="lucky-card">
@@ -200,12 +207,6 @@ hr{border:0;border-top:1px solid #e0e4ea;margin:20px 0}
 <main>
 <section id="home">
  <div class="card"><h3>ALL MARKET</h3>
-  <div class="official-banner">
-   <span class="official-crown">👑</span>
-   <span class="official-label">OFFICIAL WEBSITE</span>
-   <div class="official-name">KING MADHUR DAY</div>
-   <div class="official-fast">⚡ FAST RESULT ⚡</div>
-  </div>
   <div id="marketList"></div>
  </div>
 
