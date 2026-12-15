@@ -34,7 +34,7 @@
 body{margin:0;background:#fff;color:#172033;font-family:Arial,sans-serif}
 header{display:block;background:#fff;padding:10px;border-bottom:1px solid #e1e5eb;box-shadow:0 2px 8px #00000008}
 header .official-banner{max-width:1000px;margin:0 auto}
-.official-kmd-logo{display:flex;width:42px;height:42px;align-items:center;justify-content:center;margin:0 auto 7px;border:2px solid #e8ad25;border-radius:10px;background:#fff;color:#172033;font-size:15px;font-weight:900;box-shadow:0 1px 5px #00000030}
+.official-kmd-logo{display:flex;width:42px;height:42px;align-items:center;justify-content:center;margin:0 auto 7px;border:2px solid #ffd84d;border-radius:10px;background:linear-gradient(145deg,#fff4b0,#e5a900);color:#09184b;font-size:15px;font-weight:900;box-shadow:0 0 10px #ffcf36aa}
 .smk-logo{width:48px;height:48px;display:flex;align-items:center;justify-content:center;border:2px solid #e8ad25;border-radius:10px;background:#fff;color:#172033;font-size:17px;font-weight:900}
 nav{display:flex;justify-content:center;gap:8px;background:#fff;padding:10px;flex-wrap:wrap;border-bottom:1px solid #e1e5eb}
 button{border:1px solid #d7dce4;border-radius:6px;padding:11px 14px;background:#f4f6f8;color:#172033;font-weight:bold;cursor:pointer}
@@ -47,12 +47,12 @@ main>section:not(.hidden){display:block}
 .card{background:#fff;color:#172033;border:1px solid #e0e4ea;border-radius:9px;padding:13px;margin:10px 0;box-shadow:0 2px 7px #00000008}
 .card h3{color:#172033}
 .market-card{background:#fff;color:#172033;border:1px solid #d7dce4;border-radius:9px;margin:12px 0;padding:13px;text-align:center;box-shadow:0 2px 7px #0000000c}
-.official-banner{position:relative;overflow:hidden;margin:10px 0 13px;padding:15px 12px;text-align:center;border:1px solid #d6a638;border-radius:9px;background:#f5f5f5;box-shadow:0 3px 10px #00000018}
-.official-banner:before{content:"";position:absolute;inset:4px;border:1px solid #d6a638;border-radius:6px;pointer-events:none;opacity:.65}
-.official-crown{display:block;color:#f5cc68;font-size:20px;line-height:1.2;margin-bottom:5px}
-.official-label{display:inline-block;color:#172033;background:linear-gradient(90deg,#e8b94e,#ffe7a1,#e8b94e);border-radius:20px;padding:4px 12px;font-size:10px;font-weight:900;letter-spacing:1.2px;margin-bottom:8px}
-.official-name{color:#fff;font-size:clamp(15px,4vw,19px);font-weight:900;letter-spacing:.5px;line-height:1.4}
-.official-fast{color:#ffdc83;font-size:12px;font-weight:900;letter-spacing:1px;margin-top:6px}
+.official-banner{position:relative;overflow:hidden;margin:10px 0 13px;padding:15px 12px;text-align:center;border:2px solid #f2c94c;border-radius:12px;background:#f5f5f5;box-shadow:0 0 0 2px #d99a18,0 4px 16px #142b7a55}
+.official-banner:before{content:"";position:absolute;inset:4px;border:1px solid #ffe58a;border-radius:8px;pointer-events:none;opacity:.9}
+.official-crown{display:block;color:#ffe36e;font-size:22px;line-height:1.2;margin-bottom:5px;text-shadow:0 0 8px #ffbf00}
+.official-label{display:inline-block;color:#071747;background:linear-gradient(90deg,#e7a900,#fff0a8,#e7a900);border:1px solid #fff1ad;border-radius:20px;padding:4px 12px;font-size:10px;font-weight:900;letter-spacing:1.2px;margin-bottom:8px;box-shadow:0 0 8px #ffd34f66}
+.official-name{color:#ffe18a;font-size:clamp(15px,4vw,19px);font-weight:900;letter-spacing:.5px;line-height:1.4;text-shadow:0 1px 2px #071747,0 0 9px #f5b800}
+.official-fast{color:#ffffff;font-size:12px;font-weight:900;letter-spacing:1px;margin-top:6px;text-shadow:0 1px 3px #071747}
 
 .market-card.yellow-market{background:#fff8d9;border:1px solid #e7c447;box-shadow:0 3px 9px #d9ad2530}
 .market-card.yellow-market .market-name{color:#725000}
@@ -377,6 +377,23 @@ function clearMarketCache(m){
  }catch(e){}
 }
 
+/* NEW: Sabhi markets aur Live Updates ka purana cache clear */
+function clearAllMarketCaches(){
+ try{
+  for(let i=localStorage.length-1;i>=0;i--){
+   const k=localStorage.key(i);
+   if(k&&k.startsWith("smk_cache_")){
+    localStorage.removeItem(k);
+   }
+  }
+
+  LIVE_EVENT_CACHE.clear();
+  localStorage.removeItem(LIVE_EVENT_STORAGE_KEY);
+ }catch(e){
+  console.warn("Cache clear error:",e);
+ }
+}
+
 /* Supabase se fresh data; cache sirf error par */
 async function fetchMarketRows(m,limit=500){
  const cacheKind="rows_"+limit;
@@ -651,7 +668,6 @@ async function loadPublicMarketConfig(){
   seen.add(key);
  }
  markets=ordered;
- FIXED_MARKET_SCHEDULES["Madhur Night"]={open_time:"20:30",close_time:"22:30"};
 
  try{
   localStorage.setItem("smk_public_market_config",JSON.stringify({markets:markets,meta:CUSTOM_MARKET_META,schedules:FIXED_MARKET_SCHEDULES}));
@@ -1162,22 +1178,19 @@ function updateOneMarketNumber(m,record){
 async function refreshOneMarketNow(m){
  clearMarketCache(m);
  let rows=[];
- let latestRecord=null;
 
  if(m==="Kalyan"){
-  // Chart ke liye sirf complete records; live number ke liye DB ki sabse nayi row.
   rows=await fetchAllKalyan();
-  const latestRows=await fetchLatestMarketRow(m).catch(()=>[]);
-  latestRecord=latestRows[0]||rows[0]||null;
-  if(latestRows.length)writeMarketCache(m,"rows_1",latestRows);
+  const latest=await fetchLatestMarketRow(m).catch(()=>[]);
+  if(latest.length)writeMarketCache(m,"rows_1",latest);
  }else{
   rows=await fetchMarketRows(m,1000);
   writeMarketCache(m,"rows_1000",rows);
-  latestRecord=rows[0]||null;
-  writeMarketCache(m,"rows_1",latestRecord?[latestRecord]:[]);
+  const latest=rows.length?[rows[0]]:[];
+  writeMarketCache(m,"rows_1",latest);
  }
 
- const latest=latestRecord||readMarketCache(m,"rows_1")?.[0]||null;
+ const latest=rows[0]||readMarketCache(m,"rows_1")?.[0]||null;
  if(latest){
   updateOneMarketNumber(m,latest);
   const today=indiaDate();
@@ -1244,34 +1257,33 @@ function subscribeToMarketRealtime(){
  });
 }
 
-/* Refresh button: open chart rahega, page reload nahi hoga */
+/* Refresh button: sabhi markets ka cache clear karke fresh data load karega */
 let refreshRunning=false;
 async function manualRefresh(){
  if(refreshRunning)return;
+
  refreshRunning=true;
  const btn=$("refreshButton");
- const chartWasOpen=!!(activeMarket&&!$("marketPage").classList.contains("hidden"));
- const chartMarket=activeMarket;
  if(btn){btn.disabled=true;btn.textContent="…";}
 
  try{
-  if(chartWasOpen){
-   await refreshOneMarketNow(chartMarket);
-  }else if(!$("history").classList.contains("hidden")){
-   const m=$("historyMarket").value;
-   if(m)await refreshOneMarketNow(m);
-  }else{
-   await Promise.all(markets.map(m=>refreshOneMarketNow(m).catch(e=>console.error(m,e))));
-   updateLoadingBanner();
-  }
+  // Sabhi markets aur Live Updates ka purana cache clear
+  clearAllMarketCaches();
+
+  // Sabhi markets ka fresh data Supabase se load
+  await Promise.all(
+   markets.map(m=>
+    refreshOneMarketNow(m).catch(e=>{
+     console.error("Refresh failed:",m,e);
+    })
+   )
+  );
+
+  updateLoadingBanner();
+
  }catch(e){
   console.error("Manual data refresh:",e);
  }finally{
-  // Refresh ke dauran agar koi UI update page badal de, to wahi chart khula rakhein.
-  if(chartWasOpen&&chartMarket){
-   activeMarket=chartMarket;
-   if($( "marketPage").classList.contains("hidden"))showPage("marketPage");
-  }
   refreshRunning=false;
   if(btn){btn.disabled=false;btn.textContent="↻";}
  }
@@ -1349,7 +1361,6 @@ function updateDailyGoldenAnk(){
 }
 
 restoreCachedPublicMarketConfig();
-FIXED_MARKET_SCHEDULES["Madhur Night"]={open_time:"20:30",close_time:"22:30"};
 marketOptions();
 $("recordDate").value=indiaDate();
 renderMarkets();
