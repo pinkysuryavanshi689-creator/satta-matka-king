@@ -216,6 +216,7 @@ main{max-width:760px;padding:5px}
 .chart-name{background:#fff;border:2px solid #0014e2;color:#0013a5;border-radius:9px;font-weight:900}
 .chart-name.daily-label{background:#eaffd9;border-color:#008906;color:#006b12}
 .chart-name.weekday-label{background:#e5edff;border-color:#0014e2;color:#0013a5}
+.chart-name{font-size:10px!important;font-weight:600!important;padding:4px 10px!important;min-width:90px!important;opacity:.88}
 .market-chart-button{background:linear-gradient(45deg,#00145c,#005780);border:2px solid #fff;border-radius:7px;box-shadow:0 2px 7px #0005;color:#fff;font-size:13px;font-weight:900}
 .market-chart-button:hover{background:linear-gradient(45deg,#fff,#dbdbdb);color:#00145c}
 .times{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:7px auto 2px;padding:0;background:transparent;border:0}
@@ -619,8 +620,10 @@ function liveEventResultHTML(record,event){
   return escapeHTML(open)+"-"+escapeHTML(jodi.charAt(0));
  }
  if(event==="CLOSE"){
-  if(!open||!jodi||!close)return "";
+  if(!open)return "";
+  if(!jodi)return escapeHTML(open);
   const jodiDisplay=RED_JODIS.has(jodi)?`<span class="red-jodi">${escapeHTML(jodi)}</span>`:escapeHTML(jodi);
+  if(!close)return escapeHTML(open)+"-"+jodiDisplay;
   return escapeHTML(open)+"-"+jodiDisplay+"-"+escapeHTML(close);
  }
  return "";
@@ -950,14 +953,16 @@ function updateLoadingBanner(){
   target.innerHTML=items.length?items.map(x=>{
    const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
    const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
+   const completeResult=cached?.record?liveEventResultText(cached.record,x.label):"";
    let message;
    if(x.before)message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
-   else message=result?x.label+" RESULT":x.label+" · LOADING...";
+   else message=completeResult?x.label+" RESULT":x.label+" · खबर लाइन चालू है";
    return `<div class="loading-item">
     <span class="live-badge"><span class="live-dot"></span>LIVE</span>
     <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
-    <span class="${result?'loading-text':'live-waiting'}">${escapeHTML(message)}</span>
-    ${result?`<div class="live-result-number">${result}</div><div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`:''}
+    <span class="${completeResult?'loading-text':'live-waiting'}">${escapeHTML(message)}</span>
+    ${result?`<div class="live-result-number">${result}</div>`:''}
+    ${completeResult?'<div class="live-fastest">सबसे तेज़ सबसे पहले</div>':''}
    </div>`;
   }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
  }
