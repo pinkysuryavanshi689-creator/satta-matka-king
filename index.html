@@ -952,12 +952,12 @@ function updateLoadingBanner(){
 
  items.sort((a,b)=>a.elapsed-b.elapsed||a.market.localeCompare(b.market));
 
- // Ek market ka ek hi Live Update card; OPEN aur CLOSE isi card mein rahenge.
+ // Ek market ka ek hi card; OPEN aur CLOSE status usi card mein dikhte hain.
  const grouped=new Map();
  for(const item of items){
   if(!grouped.has(item.market))grouped.set(item.market,[]);
-  const list=grouped.get(item.market);
-  if(!list.some(x=>x.label===item.label))list.push(item);
+  const events=grouped.get(item.market);
+  if(!events.some(event=>event.label===item.label))events.push(item);
  }
 
  const target=$("loadingMessages");
@@ -972,14 +972,14 @@ function updateLoadingBanner(){
     const message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
     const waitingOpen=x.label==="OPEN"&&!completeResult&&!x.before;
     const waitingClose=x.label==="CLOSE"&&!completeResult&&!x.before;
-    return `<div class="live-event-status"><div class="live-event-label">${x.label}</div>
+    return `<div class="live-event-status">
      ${x.before?`<span class="live-waiting">${escapeHTML(message)}</span>`:''}
      ${waitingOpen?'<span class="live-loading-label">LOADING<span class="loading-dots">.....</span></span><span class="live-khabar-line">खबर लाइन चालू है</span>':''}
      ${waitingClose&&openNumber?`<div class="live-result-number">${escapeHTML(openNumber)}</div>`:''}
-     ${waitingClose?'<span class="live-khabar-line">खबर लाइन चालू है</span>':''}
+     ${waitingClose?'<span class="live-loading-label">LOADING<span class="loading-dots">.....</span></span><span class="live-khabar-line">खबर लाइन चालू है</span>':''}
      ${completeResult?`<span class="loading-text">${x.label} RESULT</span><div class="live-result-number">${result}</div><div class="live-fastest">सबसे तेज़ सबसे पहले</div>`:''}
     </div>`;
-   }).join('');
+   }).join("");
    return `<div class="loading-item"><span class="live-badge"><span class="live-dot"></span>LIVE</span><div class="live-market-name">${escapeHTML(market.toUpperCase())}</div>${eventHTML}</div>`;
   }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
  }
@@ -994,11 +994,11 @@ function updateLoadingBanner(){
     getLiveEventResult("Madhur Night",today).then(()=>updateLoadingBanner());
    }
   }
-  [...new Set(items.filter(x=>!x.before&&!x.early).map(x=>x.market))].forEach(market=>{
-   const key=market+"_"+today,cached=LIVE_EVENT_CACHE.get(key);
+  items.filter(x=>!x.before&&!x.early).forEach(x=>{
+   const key=x.market+"_"+today,cached=LIVE_EVENT_CACHE.get(key);
    if(cached?.loading)return;
    if(cached&&Date.now()-cached.time<5000)return;
-   getLiveEventResult(market,today).then(()=>updateLoadingBanner());
+   getLiveEventResult(x.market,today).then(()=>updateLoadingBanner());
   });
  }
 }
