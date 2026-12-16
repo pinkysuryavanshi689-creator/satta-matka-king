@@ -94,10 +94,6 @@ th{background:#f1f3f6;color:#172033}
 #loadingBanner .live-result-number{color:#000;font-size:30px;font-weight:900;letter-spacing:2px;line-height:1.35;margin:8px 0 5px;padding:5px 8px}
 #loadingBanner .live-fastest{display:block;color:#e32636;background:transparent;border:0;border-radius:0;padding:0;margin-top:7px;font-size:16px;font-weight:900;letter-spacing:.3px}
 #loadingBanner .live-waiting{color:#475467;font-size:14px;font-weight:700;margin-top:7px}
-#loadingBanner .live-loading-label{display:block;color:#172033;font-size:16px;font-weight:900;letter-spacing:.6px;margin:7px 0 2px}
-#loadingBanner .loading-dots{display:inline-block;min-width:2.8em;text-align:left;overflow:hidden;vertical-align:bottom;animation:loadingDots 1.2s steps(4,end) infinite}
-@keyframes loadingDots{0%{width:0}100%{width:2.8em}}
-#loadingBanner .live-khabar-line{display:block;color:#f00018;font-size:clamp(18px,4.8vw,22px);font-weight:900;letter-spacing:0;line-height:1.45;margin:2px auto 5px;text-align:center}
 .fastest-title{display:block;width:100%;color:#ff0000!important;font-size:clamp(16px,4.5vw,22px);font-weight:900;letter-spacing:0;text-align:center;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0;opacity:1;line-height:1.5;margin:5px auto 8px;padding:0 2px;white-space:normal;overflow:visible}
 .fastest-subtitle{display:block;width:100%;color:#ff0000!important;font-size:clamp(14px,4vw,17px);font-weight:900;letter-spacing:0;text-align:center;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0;opacity:1;line-height:1.5;margin:0 auto 10px;padding:0 2px;white-space:normal;overflow:visible}
 .red-jodi{color:#ff3434!important}
@@ -220,7 +216,6 @@ main{max-width:760px;padding:5px}
 .chart-name{background:#fff;border:2px solid #0014e2;color:#0013a5;border-radius:9px;font-weight:900}
 .chart-name.daily-label{background:#eaffd9;border-color:#008906;color:#006b12}
 .chart-name.weekday-label{background:#e5edff;border-color:#0014e2;color:#0013a5}
-.chart-name{font-size:10px!important;font-weight:600!important;padding:4px 10px!important;min-width:90px!important;opacity:.88}
 .market-chart-button{background:linear-gradient(45deg,#00145c,#005780);border:2px solid #fff;border-radius:7px;box-shadow:0 2px 7px #0005;color:#fff;font-size:13px;font-weight:900}
 .market-chart-button:hover{background:linear-gradient(45deg,#fff,#dbdbdb);color:#00145c}
 .times{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:7px auto 2px;padding:0;background:transparent;border:0}
@@ -624,10 +619,8 @@ function liveEventResultHTML(record,event){
   return escapeHTML(open)+"-"+escapeHTML(jodi.charAt(0));
  }
  if(event==="CLOSE"){
-  if(!open)return "";
-  if(!jodi)return escapeHTML(open);
+  if(!open||!jodi||!close)return "";
   const jodiDisplay=RED_JODIS.has(jodi)?`<span class="red-jodi">${escapeHTML(jodi)}</span>`:escapeHTML(jodi);
-  if(!close)return escapeHTML(open)+"-"+jodiDisplay;
   return escapeHTML(open)+"-"+jodiDisplay+"-"+escapeHTML(close);
  }
  return "";
@@ -952,35 +945,20 @@ function updateLoadingBanner(){
 
  items.sort((a,b)=>a.elapsed-b.elapsed||a.market.localeCompare(b.market));
 
- // Ek market ka ek hi card; OPEN aur CLOSE status usi card mein dikhte hain.
- const grouped=new Map();
- for(const item of items){
-  if(!grouped.has(item.market))grouped.set(item.market,[]);
-  const events=grouped.get(item.market);
-  if(!events.some(event=>event.label===item.label))events.push(item);
- }
-
  const target=$("loadingMessages");
  if(target){
-  target.innerHTML=grouped.size?[...grouped.entries()].map(([market,events])=>{
-   const cached=LIVE_EVENT_CACHE.get(market+"_"+today);
-   const record=cached?.record||null;
-   const openNumber=record?displayResultValues(record).open:"";
-   const eventHTML=events.map(x=>{
-    const result=record?liveEventResultHTML(record,x.label):"";
-    const completeResult=record?liveEventResultText(record,x.label):"";
-    const message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
-    const waitingOpen=x.label==="OPEN"&&!completeResult&&!x.before;
-    const waitingClose=x.label==="CLOSE"&&!completeResult&&!x.before;
-    return `<div class="live-event-status">
-     ${x.before?`<span class="live-waiting">${escapeHTML(message)}</span>`:''}
-     ${waitingOpen?'<span class="live-loading-label">LOADING<span class="loading-dots">.....</span></span><span class="live-khabar-line">खबर लाइन चालू है</span>':''}
-     ${waitingClose&&openNumber?`<div class="live-result-number">${escapeHTML(openNumber)}</div>`:''}
-     ${waitingClose?'<span class="live-loading-label">LOADING<span class="loading-dots">.....</span></span><span class="live-khabar-line">खबर लाइन चालू है</span>':''}
-     ${completeResult?`<span class="loading-text">${x.label} RESULT</span><div class="live-result-number">${result}</div><div class="live-fastest">सबसे तेज़ सबसे पहले</div>`:''}
-    </div>`;
-   }).join("");
-   return `<div class="loading-item"><span class="live-badge"><span class="live-dot"></span>LIVE</span><div class="live-market-name">${escapeHTML(market.toUpperCase())}</div>${eventHTML}</div>`;
+  target.innerHTML=items.length?items.map(x=>{
+   const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
+   const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
+   let message;
+   if(x.before)message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
+   else message=result?x.label+" RESULT":x.label+" · LOADING...";
+   return `<div class="loading-item">
+    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+    <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
+    <span class="${result?'loading-text':'live-waiting'}">${escapeHTML(message)}</span>
+    ${result?`<div class="live-result-number">${result}</div><div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`:''}
+   </div>`;
   }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
  }
 
