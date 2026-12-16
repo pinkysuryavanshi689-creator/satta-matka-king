@@ -94,6 +94,10 @@ th{background:#f1f3f6;color:#172033}
 #loadingBanner .live-result-number{color:#000;font-size:30px;font-weight:900;letter-spacing:2px;line-height:1.35;margin:8px 0 5px;padding:5px 8px}
 #loadingBanner .live-fastest{display:block;color:#e32636;background:transparent;border:0;border-radius:0;padding:0;margin-top:7px;font-size:16px;font-weight:900;letter-spacing:.3px}
 #loadingBanner .live-waiting{color:#475467;font-size:14px;font-weight:700;margin-top:7px}
+#loadingBanner .live-loading-label{display:block;color:#172033;font-size:16px;font-weight:900;letter-spacing:.6px;margin:7px 0 2px}
+#loadingBanner .loading-dots{display:inline-block;min-width:2.8em;text-align:left;overflow:hidden;vertical-align:bottom;animation:loadingDots 1.2s steps(4,end) infinite}
+@keyframes loadingDots{0%{width:0}100%{width:2.8em}}
+#loadingBanner .live-khabar-line{display:block;color:#f00018;font-size:clamp(18px,4.8vw,22px);font-weight:900;letter-spacing:0;line-height:1.45;margin:2px auto 5px;text-align:center}
 .fastest-title{display:block;width:100%;color:#ff0000!important;font-size:clamp(16px,4.5vw,22px);font-weight:900;letter-spacing:0;text-align:center;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0;opacity:1;line-height:1.5;margin:5px auto 8px;padding:0 2px;white-space:normal;overflow:visible}
 .fastest-subtitle{display:block;width:100%;color:#ff0000!important;font-size:clamp(14px,4vw,17px);font-weight:900;letter-spacing:0;text-align:center;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0;opacity:1;line-height:1.5;margin:0 auto 10px;padding:0 2px;white-space:normal;overflow:visible}
 .red-jodi{color:#ff3434!important}
@@ -956,13 +960,18 @@ function updateLoadingBanner(){
    const completeResult=cached?.record?liveEventResultText(cached.record,x.label):"";
    let message;
    if(x.before)message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
-   else message=completeResult?x.label+" RESULT":x.label+" · खबर लाइन चालू है";
+   else message=completeResult?x.label+" RESULT":"";
+   const openNumber=cached?.record?displayResultValues(cached.record).open:"";
+   const waitingOpen=x.label==="OPEN"&&!completeResult&&!x.before;
+   const waitingClose=x.label==="CLOSE"&&!completeResult&&!x.before;
    return `<div class="loading-item">
     <span class="live-badge"><span class="live-dot"></span>LIVE</span>
     <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
-    <span class="${completeResult?'loading-text':'live-waiting'}">${escapeHTML(message)}</span>
-    ${result?`<div class="live-result-number">${result}</div>`:''}
-    ${completeResult?'<div class="live-fastest">सबसे तेज़ सबसे पहले</div>':''}
+    ${x.before?`<span class="live-waiting">${escapeHTML(message)}</span>`:''}
+    ${waitingOpen?'<span class="live-loading-label">LOADING<span class="loading-dots">.....</span></span><span class="live-khabar-line">खबर लाइन चालू है</span>':''}
+    ${waitingClose&&openNumber?`<div class="live-result-number">${escapeHTML(openNumber)}</div>`:''}
+    ${waitingClose?'<span class="live-khabar-line">खबर लाइन चालू है</span>':''}
+    ${completeResult?`<span class="loading-text">${escapeHTML(message)}</span><div class="live-result-number">${result}</div><div class="live-fastest">सबसे तेज़ सबसे पहले</div>`:''}
    </div>`;
   }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
  }
