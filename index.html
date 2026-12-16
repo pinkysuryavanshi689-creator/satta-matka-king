@@ -161,6 +161,94 @@ hr{border:0;border-top:1px solid #e0e4ea;margin:20px 0}
  .fastest-title{font-size:clamp(16px,4.5vw,22px)}
  .fastest-subtitle{font-size:clamp(14px,4vw,17px)}
 }
+
+
+
+/* Lucky Ank + Final Ank + Jackpot display */
+.today-lucky,.jackpot-wrap{max-width:1000px;margin:5px auto;padding:0 3px}
+.lucky-card{padding:0;overflow:hidden;background:#fc9;border:2px solid #b00063;border-radius:11px}
+.lucky-top-title{background:#f000a5;color:#fff;border:2px solid #fff;border-radius:9px;padding:6px 5px;font-size:clamp(13px,3vw,17px);font-style:italic;font-weight:900;letter-spacing:.6px;text-shadow:1px 1px 2px #650047}
+.lucky-columns{display:grid;grid-template-columns:1fr 1.55fr;min-height:78px}
+.lucky-column{padding:6px 8px;min-width:0}
+.lucky-column:first-child{border-right:1px solid #bd005b}
+.golden-title,.final-ank-title{font-size:clamp(17px,3.5vw,22px);font-style:italic;color:#001b83;font-weight:900}
+.golden-number{font-size:clamp(23px,4vw,29px);color:#001b83;text-shadow:1px 1px 1px #fff;padding:1px 0;letter-spacing:3px}
+.lucky-date{font-size:10px;margin:0;color:#63305c}
+.final-ank-title{margin-bottom:2px}
+.final-ank-window{height:49px;overflow:hidden;position:relative}
+.final-ank-list{display:flex;flex-direction:column;align-items:center;gap:0;color:#001b83;font-size:clamp(13px,2.8vw,17px);font-weight:900;font-style:italic;line-height:18px;animation:finalAnkScroll 12s linear infinite}
+.final-ank-list:hover{animation-play-state:paused}
+@keyframes finalAnkScroll{0%{transform:translateY(0)}100%{transform:translateY(-50%)}}
+.jackpot-card{background:#ffe66a;border:2px solid #bd005b;border-radius:10px;box-shadow:0 2px 9px #0004;padding:6px;color:#17113c}
+.jackpot-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.jackpot-name{font-size:clamp(17px,4vw,24px);font-weight:1000;font-style:italic;color:#17113c;text-shadow:1px 1px #fff}
+.jackpot-managed{font-size:9px;font-weight:900;color:#17113c}
+.jackpot-status{white-space:nowrap;background:#e00035;color:#fff;border:2px solid #fff;border-radius:20px;padding:5px 10px;font-size:11px}
+.jackpot-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:4px;box-shadow:0 0 0 2px #ff9e9e}
+.jackpot-hours{font-size:12px;font-weight:900;background:#fff4b7;border:1px solid #d2a900;border-radius:5px;padding:4px;margin:4px 0;text-align:center}
+.jackpot-hours small{display:block;font-size:8px}
+.jackpot-latest{background:#fff8d9;border:1px solid #d4a900;border-radius:8px;min-height:44px;text-align:center;padding:3px;font-size:16px;font-weight:900}
+.jackpot-label{font-size:9px;font-style:italic;color:#555}
+.jackpot-actions{display:flex;justify-content:space-between;gap:6px;margin:5px 0}
+.jackpot-actions a{display:block;background:#e6008e;color:#fff;text-decoration:none;border:2px solid #fff;border-radius:7px;padding:7px 9px;font-size:11px;font-weight:900}
+.jackpot-recent-title{background:#4a147d;color:#fff;border-radius:5px;padding:4px;font-size:12px;font-weight:900}
+.jackpot-recent{display:flex;gap:4px;overflow-x:auto;padding:5px 0;min-height:42px}
+.jackpot-no-feed{font-size:10px;color:#5b4c20;white-space:normal;text-align:center;width:100%;padding:7px}
+@media(max-width:500px){.lucky-columns{grid-template-columns:1fr 1.35fr}.lucky-column{padding:5px 3px}.final-ank-window{height:46px}.jackpot-actions a{font-size:9px;padding:6px 5px}}
+
+/* DPBOSS-inspired visual theme: styling only; market/data scripts remain unchanged */
+html{background:#fc9;overflow-x:hidden;scroll-behavior:smooth}
+body{background:#fc9;color:#170b35;text-align:center;padding:3px 8px;font-family:Helvetica,Arial,sans-serif;font-weight:700}
+header{background:#fc9;border:0;border-bottom:0;box-shadow:none;padding:5px 3px}
+main{max-width:760px;padding:5px}
+.official-banner{background:linear-gradient(135deg,#231557 0%,#44107a 35%,#b90055 70%,#ff0025 100%);border:3px solid #ff001d;border-radius:12px;box-shadow:0 0 18px #0006;padding:13px 10px;margin:5px 0 9px}
+.official-banner:before{border:1px solid #ffe58a}
+.official-crown{color:#ffe36e;text-shadow:0 0 9px #ffd700}
+.official-label{background:#ffd902;color:#160b42;border:2px solid #fff;border-radius:12px}
+.official-name{color:#fff;text-shadow:1px 1px 3px #000,0 0 8px #ffcf33;font-size:clamp(19px,5vw,27px);letter-spacing:1px}
+.official-fast{color:#fff;font-size:15px}
+.card,.market-card,.lucky-card,.live-card{background:#fc9;color:#170b35;border:2px solid #ff001d;border-style:outset;border-radius:10px;box-shadow:0 0 15px #0005;margin:6px 0;padding:9px}
+.card h3,.live-title,.lucky-title{color:#0013a5;text-shadow:1px 1px 2px #fff;font-weight:900}
+.market-card,.market-card.yellow-market{background:#fff4d6;border:2px solid #ff001d;box-shadow:0 0 10px #0003;padding:8px 7px}
+.market-card.yellow-market{background:#ffd900!important;border:2px solid #9b7600!important;box-shadow:0 0 10px #0003!important}
+.market-name{background:#00145c;color:#fff;border:2px solid #fff;border-radius:9px;padding:7px 5px;margin:0 0 7px;text-shadow:1px 1px 2px #000;animation:none}
+.numbers{color:#08006f;font-size:27px;font-weight:900;text-shadow:1px 1px 2px #fff;padding:8px 0 3px}
+.chart-name{background:#fff;border:2px solid #0014e2;color:#0013a5;border-radius:9px;font-weight:900}
+.chart-name.daily-label{background:#eaffd9;border-color:#008906;color:#006b12}
+.chart-name.weekday-label{background:#e5edff;border-color:#0014e2;color:#0013a5}
+.market-chart-button{background:linear-gradient(45deg,#00145c,#005780);border:2px solid #fff;border-radius:7px;box-shadow:0 2px 7px #0005;color:#fff;font-size:13px;font-weight:900}
+.market-chart-button:hover{background:linear-gradient(45deg,#fff,#dbdbdb);color:#00145c}
+.times{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin:7px auto 2px;padding:0;background:transparent;border:0}
+.time-box{display:contents}
+.time-value{display:inline;color:#170b35;font-weight:900;font-size:13px;padding:0;background:transparent;border:0}
+.time-box + .time-box .time-value:before,.time-value + .time-value:before{content:" | ";color:#00145c}
+.time-label{color:#7a028d}
+.kalyan-heading,.matka-jodi-heading{background:#ffd902;color:#000;border:2px solid #000;border-radius:10px;text-shadow:1px 1px 2px #fff;font-weight:900}
+.kalyan-table{background:#fff;border:2px solid #ff001d;box-shadow:0 0 14px #0005}
+.kalyan-table th{background:#ffd902;color:#000;border:1px solid #ff001d;font-weight:900}
+.kalyan-table td{border:1px solid #ff001d}
+.kalyan-table .week-cell{background:#ffe8a6;color:#170b35}
+.kalyan-day,.kalyan-day:nth-child(even){background:#fff}
+.kalyan-panel{color:#08006f;font-weight:900}
+.kalyan-jodi{color:#008906;font-weight:900}
+.panna-card,.all22-card{background:#fff;border:2px solid #ff001d;border-radius:9px;box-shadow:0 2px 8px #0003}
+.panna-digit,.all22-title{color:#0013a5;font-weight:900}
+.panna-values,.all22-values{color:#170b35;font-weight:700}
+.live-card .fastest-title,.live-card .fastest-subtitle{color:#ff001d!important;text-shadow:1px 1px 2px #fff!important;font-weight:900}
+#loadingBanner .loading-item{background:#fff;border:2px solid #ff001d;border-radius:10px;box-shadow:0 0 12px #0004}
+#loadingBanner .live-market-name{color:#0013a5}
+#loadingBanner .live-result-number{color:#08006f}
+#loadingBanner .live-fastest{color:#e00024}
+.live-badge{background:#eaffd9;color:#008006;border:1px solid #008906}
+input,select,textarea{border:1px solid #e91e63;border-radius:7px}
+button{border:2px solid #fff;background:linear-gradient(45deg,#00145c,#005780);color:#fff;border-radius:7px;font-weight:900}
+button:hover{background:linear-gradient(45deg,#fff,#dbdbdb);color:#00145c}
+.table-wrap table{border:2px solid #ff001d;box-shadow:0 0 12px #0004}
+th{background:#ffd902;color:#000;border-color:#ff001d}
+td{border-color:#ff001d}
+.floating-controls button{background:linear-gradient(45deg,#00145c,#005780);color:#fff;border:2px solid #fff}
+@media(max-width:500px){body{padding:2px 4px}.card,.market-card,.lucky-card,.live-card{padding:7px}.market-name{font-size:17px}.numbers{font-size:24px}}
+
 </style>
 </head>
 <body>
@@ -176,10 +264,27 @@ hr{border:0;border-top:1px solid #e0e4ea;margin:20px 0}
 </header>
 
 <div class="today-lucky"><div class="lucky-card">
- <div class="lucky-title">Today Lucky Number</div>
- <div class="golden-title">Golden Ank</div>
- <div class="lucky-date" id="luckyDate"></div>
- <div class="golden-number" id="goldenNumber">----</div>
+ <div class="lucky-top-title">Today Lucky Number – Indian Matka Bazar</div>
+ <div class="lucky-columns">
+  <div class="lucky-column">
+   <div class="golden-title">Golden Ank</div>
+   <div class="golden-number" id="goldenNumber">----</div>
+   <div class="lucky-date" id="luckyDate"></div>
+  </div>
+  <div class="lucky-column final-ank-column">
+   <div class="final-ank-title">Final Ank</div>
+   <div class="final-ank-window"><div class="final-ank-list" id="finalAnkList"><div>Results loading...</div></div></div>
+  </div>
+ </div>
+</div></div>
+
+<div class="jackpot-wrap"><div class="jackpot-card">
+ <div class="jackpot-heading"><div><div class="jackpot-name">KALYAN JACKPOT LIVE</div><div class="jackpot-managed">★ MANAGED BY KING MADHUR DAY ★</div></div><div class="jackpot-status"><span class="jackpot-live-dot"></span> LIVE</div></div>
+ <div class="jackpot-hours">9:00 AM - 1:00 AM <small>EVERY 5 MINUTES</small></div>
+ <div class="jackpot-latest"><div class="jackpot-label">LATEST RESULT</div><div id="jackpotLatest">Live result feed not connected</div></div>
+ <div class="jackpot-actions"><a href="https://dpbossss.com/jackpot-history.php" target="_blank" rel="noopener noreferrer">▥ HISTORY / FULL DAY RESULT</a><a href="https://whatsapp.com/channel/0029VbDFWSq17Ems7oquCU1i" target="_blank" rel="noopener noreferrer">JOIN US</a></div>
+ <div class="jackpot-recent-title">RECENT RESULTS</div>
+ <div class="jackpot-recent" id="jackpotRecent"><div class="jackpot-no-feed">Jackpot live data source connect hone par recent results yahan dikhenge.</div></div>
 </div></div>
 
 <div class="live-updates"><div class="live-card">
@@ -929,6 +1034,7 @@ async function loadMarketSummary(m){
   if(!n.isConnected)return;
   const html=rows.length?liveMarketResultHTML(rows[0],m):"---";
   if(n.innerHTML!==html)n.innerHTML=html;
+  updateFinalAnk();
  }catch(e){
   console.error(m+" load:",e);
   if(!readMarketCache(m,"rows_1")?.length){
@@ -1023,8 +1129,7 @@ async function openMarket(m){
  $("marketDetail").innerHTML=`<div class="market-card">
   <div class="market-name">${escapeHTML(m.toUpperCase())}</div>
   <div class="times">
-   <div class="time-box"><div class="time-value" id="detailOpen">--</div><div class="time-label">OPEN TIME</div></div>
-   <div class="time-box"><div class="time-value" id="detailClose">--</div><div class="time-label">CLOSE TIME</div></div>
+   <span class="time-value" id="detailOpen">--</span><span class="time-value" id="detailClose">--</span>
   </div>
   <div class="numbers" id="detailNumbers">${cachedLatest?.length?liveMarketResultHTML(cachedLatest[0],m):"--- - -- - ---"}</div>
   <div class="chart-name">${escapeHTML(marketDayLabel(m))}</div>
@@ -1329,6 +1434,22 @@ async function start(){
     Purana saved Market Chart automatically open nahi hoga. */
 }
 
+/* Final Ank: latest market Jodi ka last digit; market results se automatic update */
+function updateFinalAnk(){
+ const box=$("finalAnkList");
+ if(!box)return;
+ const items=[];
+ markets.forEach(m=>{
+  const rows=readMarketCache(m,"rows_1");
+  const row=rows&&rows[0];
+  const jodi=String(row?.jodi_result??"").trim();
+  if(row&&/^\d{2}$/.test(jodi))items.push({name:m,ank:jodi.slice(-1)});
+ });
+ if(!items.length){box.innerHTML="<div>Waiting for market results...</div>";return}
+ const html=items.map(x=>`<div>${escapeHTML(x.name.toUpperCase())} - ${escapeHTML(x.ank)}</div>`).join("");
+ box.innerHTML=html+html;
+}
+
 /* Golden number */
 function luckyDateParts(){
  const parts=new Intl.DateTimeFormat("en-CA",{
@@ -1366,6 +1487,7 @@ $("recordDate").value=indiaDate();
 renderMarkets();
 restoreLiveEventResults();
 updateDailyGoldenAnk();
+updateFinalAnk();
 updateLoadingBanner();
 start();
 
