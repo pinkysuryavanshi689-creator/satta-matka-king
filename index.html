@@ -93,7 +93,9 @@ th{background:#f1f3f6;color:#172033}
 #loadingBanner .loading-text{color:#475467;font-size:14px;font-weight:700;margin-top:7px}
 #loadingBanner .live-result-number{color:#000;font-size:30px;font-weight:900;letter-spacing:2px;line-height:1.35;margin:8px 0 5px;padding:5px 8px}
 #loadingBanner .live-fastest{display:block;color:#e32636;background:transparent;border:0;border-radius:0;padding:0;margin-top:7px;font-size:16px;font-weight:900;letter-spacing:.3px}
-#loadingBanner .live-waiting{color:#475467;font-size:14px;font-weight:700;margin-top:7px}
+#loadingBanner .live-waiting{display:inline-flex;align-items:center;justify-content:center;gap:7px;color:#174f83;font-size:14.5px;font-weight:800;margin-top:8px;padding:6px 13px;border:1px solid #b9d8f4;border-radius:20px;background:linear-gradient(180deg,#f3f9ff 0%,#e5f2ff 100%);box-shadow:0 2px 6px #1761a01a;letter-spacing:.2px}
+#loadingBanner .live-waiting::before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#1685d5;box-shadow:0 0 0 3px #1685d522;animation:loadingPulse 1.2s ease-in-out infinite}
+@keyframes loadingPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.78)}}
 .fastest-title{display:block;width:100%;color:#ff0000!important;font-size:clamp(16px,4.5vw,22px);font-weight:900;letter-spacing:0;text-align:center;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0;opacity:1;line-height:1.5;margin:5px auto 8px;padding:0 2px;white-space:normal;overflow:visible}
 .fastest-subtitle{display:block;width:100%;color:#ff0000!important;font-size:clamp(14px,4vw,17px);font-weight:900;letter-spacing:0;text-align:center;text-shadow:none!important;filter:none!important;-webkit-text-stroke:0;opacity:1;line-height:1.5;margin:0 auto 10px;padding:0 2px;white-space:normal;overflow:visible}
 .red-jodi{color:#ff3434!important}
@@ -158,6 +160,7 @@ hr{border:0;border-top:1px solid #e0e4ea;margin:20px 0}
  #loadingBanner .live-market-name{font-size:18px}
  #loadingBanner .live-result-number{font-size:27px;letter-spacing:1.5px}
  #loadingBanner .live-fastest{font-size:15px;padding:0}
+ #loadingBanner .live-waiting{font-size:15px;padding:6px 14px}
  .fastest-title{font-size:clamp(16px,4.5vw,22px)}
  .fastest-subtitle{font-size:clamp(14px,4vw,17px)}
 }
@@ -248,7 +251,7 @@ button:hover{background:linear-gradient(45deg,#fff,#dbdbdb);color:#00145c}
 th{background:#ffd902;color:#000;border-color:#ff001d}
 td{border-color:#ff001d}
 .floating-controls button{background:linear-gradient(45deg,#00145c,#005780);color:#fff;border:2px solid #fff}
-@media(max-width:500px){body{padding:2px 4px}.card,.market-card,.lucky-card,.live-card{padding:7px}.market-name{font-size:18px}.numbers{font-size:24px}}
+@media(max-width:500px){body{padding:2px 4px}.card,.market-card,.lucky-card,.live-card{padding:7px}.market-name{font-size:19px}.numbers{font-size:24px}}
 
 /* Only outer market cards in the home market list: remove the box, keep a thin separator. */
 #marketList > .market-card{
@@ -990,7 +993,7 @@ function updateLoadingBanner(){
    const openResult=cached?.record?liveEventResultHTML(cached.record,"OPEN"):"";
    const closeResult=cached?.record?liveEventResultHTML(cached.record,"CLOSE"):"";
    const displayResult=x.label==="CLOSE"?(closeResult||openResult):openResult;
-   const message=x.label==="CLOSE"&&!closeResult?"Close Loading....":"";
+   const message=x.label==="CLOSE"&&!closeResult?"Close Loading....":x.label==="OPEN"&&!openResult?"Loading....":"";
    return `<div class="loading-item">
     <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
     ${displayResult?`<div class="live-result-number">${displayResult}</div><div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`:''}
