@@ -55,7 +55,7 @@ main>section:not(.hidden){display:block}
 .official-fast{color:#ffffff;font-size:12px;font-weight:900;letter-spacing:1px;margin-top:6px;text-shadow:0 1px 3px #071747}
 
 .market-card.yellow-market{background:#fff8d9;border:1px solid #e7c447;box-shadow:0 3px 9px #d9ad2530}
-.market-card.yellow-market .market-name{color:#725000}
+.market-card.yellow-market .market-name{color:#ff0000}
 .market-card.yellow-market .time-box{background:#fffdf2;border-color:#e8d58b}
 .market-name{display:flex;align-items:center;justify-content:center;gap:9px;font-size:19px;font-weight:bold;color:#172033;margin-bottom:5px}
 .live-badge{display:inline-flex;align-items:center;gap:5px;background:#e9f8ef;color:#138443;border:1px solid #b9e7c9;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:bold;letter-spacing:.5px}
@@ -211,7 +211,7 @@ main{max-width:760px;padding:5px}
 .card h3,.live-title,.lucky-title{color:#0013a5;text-shadow:1px 1px 2px #fff;font-weight:900}
 .market-card,.market-card.yellow-market{background:#fff4d6;border:2px solid #ff001d;box-shadow:0 0 10px #0003;padding:8px 7px}
 .market-card.yellow-market{background:#ffd900!important;border:2px solid #9b7600!important;box-shadow:0 0 10px #0003!important}
-.market-name{background:#00145c;color:#fff;border:2px solid #fff;border-radius:9px;padding:7px 5px;margin:0 0 7px;text-shadow:1px 1px 2px #000;animation:none}
+.market-name{background:#00145c;color:#fff;border:2px solid #fff;border-radius:9px;padding:7px 5px;margin:0 auto 7px;width:max-content;max-width:100%;text-shadow:1px 1px 2px #000;animation:none}
 .numbers{color:#08006f;font-size:27px;font-weight:900;text-shadow:1px 1px 2px #fff;padding:8px 0 3px}
 .chart-name{background:#fff;border:2px solid #0014e2;color:#0013a5;border-radius:9px;font-weight:900}
 .chart-name.daily-label{background:#eaffd9;border-color:#008906;color:#006b12}
@@ -250,6 +250,43 @@ td{border-color:#ff001d}
 .floating-controls button{background:linear-gradient(45deg,#00145c,#005780);color:#fff;border:2px solid #fff}
 @media(max-width:500px){body{padding:2px 4px}.card,.market-card,.lucky-card,.live-card{padding:7px}.market-name{font-size:17px}.numbers{font-size:24px}}
 
+/* Only outer market cards in the home market list: remove the box, keep a thin separator. */
+#marketList > .market-card{
+ position:relative;
+ background:transparent !important;
+ border:0 !important;
+ border-left:1px solid #ff001d !important;
+ border-right:1px solid #ff001d !important;
+ border-bottom:0 !important;
+ border-radius:0 !important;
+ box-shadow:none !important;
+}
+#marketList > .market-card::after{
+ content:"";
+ position:absolute;
+ left:0;
+ bottom:0;
+ width:100%;
+ border-bottom:1px solid #ff001d;
+}
+/* Keep the original yellow highlight on yellow markets; remove only their outer frame. */
+#marketList > .market-card.yellow-market{
+ background:#ffd900 !important;
+}
+/* Remove only the wrapper around the market list; keep each market's inner content unchanged. */
+#home > .card:first-child{
+ background:transparent !important;
+ border:0 !important;
+ border-radius:0 !important;
+ box-shadow:none !important;
+}
+/* Continue the same thin red separator below the Live Updates panel. */
+.live-updates:first-of-type .live-card{
+ border:0 !important;
+ border-bottom:1px solid #ff001d !important;
+ border-radius:0 !important;
+ box-shadow:none !important;
+}
 </style>
 </head>
 <body>
@@ -950,15 +987,14 @@ function updateLoadingBanner(){
  if(target){
   target.innerHTML=items.length?items.map(x=>{
    const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
-   const result=cached?.record?liveEventResultHTML(cached.record,x.label):"";
-   let message;
-   if(x.before)message=x.label+" STARTS IN "+Math.abs(x.elapsed)+" MIN";
-   else message=result?x.label+" RESULT":x.label+" · LOADING...";
+   const openResult=cached?.record?liveEventResultHTML(cached.record,"OPEN"):"";
+   const closeResult=cached?.record?liveEventResultHTML(cached.record,"CLOSE"):"";
+   const displayResult=x.label==="CLOSE"?(closeResult||openResult):openResult;
+   const message=x.label==="CLOSE"&&!closeResult?"Close Loading....":"";
    return `<div class="loading-item">
-    <span class="live-badge"><span class="live-dot"></span>LIVE</span>
     <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
-    <span class="${result?'loading-text':'live-waiting'}">${escapeHTML(message)}</span>
-    ${result?`<div class="live-result-number">${result}</div><div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`:''}
+    ${displayResult?`<div class="live-result-number">${displayResult}</div><div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`:''}
+    ${message?`<span class="live-waiting">${escapeHTML(message)}</span>`:''}
    </div>`;
   }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
  }
