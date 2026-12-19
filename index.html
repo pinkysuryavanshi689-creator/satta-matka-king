@@ -996,23 +996,29 @@ function updateLoadingBanner(){
   }
  }
 
- items.sort((a,b)=>a.elapsed-b.elapsed||a.market.localeCompare(b.market));
+ 
+items.sort((a,b)=>a.elapsed-b.elapsed||a.market.localeCompare(b.market));
 
- const target=$("loadingMessages");
- if(target){
-  target.innerHTML=items.length?items.map(x=>{
-   const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
-   const openResult=cached?.record?liveEventResultHTML(cached.record,"OPEN"):"";
-   const closeResult=cached?.record?liveEventResultHTML(cached.record,"CLOSE"):"";
-   const displayResult=x.label==="CLOSE"?(closeResult||openResult):openResult;
-   const message=x.label==="CLOSE"&&!closeResult?"Close Loading....":x.label==="OPEN"&&!openResult?"Loading....":"";
-   return `<div class="loading-item">
-    <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
-    ${displayResult?`<div class="live-result-number">${displayResult}</div><div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`:''}
-    ${message?`<span class="live-waiting">${escapeHTML(message)}</span>`:''}
-   </div>`;
-  }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
- }
+const target=$("loadingMessages");
+if(target){
+ target.innerHTML=items.length?items.map(x=>{
+  const cached=LIVE_EVENT_CACHE.get(x.market+"_"+today);
+  const openResult=cached?.record?liveEventResultHTML(cached.record,"OPEN"):"";
+  const closeResult=cached?.record?liveEventResultHTML(cached.record,"CLOSE"):"";
+  const displayResult=x.label==="CLOSE"?(closeResult||openResult):openResult;
+  const hasEventResult=x.label==="CLOSE"?!!closeResult:!!openResult;
+  const message=x.label==="CLOSE"&&!closeResult?"Close Loading....":x.label==="OPEN"&&!openResult?"Loading....":"";
+
+  return `<div class="loading-item">
+   <div class="live-market-name">${escapeHTML(x.market.toUpperCase())}</div>
+   ${displayResult?`<div class="live-result-number">${displayResult}</div>`:''}
+   ${hasEventResult
+    ?`<div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`
+    :`<div class="live-fastest">खबर लाइन चालू है</div>`}
+   ${message?`<span class="live-waiting">${escapeHTML(message)}</span>`:''}
+  </div>`;
+ }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
+}
 
  const banner=$("loadingBanner");
  if(banner)banner.classList.remove("hidden");
