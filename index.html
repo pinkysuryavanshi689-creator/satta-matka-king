@@ -1023,7 +1023,7 @@ function updateLoadingBanner(){
 
 function marketCardHTML(m){
  const id=m.replaceAll(" ","-");
- const yellowMarket=["Kalyan","Kalyan Night","Neo Bazar"].includes(m);
+ const yellowMarket=["Kalyan","Kalyan Night","Neo Bazar","Laxmi Day"].includes(m);
  const dayLabel=marketDayLabel(m);
  const dayClass=dayLabel==="Daily"?"daily-label":"weekday-label";
  const cached=readMarketCache(m,"rows_1");
