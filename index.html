@@ -1363,7 +1363,7 @@ async function refreshOneMarketNow(m){
   writeMarketCache(m,"rows_1",latest);
  }
 
- const latest=rows[0]||readMarketCache(m,"rows_1")?.[0]||null;
+ const latest=readMarketCache(m,"rows_1")?.[0]||rows[0]||null;
  if(latest){
   updateOneMarketNumber(m,latest);
   const today=indiaDate();
