@@ -164,6 +164,95 @@ hr{border:0;border-top:1px solid #e0e4ea;margin:20px 0}
  .fastest-title{font-size:clamp(16px,4.5vw,22px)}
  .fastest-subtitle{font-size:clamp(14px,4vw,17px)}
 }
+  /* LUCKY NUMBER SECTION */
+#luckyNumberGenerator {
+  max-width:480px;
+  margin:20px auto;
+  padding:22px;
+  background:#101a32;
+  border:1px solid #d4a936;
+  border-radius:20px;
+  color:white;
+  text-align:center;
+  box-shadow:0 0 20px #0002;
+}
+#luckyNumberGenerator h2 {
+  color:#ffd65a;
+  font-size:24px;
+  margin:5px 0;
+}
+#luckyNumberGenerator .ln-subtitle {
+  color:#b9c5df;
+  font-size:13px;
+}
+#luckyNumberGenerator .ln-results {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+  margin:22px 0;
+}
+#luckyNumberGenerator .ln-result {
+  background:#1c2b4b;
+  border:1px solid #d4a936;
+  border-radius:15px;
+  padding:18px 8px;
+}
+#luckyNumberGenerator .ln-result h3 {
+  font-size:13px;
+  color:#ffd65a;
+  margin:0 0 15px;
+}
+#luckyNumberGenerator .ln-number {
+  font-size:42px;
+  font-weight:bold;
+  color:white;
+  min-height:50px;
+}
+#luckyNumberGenerator .ln-card {
+  font-size:14px;
+  color:#c5d3ed;
+  margin-top:10px;
+}
+#luckyNumberGenerator button {
+  width:100%;
+  padding:15px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(90deg,#ffbd32,#ffe58a);
+  color:#171717;
+  font-size:17px;
+  font-weight:bold;
+  cursor:pointer;
+}
+#luckyNumberGenerator .ln-secondary {
+  margin-top:10px;
+  background:#263958;
+  color:white;
+  font-size:15px;
+}
+#luckyNumberGenerator .ln-history {
+  margin-top:20px;
+  text-align:left;
+}
+#luckyNumberGenerator .ln-history h3 {
+  color:#ffd65a;
+  text-align:center;
+}
+#luckyNumberGenerator .ln-history-item {
+  background:#1c2b4b;
+  padding:11px;
+  border-radius:9px;
+  margin:7px 0;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  font-size:13px;
+}
+#luckyNumberGenerator .ln-footer {
+  color:#91a2c2;
+  font-size:11px;
+  margin-top:18px;
+}
 
 
 
@@ -464,6 +553,52 @@ td{border-color:#ff001d}
    <div class="small" style="text-align:center;margin-top:12px">Chart reference: DPBOSS All 22 Card Panna Penal Patti Chart</div>
   </div>
  </div>
+  <!-- LUCKY NUMBER KING -->
+<div id="luckyNumberGenerator">
+  <div class="ln-container">
+
+    <h2>👑 LUCKY NUMBER KING</h2>
+    <p class="ln-subtitle">ALL 10 CARD PATTA GENERATOR</p>
+
+    <div class="ln-results">
+      <div class="ln-result">
+        <h3>LUCKY NUMBER</h3>
+        <div class="ln-number" id="lnkLucky">?</div>
+        <div class="ln-card" id="lnkCard">CARD: ---</div>
+      </div>
+
+      <div class="ln-result">
+        <h3>LUCKY PATTA</h3>
+        <div class="ln-number" id="lnkPatta">???</div>
+        <div class="ln-card">3 DIGIT PATTA</div>
+      </div>
+    </div>
+
+    <button type="button" id="lnkGenerateBtn" onclick="lnkGenerate()">
+      ⚡ ENTER - GENERATE
+    </button>
+
+    <button type="button" class="ln-copy" onclick="lnkCopy()">
+      📋 COPY RESULT
+    </button>
+
+    <div class="ln-remaining" id="lnkRemaining">
+      आज के बाकी Generate: 5 / 5
+    </div>
+
+    <div class="ln-history">
+      <h3>📜 RESULT HISTORY</h3>
+      <div id="lnkHistory">
+        <div style="text-align:center;color:#91a2c2">
+          अभी कोई रिजल्ट नहीं है
+        </div>
+      </div>
+    </div>
+
+    <p class="ln-footer">LUCKY NUMBER KING © 2026</p>
+
+  </div>
+</div>
 </section>
 
 <section id="marketPage" class="hidden">
@@ -1732,7 +1867,113 @@ function renderKMDDailyCharts() {
 
 renderKMDDailyCharts();
 /* END DAILY CHARTS */
+/* LUCKY NUMBER KING */
 
+const lnkCards = {
+  0:{name:"000",patta:"127 136 145 190 235 280 370 389 460 479 569 578 118 226 244 299 334 488 668 677"},
+  1:{name:"777",patta:"128 137 146 236 245 290 380 470 489 560 678 579 119 155 227 335 344 399 588 669"},
+  2:{name:"444",patta:"129 138 147 156 237 246 345 390 480 570 679 589 110 228 255 336 499 660 688 778"},
+  3:{name:"111",patta:"120 139 148 157 238 247 256 346 490 580 670 689 166 229 337 355 445 599 779 788"},
+  4:{name:"888",patta:"130 149 158 167 239 248 257 347 356 590 680 789 112 220 266 338 446 455 699 770"},
+  5:{name:"555",patta:"140 159 168 230 249 258 267 348 357 456 690 780 113 122 177 339 366 447 799 889"},
+  6:{name:"222",patta:"123 150 169 178 240 259 268 349 358 457 367 790 114 277 330 448 466 556 880 899"},
+  7:{name:"999",patta:"124 160 179 250 269 278 340 359 368 458 467 890 115 133 188 223 377 449 557 566"},
+  8:{name:"666",patta:"125 134 170 189 260 279 350 369 378 459 567 468 116 224 233 288 440 477 558 990"},
+  9:{name:"333",patta:"126 135 180 234 270 289 360 379 450 469 117 478 568 144 199 225 388 559 577 667"}
+};
+
+let lnkHistoryData = [];
+
+const lnkToday = new Date().toLocaleDateString("en-CA");
+const lnkLimitKey = "kmd_lucky_limit_" + lnkToday;
+
+function lnkGetCount(){
+  return Number(localStorage.getItem(lnkLimitKey) || 0);
+}
+
+function lnkUpdateRemaining(){
+  const count = lnkGetCount();
+  document.getElementById("lnkRemaining").textContent =
+    "आज के बाकी Generate: " + (5 - count) + " / 5";
+
+  document.getElementById("lnkGenerateBtn").disabled = count >= 5;
+}
+
+function lnkGenerate(){
+
+  if(lnkGetCount() >= 5){
+    alert("आज के 5 Generate पूरे हो चुके हैं।");
+    lnkUpdateRemaining();
+    return;
+  }
+
+  const lucky = Math.floor(Math.random() * 10);
+  const card = lnkCards[lucky];
+  const pattas = card.patta.split(" ");
+  const patta = pattas[Math.floor(Math.random() * pattas.length)];
+
+  document.getElementById("lnkLucky").textContent = lucky;
+  document.getElementById("lnkCard").textContent = "CARD: " + card.name;
+  document.getElementById("lnkPatta").textContent = patta;
+
+  lnkHistoryData.unshift({
+    lucky: lucky,
+    card: card.name,
+    patta: patta
+  });
+
+  if(lnkHistoryData.length > 10){
+    lnkHistoryData.pop();
+  }
+
+  localStorage.setItem(lnkLimitKey, lnkGetCount() + 1);
+
+  lnkShowHistory();
+  lnkUpdateRemaining();
+}
+
+function lnkShowHistory(){
+  const box = document.getElementById("lnkHistory");
+  box.innerHTML = "";
+
+  lnkHistoryData.forEach((item, index) => {
+    box.innerHTML += `
+      <div class="ln-history-item">
+        <span>${index + 1}. Lucky ${item.lucky} (${item.card})</span>
+        <strong>${item.patta}</strong>
+      </div>
+    `;
+  });
+}
+
+function lnkCopy(){
+  const lucky = document.getElementById("lnkLucky").textContent;
+
+  if(lucky === "?"){
+    alert("पहले ENTER दबाएं");
+    return;
+  }
+
+  const card = document.getElementById("lnkCard").textContent;
+  const patta = document.getElementById("lnkPatta").textContent;
+
+  const result =
+    "LUCKY NUMBER: " + lucky +
+    "\n" + card +
+    "\nPATTA: " + patta;
+
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(result)
+      .then(() => alert("Result Copied!"))
+      .catch(() => alert(result));
+  }else{
+    alert(result);
+  }
+}
+
+lnkUpdateRemaining();
+
+/* END LUCKY NUMBER KING */
 updateLoadingBanner();
 start();
 
