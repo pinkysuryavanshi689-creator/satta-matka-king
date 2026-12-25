@@ -312,6 +312,60 @@ td{border-color:#ff001d}
     font-size:16px !important;
   }
 }
+  /* KING MADHUR DAY DAILY CHARTS */
+#kmdDailyCharts{
+  margin:18px auto 8px;
+  max-width:760px;
+  background:#075b5b;
+  border:2px solid #ff001d;
+  border-radius:10px;
+  overflow:hidden;
+  box-shadow:0 0 10px #0003;
+}
+#kmdDailyCharts .kmd-daily-head{
+  background:#075b5b;
+  color:#fff;
+  text-align:center;
+  padding:10px 7px;
+  font-size:clamp(15px,3.8vw,19px);
+  font-weight:900;
+  line-height:1.35;
+}
+#kmdDailyCharts .kmd-daily-body{
+  background:#ffcea5;
+  color:#082d75;
+  padding:10px 7px;
+  text-align:center;
+}
+#kmdDailyCharts .kmd-date{
+  font-size:11px;
+  font-weight:700;
+  margin-top:4px;
+  color:#fff2dc;
+}
+#kmdDailyCharts .kmd-patti-row{
+  font-size:clamp(12px,3vw,16px);
+  font-weight:900;
+  line-height:1.65;
+  overflow-wrap:anywhere;
+  padding:1px 0;
+}
+#kmdDailyCharts .kmd-ank-row{
+  font-size:clamp(14px,3.4vw,17px);
+  font-weight:900;
+  line-height:1.8;
+}
+#kmdDailyCharts .kmd-jodi-row{
+  font-size:clamp(14px,3.4vw,17px);
+  font-weight:900;
+  line-height:1.8;
+  letter-spacing:.5px;
+}
+#kmdDailyCharts .kmd-chart-divider{
+  height:1px;
+  background:#b75b45;
+  margin:7px 5px;
+}
 </style>
 </head>
 <body>
@@ -464,6 +518,13 @@ td{border-color:#ff001d}
   </div>
  </div>
 </section>
+  <!-- KING MADHUR DAY DAILY CHARTS -->
+<div id="kmdDailyCharts">
+  <div class="kmd-daily-head">KING MADHUR DAY</div>
+  <div class="kmd-daily-body" id="kmdDailyChartsContent">
+    Charts loading...
+  </div>
+</div>
 </main>
 
 <script>
@@ -1556,6 +1617,122 @@ renderMarkets();
 restoreLiveEventResults();
 updateDailyGoldenAnk();
 updateFinalAnk();
+  
+/* KING MADHUR DAY - DAILY AUTO CHARTS */
+function renderKMDDailyCharts() {
+  const box = document.getElementById("kmdDailyChartsContent");
+  if (!box) return;
+
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata"
+  }).format(new Date());
+
+  let seed = 0;
+  for (const ch of today) {
+    seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+  }
+
+  function random() {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  function pick(arr, count) {
+    const copy = [...arr];
+    const result = [];
+    for (let i = 0; i < count && copy.length; i++) {
+      result.push(copy.splice(Math.floor(random() * copy.length), 1)[0]);
+    }
+    return result;
+  }
+
+  const pattis = `
+128 137 146 236 245 290 380 470 489 560
+678 579 119 155 227 335 344 399 588 669
+129 138 147 156 237 246 345 390 480 570
+679 589 110 228 255 336 499 660 688 778
+120 139 148 157 238 247 256 346 490 580
+670 689 166 229 337 355 445 599 779 788
+130 149 158 167 239 248 257 347 356 590
+680 789 112 220 266 338 446 455 699 770
+140 159 168 230 249 258 267 348 357 456
+690 780 113 122 177 339 366 447 799 889
+123 150 169 178 240 259 268 349 358 457
+367 790 114 277 330 448 466 556 880 899
+124 160 179 250 269 278 340 359 368 458
+467 890 115 133 188 223 377 449 557 566
+125 134 170 189 260 279 350 369 378 459
+567 468 116 224 233 288 440 477 558 990
+126 135 180 234 270 289 360 379 450 469
+117 478 568 144 199 225 388 559 577 667
+127 136 145 190 235 280 370 389 460 479
+569 578 118 226 244 299 334 488 668 677
+`.trim().split(/\s+/);
+
+  const groups = Array.from({ length: 10 }, () => []);
+  pattis.forEach(p => {
+    const ank = [...p].reduce((a, b) => a + Number(b), 0) % 10;
+    groups[ank].push(p);
+  });
+
+  let pattiHTML = "";
+  groups.forEach((group, ank) => {
+    pattiHTML += `
+      <div class="kmd-patti-row">
+        ${ank} : ${pick(group, 4).join(" &nbsp; ")}
+      </div>`;
+  });
+
+  const days = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+  let ankHTML = "";
+  days.forEach(day => {
+    const nums = Array.from({ length: 4 }, () =>
+      Math.floor(random() * 10)
+    );
+    ankHTML += `
+      <div class="kmd-ank-row">
+        ${day} : ${nums.join(" &nbsp; ")}
+      </div>`;
+  });
+
+  let jodiHTML = "";
+  for (let i = 1; i <= 6; i++) {
+    const nums = Array.from({ length: 4 }, () =>
+      String(Math.floor(random() * 100)).padStart(2, "0")
+    );
+    jodiHTML += `
+      <div class="kmd-jodi-row">
+        ${i} : ${nums.join(" &nbsp; ")}
+      </div>`;
+  }
+
+  const displayDate = new Date(today + "T12:00:00")
+    .toLocaleDateString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    });
+
+  box.innerHTML = `
+    <div class="kmd-date">Date: ${displayDate}</div>
+
+    <div class="kmd-chart-divider"></div>
+    <div class="kmd-daily-head">KING MADHUR DAY - PATTI & PANEL CHART</div>
+    ${pattiHTML}
+
+    <div class="kmd-chart-divider"></div>
+    <div class="kmd-daily-head">KING MADHUR DAY - ANK LINE CHART</div>
+    ${ankHTML}
+
+    <div class="kmd-chart-divider"></div>
+    <div class="kmd-daily-head">KING MADHUR DAY - JODI CHART</div>
+    ${jodiHTML}
+  `;
+}
+
+renderKMDDailyCharts();
+/* END DAILY CHARTS */
+
 updateLoadingBanner();
 start();
 
