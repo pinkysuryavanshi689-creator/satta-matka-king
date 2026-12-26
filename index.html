@@ -1090,18 +1090,13 @@ async function loadPublicMarketConfig(){
    CUSTOM_MARKET_META[name]={table:x.table_name,date:"record_date",open:"open_panel",jodi:"jodi",close:"close_panel",schedule:x.schedule||""};
   }
 if(name==="Neo Bazar"){
- FIXED_MARKET_SCHEDULES[name]={open_time:"21:15",close_time:"22:15"};
-}else if(FIXED_MARKET_SCHEDULES[name] && name!=="Laxmi Day"){
- FIXED_MARKET_SCHEDULES[name]={
-  open_time:x.open_time||FIXED_MARKET_SCHEDULES[name].open_time||"",
-  close_time:x.close_time||FIXED_MARKET_SCHEDULES[name].close_time||""
- };
-}else if(!FIXED_MARKET_SCHEDULES[name] && (x.open_time||x.close_time)){
- FIXED_MARKET_SCHEDULES[name]={
-  open_time:x.open_time||"",
-  close_time:x.close_time||""
- };
-}
+   FIXED_MARKET_SCHEDULES[name]={open_time:"21:15",close_time:"22:15"};
+  }else if(FIXED_MARKET_SCHEDULES[name]){
+   FIXED_MARKET_SCHEDULES[name]={open_time:x.open_time||FIXED_MARKET_SCHEDULES[name].open_time||"",close_time:x.close_time||FIXED_MARKET_SCHEDULES[name].close_time||""};
+  }else if(x.open_time||x.close_time){
+   FIXED_MARKET_SCHEDULES[name]={open_time:x.open_time||"",close_time:x.close_time||""};
+  }
+ }
  const ordered=[],seen=new Set();
  for(const name of DEFAULT_MARKETS){
   const key=String(name).trim().toLowerCase();
