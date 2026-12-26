@@ -504,6 +504,16 @@ td{border-color:#ff001d}
   color:#17365d !important;
   border:1px solid #e5d28b !important;
 }
+  .special-note-display{
+ display:block;
+ color:#e00024;
+ font-size:22px;
+ font-weight:900;
+ text-align:center;
+ padding:8px 5px;
+ overflow-wrap:anywhere;
+ line-height:1.4;
+}
 </style>
 </head>
 <body>
@@ -759,9 +769,15 @@ function marketConfig(m){
 
 function normalizeRecord(r,m){
  const c=marketConfig(m);
- return{id:r.id,result_date:r[c.date],open_result:r[c.open],jodi_result:r[c.jodi],close_result:r[c.close]};
+ return{
+  id:r.id,
+  result_date:r[c.date],
+  open_result:r[c.open],
+  jodi_result:r[c.jodi],
+  close_result:r[c.close],
+  special_note:r.special_note||""
+ };
 }
-
 function marketCacheKey(m,kind){return "smk_cache_"+kind+"_"+m}
 
 function readMarketCache(m,kind){
@@ -874,14 +890,22 @@ function displayResultValues(r){
 
 function liveMarketResultHTML(r,m){
  if(!r)return "---";
+
+ const note=String(r.special_note||"").trim();
+
+ if(note){
+  return `<span class="special-note-display">${escapeHTML(note)}</span>`;
+ }
+
  const {open,jodi,close}=displayResultValues(r);
  const parts=[];
+
  if(open)parts.push(escapeHTML(open));
  if(jodi)parts.push(jodiHTML(jodi));
  if(close)parts.push(escapeHTML(close));
+
  return parts.length?parts.join("-"):"---";
 }
-
 const LIVE_EVENT_CACHE=new Map();
 const LIVE_EVENT_STORAGE_KEY="smk_live_event_results_v1";
 
@@ -918,14 +942,21 @@ function liveEventResultText(record,event){
  if(event==="CLOSE"){if(!open||!jodi||!close)return "";return open+"-"+jodi+"-"+close}
  return "";
 }
-
 function liveEventResultHTML(record,event){
  if(!record)return "";
+
+ const note=String(record.special_note||"").trim();
+ if(note){
+  return `<span class="special-note-display">${escapeHTML(note)}</span>`;
+ }
+
  const {open,jodi,close}=displayResultValues(record);
+
  if(event==="OPEN"){
   if(!open||!jodi)return "";
   return escapeHTML(open)+"-"+escapeHTML(jodi.charAt(0));
  }
+
  if(event==="CLOSE"){
   if(!open||!jodi||!close)return "";
   const jodiDisplay=RED_JODIS.has(jodi)?`<span class="red-jodi">${escapeHTML(jodi)}</span>`:escapeHTML(jodi);
