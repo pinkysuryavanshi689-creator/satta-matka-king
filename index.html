@@ -1308,7 +1308,7 @@ if(target){
    ${hasEventResult
     ?`<div class="live-fastest">सबसे तेज़ सबसे पहले !!</div>`
     :`<div class="live-fastest">खबर लाइन चालू है</div>`}
-   ${message?`<span class="live-waiting">${escapeHTML(message)}</span>`:''}
+    ${message?`<span class="live-waiting">${escapeHTML(message)}</span><br><button type="button" onclick='refreshOneMarketNow(${JSON.stringify(x.market)})' style="color:green;background:white;border:1px solid #ccc;border-radius:5px;padding:3px 9px;cursor:pointer">↻ Refresh</button>`:''}
   </div>`;
  }).join(""):'<div class="live-empty">Abhi koi market live update mein nahi hai.</div>';
 }
