@@ -1419,7 +1419,7 @@ function buildKalyanChart(records,id,market="KALYAN"){
   const d=String(r.result_date).slice(0,10),w=getWeekMonday(d);
   (weeks[w]??={})[d]=r;
  });
- const keys=Object.keys(weeks).sort((a,b)=>b.localeCompare(a));
+ const keys=Object.keys(weeks).sort((a,b)=>a.localeCompare(b));
  const sevenDayMarkets=["LAXMI DAY","SRIDEVI","LAXMI DAY NIGHT","MADHUR DAY","SRIDEVI NIGHT","NEO BAZAR"];
  const marketName=String(market).trim().toUpperCase();
  let dayCount=6;
