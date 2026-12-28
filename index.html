@@ -1072,6 +1072,7 @@ function restoreCachedPublicMarketConfig(){
   });
   if(saved.meta&&typeof saved.meta==="object")CUSTOM_MARKET_META=saved.meta;
   if(saved.schedules&&typeof saved.schedules==="object")Object.assign(FIXED_MARKET_SCHEDULES,saved.schedules);
+   FIXED_MARKET_SCHEDULES["Neo Bazar"]={open_time:"13:50",close_time:"14:50"};
   return true;
  }catch(e){console.warn("Saved market configuration unavailable:",e);return false}
 }
