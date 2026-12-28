@@ -737,7 +737,7 @@ const supabaseReady=new Promise((resolve,reject)=>{
  document.head.appendChild(script);
 });
 
-const DEFAULT_MARKETS=["SRIDEVI","Laxmi Day","Time Bazar","Madhur Day","Milan Day","Rajdhani Day","Kalyan","Laxmi Day Night","SRIDEVI NIGHT","Madhur Night","Milan Night","Neo Bazar","Rajdhani Night","MAIN BAZAR","Kalyan Night"];
+const DEFAULT_MARKETS=["SRIDEVI","Laxmi Day","Time Bazar","Madhur Day","Neo Bazar","Milan Day","Rajdhani Day","Kalyan","Laxmi Day Night","SRIDEVI NIGHT","Madhur Night","Milan Night","Rajdhani Night","MAIN BAZAR","Kalyan Night"];
 let markets=DEFAULT_MARKETS.slice();
 let CUSTOM_MARKET_META={};
 
@@ -1043,7 +1043,7 @@ const FIXED_MARKET_SCHEDULES={
  "SRIDEVI NIGHT":{open_time:"19:10",close_time:"20:10"},
  "MAIN BAZAR":{open_time:"21:45",close_time:"00:10"},
  "Laxmi Day Night":{open_time:"19:00",close_time:"20:00"},
- "Neo Bazar":{open_time:"21:15",close_time:"22:15"}
+"Neo Bazar":{open_time:"13:50",close_time:"14:50"}
 };
 
 function marketDayLabel(m){
