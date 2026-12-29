@@ -1293,6 +1293,7 @@ window.addEventListener("popstate",function(){
  }
 });
 
+
 let all220OldPosition = null;
 
 function showAll220Page() {
@@ -1301,6 +1302,7 @@ function showAll220Page() {
   const main = document.querySelector("main");
 
   if (!chart || !page || !main) return;
+  if (page.style.display === "block") return;
 
   all220OldPosition = document.createComment("chart-position");
   chart.before(all220OldPosition);
@@ -1311,10 +1313,16 @@ function showAll220Page() {
   main.style.display = "none";
   page.style.display = "block";
 
+  history.pushState({ all220PageOpen: true }, "", "#all-220-cards");
   window.scrollTo(0, 0);
 }
 
-function closeAll220Page() {
+function closeAll220Page(fromBrowserBack = false) {
+  if (!fromBrowserBack && history.state?.all220PageOpen) {
+    history.back();
+    return;
+  }
+
   const chart = document.getElementById("singleAnkChartContent");
   const page = document.getElementById("all220Page");
   const main = document.querySelector("main");
@@ -1322,7 +1330,22 @@ function closeAll220Page() {
   if (chart && all220OldPosition) {
     all220OldPosition.replaceWith(chart);
     chart.classList.add("hidden");
+    all220OldPosition = null;
   }
+
+  page.style.display = "none";
+  main.style.display = "";
+
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("popstate", function () {
+  const page = document.getElementById("all220Page");
+
+  if (page && page.style.display === "block") {
+    closeAll220Page(true);
+  }
+});
 
   page.style.display = "none";
   main.style.display = "";
