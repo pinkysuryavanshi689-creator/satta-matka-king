@@ -576,7 +576,14 @@ td{border-color:#ff001d}
 <main>
 <section id="home">
  <div class="card">
+
+  <div class="market-dashboard-heading">
+    <h2>ALL MARKET HERE</h2>
+    <h3>ALL CHARTS</h3>
+  </div>
+
   <div id="marketList"></div>
+
  </div>
 
  <div class="card matka-jodi-section">
@@ -825,6 +832,71 @@ td{border-color:#ff001d}
 @media(min-width:600px) {
   #all220PageContent .panna-chart-grid {
     grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+.market-dashboard-heading{
+ text-align:center;
+ padding:14px 10px;
+ margin:12px 0;
+ background:linear-gradient(135deg,#17243a,#263c5e);
+ border:2px solid #e5bd43;
+ border-radius:12px;
+ box-shadow:0 3px 12px #0002;
+}
+
+.market-dashboard-heading h2,
+.market-dashboard-heading h3{
+ font-weight:900;
+ letter-spacing:1.5px;
+ margin:6px 0;
+ animation:marketHeadingColor 4s linear infinite;
+}
+
+.market-dashboard-heading h2{font-size:23px}
+.market-dashboard-heading h3{font-size:17px}
+@keyframes marketHeadingColor{
+  0%{color:#ff0000}
+  25%{color:#e5a900}
+  50%{color:#0066ff}
+  75%{color:#8b00ff}
+  100%{color:#ff0000}
+}
+.chart-subheading.single-ank-toggle{
+  min-height:62px;
+  padding:18px 12px;
+  font-size:21px;
+  font-weight:900;
+  text-align:center;
+  border:2px solid #e5bd43;
+  border-radius:12px;
+  background:linear-gradient(135deg,#fff4b0,#ffffff,#ffe27a);
+  animation:all220BoxColor 4s linear infinite;
+  cursor:pointer;
+  box-shadow:0 3px 10px #0002;
+}
+
+@keyframes all220BoxColor{
+  0%{color:#e00000;border-color:#e00000}
+  25%{color:#c58a00;border-color:#c58a00}
+  50%{color:#005bea;border-color:#005bea}
+  75%{color:#8000c8;border-color:#8000c8}
+  100%{color:#e00000;border-color:#e00000}
+}
+.kmd-daily-head{
+  color:#ffffff;
+  font-weight:900;
+  animation:kmdTwoColor 2s linear infinite;
+}
+
+@keyframes kmdTwoColor{
+  0%,100%{color:#ffffff}
+  50%{color:#ffdf00}
+}
+@media(max-width:600px){
+  .kmd-patti-row{
+    font-size:17px !important;
+    line-height:1.9 !important;
+    font-weight:900 !important;
   }
 }
 </style>
